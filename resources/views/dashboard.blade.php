@@ -353,16 +353,15 @@
                             <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
                                 <span class="material-symbols-outlined text-[18px]">receipt_long</span>
                             </div>
-                            <div class="min-w-0">
-                                <span class="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 leading-tight block whitespace-nowrap">Kulakan Pasar</span>
-                                <span class="text-xs font-bold text-emerald-950 dark:text-slate-100 leading-tight block whitespace-nowrap">Catat Barang Masuk / Struk</span>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-medium text-emerald-700 dark:text-emerald-300">Kulakan Pasar</div>
+                                <div class="text-xs font-bold text-emerald-950 dark:text-slate-100 truncate">Catat Barang Masuk</div>
                             </div>
                         </a>
                     </div>
                 </div>
             @endif
         </section>
-
         <!-- ===================================================================
              2. MENU CEPAT / QUICK ACTIONS (4 TOMBOL GAYA MINIMALIST SQUIRCLE)
              Ikon Seragam 100% dengan Navigasi:
