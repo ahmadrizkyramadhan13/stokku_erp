@@ -50,9 +50,14 @@ class ReportController extends Controller
             ->sum('amount');
         $monthNetProfit = $monthRevenue - ($monthPurchases + $monthExpenses);
 
-        // 3. Nilai Aset Gudang & Rasio Rotasi Stok (ITR) + Margin Rata-Rata
+        // 3. Nilai Aset Gudang, Nilai Aset Sisa Kemarin (FIFO), Rasio Rotasi Stok (ITR) + Margin Rata-Rata
         $ingredients = Ingredient::where('is_active', true)->orderBy('name')->get();
-        $totalAssetValue = (float) $ingredients->sum(fn (Ingredient $i) => (float) $i->current_stock * (float) $i->cost_per_unit);
+        $totalAssetValue = (float) $ingredients->sum(
+            fn (Ingredient $i) => max(0.0, (float) $i->current_stock) * $i->resolveUnitCost()
+        );
+        $fifoAssetValue = (float) $ingredients
+            ->filter(fn (Ingredient $i) => $i->isFifoPriority())
+            ->sum(fn (Ingredient $i) => max(0.0, (float) $i->current_stock) * $i->resolveUnitCost());
 
         $avgMarginPct = $monthRevenue > 0
             ? round((($monthRevenue - $monthHpp) / $monthRevenue) * 100, 1)
@@ -82,6 +87,12 @@ class ReportController extends Controller
 
         // 6. Data Kartu Laporan Tutup Warung via WhatsApp (23:00 WIB)
         $waCard = app(WaReportService::class)->cardData($request->user());
+        $waCard['fifo_asset_value']  = $fifoAssetValue;
+        $waCard['total_asset_value'] = $fifoAssetValue;
+        $waCard['today_revenue']     = $todayRevenue;
+        $waCard['today_purchases']   = $todayPurchases;
+        $waCard['today_expenses']    = $todayExpenses;
+        $waCard['today_net_profit']  = $todayNetProfit;
 
         return view('reports.index', compact(
             'period',
@@ -100,6 +111,7 @@ class ReportController extends Controller
             'monthSpoilage',
             'monthNetProfit',
             'totalAssetValue',
+            'fifoAssetValue',
             'avgMarginPct',
             'itrScore',
             'topSawItems',
@@ -189,7 +201,7 @@ class ReportController extends Controller
 
         $totalAssetValue = 0;
         foreach ($ingredients as $item) {
-            $totalAssetValue += ($item->current_stock * $item->cost_per_unit);
+            $totalAssetValue += (max(0.0, (float) $item->current_stock) * $item->resolveUnitCost());
         }
 
         $pdf = Pdf::loadView('reports.inventory_pdf', compact('ingredients', 'menus', 'totalAssetValue'));

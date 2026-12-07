@@ -27,7 +27,7 @@
     }
 
     .pt-safe {
-        padding-top: env(safe-area-inset-top, 0px);
+        padding-top: max(1.25rem, calc(env(safe-area-inset-top, 0px) + 0.75rem));
     }
 }
 
@@ -45,7 +45,7 @@ html.dark .glossy-card {
 }
 
 /* =========================================================================
-   ANIMASI VECTOR MASKOT ASISTEN AI "FALAH" (@keyframes float, wave, blink)
+   ANIMASI MASKOT HD & TOMBOL MELAYANG ASISTEN AI "FALAH"
    ========================================================================= */
 @keyframes float {
     0%, 100% {
@@ -56,55 +56,78 @@ html.dark .glossy-card {
     }
 }
 
-@keyframes falahShadow {
+@keyframes falahMascotFloat {
     0%, 100% {
-        transform: scaleX(1);
-        opacity: 0.32;
-    }
-    50% {
-        transform: scaleX(0.84);
-        opacity: 0.18;
-    }
-}
-
-@keyframes wave {
-    0%, 100% {
-        transform: rotate(0deg);
+        transform: translateY(0px) rotate(0deg);
     }
     25% {
-        transform: rotate(-14deg);
+        transform: translateY(-4px) rotate(-1.5deg);
+    }
+    50% {
+        transform: translateY(-6px) rotate(0deg);
     }
     75% {
-        transform: rotate(10deg);
+        transform: translateY(-3px) rotate(1.5deg);
     }
 }
 
-@keyframes blink {
-    0%, 44%, 48%, 96%, 100% {
-        transform: scaleY(1);
+@keyframes falahLauncherBob {
+    0%, 100% {
+        transform: translateY(0px);
     }
-    46%, 98% {
-        transform: scaleY(0.08);
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+@keyframes falahHelloFloat {
+    0%, 100% {
+        transform: translateY(0px) scale(1);
+    }
+    50% {
+        transform: translateY(-4px) scale(1.03);
+    }
+}
+
+@keyframes falahShadow {
+    0%, 100% {
+        transform: translateX(-50%) scaleX(1);
+        opacity: 0.34;
+    }
+    50% {
+        transform: translateX(-50%) scaleX(0.82);
+        opacity: 0.18;
     }
 }
 
 .falah-float {
     animation: float 3.2s ease-in-out infinite;
+    will-change: transform;
 }
 
-.falah-shadow {
-    transform-origin: 96px 175px;
-    animation: falahShadow 3.2s ease-in-out infinite;
+.falah-mascot-float {
+    animation: falahMascotFloat 3.6s ease-in-out infinite;
+    will-change: transform;
 }
 
-.falah-wave {
-    transform-origin: 136px 116px;
-    animation: wave 1.8s ease-in-out infinite;
+.falah-launcher-float {
+    animation: falahLauncherBob 3.2s ease-in-out infinite;
+    will-change: transform;
 }
 
-.falah-blink {
-    transform-origin: 96px 115px;
-    animation: blink 4.5s ease-in-out infinite;
+.falah-launcher-float:hover {
+    animation-play-state: paused;
+}
+
+.falah-hello-bubble {
+    animation: falahHelloFloat 3.6s ease-in-out infinite;
+    animation-delay: 0.15s;
+    will-change: transform;
+}
+
+.falah-ground-shadow {
+    animation: falahShadow 3.6s ease-in-out infinite;
+    will-change: transform, opacity;
 }
 
 .no-scrollbar::-webkit-scrollbar {

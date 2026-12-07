@@ -16,7 +16,7 @@ class RecipeItem extends Model
 
     public function ingredient(): BelongsTo
     {
-        return $this->belongsTo(Ingredient::class);
+        return $this->belongsTo(Ingredient::class)->withTrashed();
     }
 
     /**
@@ -24,6 +24,6 @@ class RecipeItem extends Model
      */
     public function getCostAttribute(): float
     {
-        return $this->quantity * $this->ingredient->cost_per_unit;
+        return $this->quantity * (float) ($this->ingredient?->cost_per_unit ?? 0);
     }
 }

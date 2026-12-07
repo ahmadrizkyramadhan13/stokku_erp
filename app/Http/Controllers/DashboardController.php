@@ -10,46 +10,113 @@ use App\Models\Ingredient;
 use App\Models\MenuItem;
 use App\Models\Purchase;
 use App\Models\Supplier;
+use App\Services\SawService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
+    public function __construct(private SawService $sawService)
+    {
+    }
     public function index(Request $request)
     {
-        $period = $request->query('period', 'today');
+        $period = (string) $request->query('period', 'today');
+
+        $hasCustomInput = $period === 'custom'
+            || $request->filled('date')
+            || $request->filled('start_date')
+            || $request->filled('end_date');
+
+        $validatedDates = [];
+        if ($hasCustomInput) {
+            $validatedDates = $request->validate([
+                'date'       => ['nullable', 'date', 'before_or_equal:today'],
+                'start_date' => ['nullable', 'date', 'before_or_equal:today'],
+                'end_date'   => ['nullable', 'date', 'before_or_equal:today'],
+            ], [
+                'date.before_or_equal'       => 'Tanggal tidak boleh melebihi hari ini.',
+                'start_date.before_or_equal' => 'Tanggal mulai tidak boleh melebihi hari ini.',
+                'end_date.before_or_equal'   => 'Tanggal akhir tidak boleh melebihi hari ini.',
+            ]);
+        }
 
         $querySales     = DailySale::query();
         $queryPurchases = Purchase::query();
         $queryExpenses  = Expense::query();
 
-        if ($period === 'yesterday') {
-            $date = Carbon::yesterday();
-            $querySales->whereDate('sale_date', $date);
-            $queryPurchases->whereDate('purchase_date', $date);
-            $queryExpenses->whereDate('expense_date', $date);
+        $dateMode = 'single';
+
+        if ($hasCustomInput && (! empty($validatedDates['date']) || ! empty($validatedDates['start_date']) || ! empty($validatedDates['end_date']))) {
+            $period = 'custom';
+
+            if (! empty($validatedDates['date'])) {
+                $startDate = Carbon::parse($validatedDates['date'])->startOfDay();
+                $endDate   = $startDate->copy()->endOfDay();
+                $dateMode  = 'single';
+            } else {
+                $startDate = Carbon::parse($validatedDates['start_date'] ?? $validatedDates['end_date'])->startOfDay();
+                $endDate   = Carbon::parse($validatedDates['end_date'] ?? $validatedDates['start_date'])->endOfDay();
+
+                if ($startDate->gt($endDate)) {
+                    [$startDate, $endDate] = [$endDate->copy()->startOfDay(), $startDate->copy()->endOfDay()];
+                }
+                $dateMode = $startDate->isSameDay($endDate) ? 'single' : 'range';
+            }
+
+            if ($startDate->isSameDay($endDate)) {
+                $dateStr = $startDate->toDateString();
+                $querySales->whereDate('sale_date', $dateStr);
+                $queryPurchases->whereDate('purchase_date', $dateStr);
+                $queryExpenses->whereDate('expense_date', $dateStr);
+                $periodLabel = $startDate->translatedFormat('d M Y');
+            } else {
+                $startStr = $startDate->toDateString();
+                $endStr   = $endDate->toDateString();
+                $querySales->whereDate('sale_date', '>=', $startStr)->whereDate('sale_date', '<=', $endStr);
+                $queryPurchases->whereDate('purchase_date', '>=', $startStr)->whereDate('purchase_date', '<=', $endStr);
+                $queryExpenses->whereDate('expense_date', '>=', $startStr)->whereDate('expense_date', '<=', $endStr);
+                $periodLabel = $startDate->year === $endDate->year
+                    ? $startDate->translatedFormat('d M') . ' - ' . $endDate->translatedFormat('d M Y')
+                    : $startDate->translatedFormat('d M Y') . ' - ' . $endDate->translatedFormat('d M Y');
+            }
+        } elseif ($period === 'yesterday') {
+            $startDate = Carbon::yesterday()->startOfDay();
+            $endDate   = $startDate->copy()->endOfDay();
+            $dateStr   = $startDate->toDateString();
+            $querySales->whereDate('sale_date', $dateStr);
+            $queryPurchases->whereDate('purchase_date', $dateStr);
+            $queryExpenses->whereDate('expense_date', $dateStr);
             $periodLabel = 'Kemarin';
         } elseif ($period === 'this_week') {
-            $start = Carbon::now()->subDays(6)->startOfDay();
-            $end   = Carbon::now()->endOfDay();
-            $querySales->whereBetween('sale_date', [$start, $end]);
-            $queryPurchases->whereBetween('purchase_date', [$start, $end]);
-            $queryExpenses->whereBetween('expense_date', [$start, $end]);
+            $startDate = Carbon::now()->subDays(6)->startOfDay();
+            $endDate   = Carbon::now()->endOfDay();
+            $startStr  = $startDate->toDateString();
+            $endStr    = $endDate->toDateString();
+            $querySales->whereDate('sale_date', '>=', $startStr)->whereDate('sale_date', '<=', $endStr);
+            $queryPurchases->whereDate('purchase_date', '>=', $startStr)->whereDate('purchase_date', '<=', $endStr);
+            $queryExpenses->whereDate('expense_date', '>=', $startStr)->whereDate('expense_date', '<=', $endStr);
             $periodLabel = 'Minggu Ini';
+            $dateMode    = 'range';
         } elseif ($period === 'this_month') {
-            $start = Carbon::now()->startOfMonth();
-            $end   = Carbon::now()->endOfMonth();
-            $querySales->whereBetween('sale_date', [$start, $end]);
-            $queryPurchases->whereBetween('purchase_date', [$start, $end]);
-            $queryExpenses->whereBetween('expense_date', [$start, $end]);
+            $startDate = Carbon::now()->startOfMonth()->startOfDay();
+            $endDate   = Carbon::now()->endOfDay();
+            $startStr  = $startDate->toDateString();
+            $endStr    = $endDate->toDateString();
+            $querySales->whereDate('sale_date', '>=', $startStr)->whereDate('sale_date', '<=', $endStr);
+            $queryPurchases->whereDate('purchase_date', '>=', $startStr)->whereDate('purchase_date', '<=', $endStr);
+            $queryExpenses->whereDate('expense_date', '>=', $startStr)->whereDate('expense_date', '<=', $endStr);
             $periodLabel = 'Bulan Ini';
+            $dateMode    = 'range';
         } else {
             // default: today
-            $period = 'today';
-            $date   = Carbon::today();
-            $querySales->whereDate('sale_date', $date);
-            $queryPurchases->whereDate('purchase_date', $date);
-            $queryExpenses->whereDate('expense_date', $date);
+            $period    = 'today';
+            $startDate = Carbon::today()->startOfDay();
+            $endDate   = $startDate->copy()->endOfDay();
+            $dateStr   = $startDate->toDateString();
+            $querySales->whereDate('sale_date', $dateStr);
+            $queryPurchases->whereDate('purchase_date', $dateStr);
+            $queryExpenses->whereDate('expense_date', $dateStr);
             $periodLabel = 'Hari Ini';
         }
 
@@ -92,6 +159,9 @@ class DashboardController extends Controller
             'purchase_count'  => $purchaseCount,
             'current_period'  => $period,
             'period_label'    => $periodLabel,
+            'start_date'      => $startDate->toDateString(),
+            'end_date'        => $endDate->toDateString(),
+            'date_mode'       => $dateMode,
         ];
 
         // Ambil seluruh komoditas warung & hitung skor SPK SAW untuk Prioritas Belanja Pagi Ini
@@ -103,6 +173,10 @@ class DashboardController extends Controller
 
         $fifoItems = $sawItems->where('is_fifo', true)->values();
         $criticalItems = $sawItems->whereIn('stock_status', [Ingredient::STATUS_HABIS, Ingredient::STATUS_MENIPIS])->values();
+        $criticalOrFifoCount = $sawItems->filter(function ($item) {
+            return in_array($item->stock_status, [Ingredient::STATUS_HABIS, Ingredient::STATUS_MENIPIS], true)
+                || (bool) $item->is_fifo;
+        })->count();
         $estimatedModal = $criticalItems->sum('estimated_restock_cost');
 
         $menus = MenuItem::where('is_active', true)->take(6)->get();
@@ -114,6 +188,7 @@ class DashboardController extends Controller
             'sawItems',
             'fifoItems',
             'criticalItems',
+            'criticalOrFifoCount',
             'estimatedModal',
             'menus',
             'suppliers',
@@ -122,12 +197,12 @@ class DashboardController extends Controller
     }
 
     /**
-     * Hitung skor Simple Additive Weighting (SAW) untuk merangking prioritas belanja pagi.
-     * Bobot kriteria:
-     *  - C1 (0.40): Tingkat Kekosongan Stok (habis=100, menipis+FIFO=80, menipis=75, mendekati min=40, aman=10)
-     *  - C2 (0.20): Tingkat Cepat Busuk (perishability_score 1..3)
-     *  - C3 (0.25): Tingkat Kelarisan (popularity_score 1..5)
-     *  - C4 (0.15): Rasio Margin Keuntungan Eceran
+     * Hitung skor Simple Additive Weighting (SAW) terpusat melalui SawService:
+     *  - C1 (0.35): Kekritisan Status Stok (Skala 1–3)
+     *  - C2 (0.30): Perishability / Cepat Busuk (Skala 1–3)
+     *  - C3 (0.20): Indeks Kelarisan Harian (Skala 1–5)
+     *  - C4 (0.15): Indeks Margin HPP Moving Average (Skala 1–5)
+     *  - Kuantitas belanja menggunakan Order-Up-To: Q_beli = max(0, S_target - S_sisa)
      */
     private function calculateSawPriorities($ingredients)
     {
@@ -135,69 +210,12 @@ class DashboardController extends Controller
             return collect();
         }
 
-        $rows = $ingredients->map(function (Ingredient $ing) {
-            $menu = $ing->recipeItems->first()?->recipe?->menuItem;
+        $evaluated = $this->sawService->evaluateIngredients($ingredients)['items'];
 
-            // C1: Kekosongan Stok
-            if ($ing->stock_status === Ingredient::STATUS_HABIS || (float) $ing->current_stock <= 0) {
-                $c1 = 100.0;
-            } elseif ($ing->stock_status === Ingredient::STATUS_MENIPIS || (float) $ing->current_stock <= (float) $ing->min_stock) {
-                $c1 = $ing->is_fifo ? 80.0 : 75.0;
-            } elseif ((float) $ing->current_stock <= 1.5 * (float) $ing->min_stock) {
-                $c1 = 40.0;
-            } else {
-                $c1 = 10.0;
-            }
-
-            // C2: Perishability (1..3)
-            $c2 = max(1.0, (float) $ing->perishability_score);
-
-            // C3: Popularity (1..5)
-            $c3 = max(1.0, (float) $ing->popularity_score);
-
-            // C4: Margin Ratio % — null jika harga belum diatur (HPP/harga jual = 0), diisi median netral di bawah
-            $priceUnset = (float) $ing->cost_per_unit <= 0 || ($menu && (float) $menu->price_eceran <= 0);
-            $marginRatio = 20.0;
-            if (! $priceUnset && $menu && (float) $menu->price_eceran > 0) {
-                $marginRatio = max(5.0, (((float) $menu->price_eceran - (float) $menu->hpp) / (float) $menu->price_eceran) * 100);
-            }
-            $c4 = $priceUnset ? null : $marginRatio;
-            $ing->price_unset = $priceUnset;
-
-            return [
-                'ingredient' => $ing,
-                'menu'       => $menu,
-                'c1'         => $c1,
-                'c2'         => $c2,
-                'c3'         => $c3,
-                'c4'         => $c4,
-            ];
-        });
-
-        $pricedC4 = $rows->pluck('c4')->filter(fn ($v) => $v !== null)->values();
-        $neutralC4 = $pricedC4->isNotEmpty() ? (float) $pricedC4->median() : 20.0;
-        $rows = $rows->map(function (array $row) use ($neutralC4) {
-            $row['c4'] = $row['c4'] ?? $neutralC4;
-            return $row;
-        });
-
-        $maxC1 = max(1.0, (float) $rows->max('c1'));
-        $maxC2 = max(1.0, (float) $rows->max('c2'));
-        $maxC3 = max(1.0, (float) $rows->max('c3'));
-        $maxC4 = max(1.0, (float) $rows->max('c4'));
-
-        $scored = $rows->map(function (array $row) use ($maxC1, $maxC2, $maxC3, $maxC4) {
+        return $evaluated->map(function ($row) {
             /** @var Ingredient $ing */
-            $ing = $row['ingredient'];
+            $ing = $row->ingredient_model;
 
-            $r1 = $row['c1'] / $maxC1;
-            $r2 = $row['c2'] / $maxC2;
-            $r3 = $row['c3'] / $maxC3;
-            $r4 = $row['c4'] / $maxC4;
-
-            $vi = round((0.40 * $r1) + (0.20 * $r2) + (0.25 * $r3) + (0.15 * $r4), 3);
-
-            // Tentukan ikon & saran aksi berdasarkan karakteristik komoditas
             $nameLower = strtolower($ing->name);
             if (str_contains($nameLower, 'cabai') || str_contains($nameLower, 'bawang')) {
                 $icon = 'nutrition';
@@ -211,54 +229,27 @@ class DashboardController extends Controller
                 $icon = 'inventory_2';
             }
 
-            if ($ing->stock_status === Ingredient::STATUS_HABIS) {
-                $urgencyLabel = $ing->perishability_score >= 3 ? 'Stok Habis & Cepat Busuk' : 'Stok Habis';
-                $advice = "Wajib dibeli pagi ini di pasar induk. Stok habis total dan perputaran sangat tinggi (Star BCG). Pastikan cek fisik segar sebelum ditimbang.";
-            } elseif ($ing->is_fifo) {
-                $urgencyLabel = 'Menipis & Wajib FIFO';
-                $advice = $ing->fifo_note ?: 'Kupas & bungkus plastik eceran sisa kemarin sebelum membongkar stok baru dari pasar agar terhindar dari susut busuk.';
-            } elseif ($ing->stock_status === Ingredient::STATUS_MENIPIS) {
-                $urgencyLabel = 'Stok Menipis';
-                $advice = "Stok di bawah batas minimum ({$ing->min_stock} {$ing->unit}). Siapkan belanja restock {$ing->recommended_restock_qty} {$ing->unit} pada kulakan berikutnya.";
-            } else {
-                $urgencyLabel = 'Stok Aman';
-                $advice = 'Stok gudang masih mencukupi untuk operasional harian warung.';
-            }
-
-            $ing->saw_score              = $vi;
-            $ing->saw_percent            = (int) round($vi * 100);
-            $ing->icon_name              = $icon;
-            $ing->urgency_label          = $urgencyLabel;
-            $ing->action_advice          = $advice;
-            $ing->estimated_restock_cost = (float) $ing->recommended_restock_qty * (float) $ing->cost_per_unit;
-            $ing->linked_menu            = $row['menu'];
+            // Set properti kalkulasi di memori model tanpa mengubah kolom S_target di database
+            $ing->setAttribute('target_stock', $row->s_target);
+            $ing->setAttribute('q_beli', $row->q_beli);
+            $ing->setAttribute('recommended_restock_qty', $row->q_beli);
+            $ing->setAttribute('saw_score_raw', $row->saw_score_raw);
+            $ing->setAttribute('saw_score', $row->saw_score);
+            $ing->setAttribute('saw_percent', (int) round($row->saw_score_raw * 100));
+            $ing->setAttribute('saw_rank', $row->saw_rank);
+            $ing->setAttribute('rank', $row->rank);
+            $ing->setAttribute('peringkat', $row->peringkat);
+            $ing->setAttribute('icon_name', $icon);
+            $ing->setAttribute('decision_code', $row->decision_code);
+            $ing->setAttribute('decision_label', $row->decision_label);
+            $ing->setAttribute('urgency_label', $row->decision_label);
+            $ing->setAttribute('action_advice', $row->saran_aksi);
+            $ing->setAttribute('estimated_restock_cost', $row->estimated_cost);
+            $ing->setAttribute('estimated_cost', $row->estimated_cost);
+            $ing->setAttribute('linked_menu', $row->linked_menu);
+            $ing->setAttribute('price_unset', $row->price_unset);
 
             return $ing;
         });
-
-        // Urutkan berdasarkan urgensi stok & skor SAW tertinggi
-        $statusPriority = [
-            Ingredient::STATUS_HABIS   => 3,
-            Ingredient::STATUS_MENIPIS => 2,
-            Ingredient::STATUS_AMAN    => 1,
-        ];
-
-        return $scored
-            ->sort(function (Ingredient $a, Ingredient $b) use ($statusPriority) {
-                $pa = $statusPriority[$a->stock_status] ?? 0;
-                $pb = $statusPriority[$b->stock_status] ?? 0;
-                if ($pa !== $pb) {
-                    return $pb <=> $pa;
-                }
-                if ($a->is_fifo !== $b->is_fifo) {
-                    return $b->is_fifo <=> $a->is_fifo;
-                }
-                return $b->saw_score <=> $a->saw_score;
-            })
-            ->values()
-            ->map(function (Ingredient $ing, int $idx) {
-                $ing->saw_rank = $idx + 1;
-                return $ing;
-            });
     }
 }

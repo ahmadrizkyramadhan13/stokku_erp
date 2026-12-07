@@ -69,6 +69,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/inventory/materials/reset-aman', [InventoryController::class, 'resetAllAman'])->name('inventory.materials.reset_aman');
     Route::post('/inventory/materials', [InventoryController::class, 'storeIngredient'])->name('inventory.materials.store');
     Route::post('/inventory/materials/{ingredient}/update', [InventoryController::class, 'updateIngredient'])->name('inventory.materials.update');
+    Route::delete('/inventory/materials/{ingredient}', [InventoryController::class, 'destroy'])->name('inventory.materials.destroy');
     Route::post('/inventory/materials/{ingredient}/quick-status', [InventoryController::class, 'updateQuickStatus'])->name('inventory.materials.quick_status');
     Route::post('/inventory/materials/quick-ai-status', [InventoryController::class, 'quickAiStatus'])->name('inventory.materials.quick_ai');
     Route::get('/inventory/production', [InventoryController::class, 'production'])->name('inventory.production');

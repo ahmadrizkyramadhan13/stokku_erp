@@ -336,7 +336,7 @@ class InventoryController extends Controller
             'current_stock'           => 'required|numeric|min:0',
             'min_stock'               => 'nullable|numeric|min:0',
             'recommended_restock_qty' => 'nullable|numeric|min:1',
-            'perishability_score'     => 'nullable|integer|min:1|max:5',
+            'perishability_score'     => 'nullable|integer|min:1|max:3',
             'popularity_score'        => 'nullable|integer|min:1|max:5',
             'is_fifo'                 => 'nullable|boolean',
             'fifo_note'               => 'nullable|string|max:255',
@@ -360,13 +360,13 @@ class InventoryController extends Controller
                 default                                     => 2,
             };
 
-            $unit     = trim($validated['unit']);
-            $saleUnit = trim((string) ($validated['sale_unit'] ?: $unit));
-            $minStock    = isset($validated['min_stock']) ? (float) $validated['min_stock'] : 3.0;
+            $unit        = trim($validated['unit']);
+            $saleUnit    = trim((string) ($validated['sale_unit'] ?? '')) ?: $unit;
+            $minStock    = (float) ($validated['min_stock'] ?? 3.0);
             $curStock    = (float) $validated['current_stock'];
             $isFifo      = $request->boolean('is_fifo');
-            $costPerUnit = isset($validated['cost_per_unit']) && $validated['cost_per_unit'] !== null ? (float) $validated['cost_per_unit'] : 0.0;
-            $priceEceran = isset($validated['price_eceran']) && $validated['price_eceran'] !== null ? (float) $validated['price_eceran'] : 0.0;
+            $costPerUnit = (float) ($validated['cost_per_unit'] ?? 0.0);
+            $priceEceran = (float) ($validated['price_eceran'] ?? 0.0);
 
             $ingredient = Ingredient::create([
                 'name'                    => $validated['name'],
@@ -382,7 +382,7 @@ class InventoryController extends Controller
                 'popularity_score'        => $validated['popularity_score'] ?? 4,
                 'recommended_restock_qty' => $validated['recommended_restock_qty'] ?? 10,
                 'is_fifo'                 => $isFifo,
-                'fifo_note'               => $isFifo ? ($validated['fifo_note'] ?: "Dahulukan penjualan stok lama {$validated['name']} (FIFO) sebelum stok baru!") : null,
+                'fifo_note'               => $isFifo ? (trim((string) ($validated['fifo_note'] ?? '')) ?: "Dahulukan penjualan stok lama {$validated['name']} (FIFO) sebelum stok baru!") : null,
                 'last_status_updated_at'  => now(),
                 'notes'                   => 'Harga beli acuan Rp ' . number_format($costPerUnit, 0, ',', '.') . " / {$unit}",
             ]);
@@ -426,10 +426,10 @@ class InventoryController extends Controller
                 'quantity'      => $ratio,
             ]);
 
-            $priceReseller = isset($validated['price_reseller']) && $validated['price_reseller'] !== null
+            $priceReseller = ($validated['price_reseller'] ?? null) !== null
                 ? (float) $validated['price_reseller']
                 : max(0, round($priceEceran * 0.95, -2));
-            $priceAgen     = isset($validated['price_agen']) && $validated['price_agen'] !== null
+            $priceAgen     = ($validated['price_agen'] ?? null) !== null
                 ? (float) $validated['price_agen']
                 : max(0, round($priceEceran * 0.90, -2));
 
@@ -487,10 +487,10 @@ class InventoryController extends Controller
         $ingredient->current_stock = (float) $validated['current_stock'];
         $ingredient->min_stock     = (float) $validated['min_stock'];
 
-        if (isset($validated['cost_per_unit'])) {
+        if (($validated['cost_per_unit'] ?? null) !== null) {
             $ingredient->cost_per_unit = (float) $validated['cost_per_unit'];
         }
-        if (isset($validated['recommended_restock_qty'])) {
+        if (($validated['recommended_restock_qty'] ?? null) !== null) {
             $ingredient->recommended_restock_qty = (float) $validated['recommended_restock_qty'];
         }
         if ($request->has('is_fifo')) {
@@ -507,7 +507,7 @@ class InventoryController extends Controller
         if ($menuItem) {
             $menuItem->name     = $ingredient->name;
             $menuItem->category = $ingredient->kategori;
-            if (! empty($validated['price_eceran'])) {
+            if (($validated['price_eceran'] ?? null) !== null) {
                 $menuItem->price_eceran = (float) $validated['price_eceran'];
             }
             $menuItem->save();
@@ -546,6 +546,46 @@ class InventoryController extends Controller
         return redirect()
             ->route('inventory.materials')
             ->with('success', "Data komoditas \"{$ingredient->name}\" berhasil diperbarui!");
+    }
+
+    /**
+     * Soft delete komoditas agar tidak lagi tampil di daftar stok & perhitungan SPK SAW,
+     * namun tetap menjaga keutuhan data histori transaksi (purchases, daily_sales, dsb.).
+     */
+    public function destroy(Request $request, Ingredient $ingredient)
+    {
+        $name = $ingredient->name;
+        $id   = $ingredient->id;
+
+        DB::transaction(function () use ($ingredient) {
+            $ingredient->load('recipeItems.recipe.menuItem');
+
+            // Nonaktifkan MenuItem terkait agar tidak muncul di etalase aktif,
+            // tanpa menghapus record agar histori penjualan tetap aman.
+            foreach ($ingredient->recipeItems as $recipeItem) {
+                $menuItem = $recipeItem->recipe?->menuItem;
+                if ($menuItem && $menuItem->is_active) {
+                    $menuItem->is_active = false;
+                    $menuItem->save();
+                }
+            }
+
+            $ingredient->delete();
+        });
+
+        $msg = "Barang \"{$name}\" berhasil dihapus dari daftar stok. Data histori transaksi tetap aman.";
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'id'      => $id,
+                'message' => $msg,
+            ]);
+        }
+
+        return redirect()
+            ->route('inventory.materials')
+            ->with('success', $msg);
     }
 
     public function storePurchase(Request $request)

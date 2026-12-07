@@ -6,9 +6,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Ingredient extends Model
 {
+    use SoftDeletes;
     /** Status stok 1-Tap karyawan */
     public const STATUS_AMAN    = 'aman';
     public const STATUS_MENIPIS = 'menipis';
@@ -192,6 +194,56 @@ class Ingredient extends Model
     public function isFifoPriority(): bool
     {
         return (bool) $this->is_fifo && (float) $this->current_stock > 0;
+    }
+
+    /**
+     * Ambil harga modal per unit aktual komoditas (`cost_per_unit`),
+     * dengan fallback ke riwayat harga beli / item kulakan terbaru atau HPP menu terkait.
+     */
+    public function resolveUnitCost(): float
+    {
+        $cost = (float) $this->cost_per_unit;
+        if ($cost > 0) {
+            return $cost;
+        }
+
+        if ($this->relationLoaded('prices')) {
+            $latestPrice = (float) ($this->prices
+                ->sortByDesc(fn ($p) => sprintf('%s-%010d', (string) ($p->purchased_at ?? ''), (int) $p->id))
+                ->first()?->price_per_unit ?? 0);
+        } else {
+            $latestPrice = (float) ($this->prices()
+                ->where('price_per_unit', '>', 0)
+                ->orderByDesc('purchased_at')
+                ->orderByDesc('id')
+                ->value('price_per_unit') ?? 0);
+        }
+        if ($latestPrice > 0) {
+            return $latestPrice;
+        }
+
+        if ($this->relationLoaded('purchaseItems')) {
+            $latestPurchaseItemPrice = (float) ($this->purchaseItems->sortByDesc('id')->first()?->price_per_unit ?? 0);
+        } else {
+            $latestPurchaseItemPrice = (float) ($this->purchaseItems()
+                ->where('price_per_unit', '>', 0)
+                ->orderByDesc('id')
+                ->value('price_per_unit') ?? 0);
+        }
+        if ($latestPurchaseItemPrice > 0) {
+            return $latestPurchaseItemPrice;
+        }
+
+        $recipeItem = $this->relationLoaded('recipeItems')
+            ? $this->recipeItems->first()
+            : $this->recipeItems()->with('recipe.menuItem')->first();
+        $menuHpp = (float) ($recipeItem?->recipe?->menuItem?->hpp ?? 0);
+        if ($menuHpp > 0) {
+            $ratio = max(0.001, (float) ($recipeItem?->quantity ?? 1.0));
+            return round($menuHpp / $ratio, 2);
+        }
+
+        return 0.0;
     }
 
     public function isHabis(): bool

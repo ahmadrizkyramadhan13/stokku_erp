@@ -14,8 +14,8 @@
                         <h1 class="font-headline-sm sm:font-headline-md text-lg sm:text-xl text-[#0F172A] font-bold truncate dark:text-slate-100">
                             Kemas Ulang Eceran &amp; Stok Etalase Siap Jual
                         </h1>
-                        <span class="px-2.5 py-0.5 rounded-full bg-[#0D9488]/10 text-[#0D9488] text-[10px] font-bold uppercase tracking-wider">
-                            Warung Sayur Adijaya
+                        <span class="px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">
+                            Warung Sayur Adhi Jaya
                         </span>
                     </div>
                     <p class="font-body-sm text-xs text-[#64748B] truncate">

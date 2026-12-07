@@ -16,8 +16,8 @@
 
 @if($variant === 'bottom')
     <a href="{{ $href }}" title="{{ $label }}" aria-label="{{ $label }}"
-       class="group w-12 h-12 rounded-full flex items-center justify-center transition-all {{ $active ? 'bg-teal-50 dark:bg-teal-950/50' : 'hover:bg-slate-100 dark:hover:bg-slate-800' }}">
-        <svg class="w-6 h-6 shrink-0 {{ $iconColor }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $paths[$icon] ?? '' !!}</svg>
+       class="group w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-all {{ $active ? 'bg-teal-50 dark:bg-teal-950/60' : 'hover:bg-slate-100 dark:hover:bg-slate-800' }}">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0 {{ $iconColor }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $paths[$icon] ?? '' !!}</svg>
     </a>
 @else
     <a href="{{ $href }}"

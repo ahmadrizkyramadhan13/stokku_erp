@@ -86,13 +86,13 @@ class AiAssistantController extends Controller
         $fifoBatches = Ingredient::where('is_active', true)
             ->where('current_stock', '>', 0)
             ->where(function ($q) {
-                $q->where('is_fifo', true)->orWhere('perishability_score', '>=', 4);
+                $q->where('is_fifo', true)->orWhere('perishability_score', '>=', 3);
             })
             ->orderByDesc('is_fifo')
             ->orderByDesc('perishability_score')
             ->take(8)
             ->get()
-            ->map(fn ($i) => "{$i->name} (Sisa: {$i->current_stock} {$i->unit}, Skor Cepat Busuk: {$i->perishability_score}/5" . ($i->is_fifo ? ', Label: Sisa Kemarin' : '') . ")")
+            ->map(fn ($i) => "{$i->name} (Sisa: {$i->current_stock} {$i->unit}, Skor Cepat Busuk: {$i->perishability_score}/3" . ($i->is_fifo ? ', Label: Sisa Kemarin' : '') . ")")
             ->toArray();
 
         // Top 5 Prioritas Belanja SPK SAW

@@ -3,7 +3,10 @@
 namespace App\Services;
 
 use App\Http\Controllers\SpkController;
+use App\Models\DailySale;
+use App\Models\Expense;
 use App\Models\Ingredient;
+use App\Models\Purchase;
 use App\Models\User;
 use App\Models\WaReportLog;
 use Carbon\Carbon;
@@ -69,7 +72,7 @@ class WaReportService
         $ingredients = Ingredient::where('is_active', true)->orderBy('name')->get();
         $habis   = $ingredients->where('stock_status', Ingredient::STATUS_HABIS)->values();
         $menipis = $ingredients->where('stock_status', Ingredient::STATUS_MENIPIS)->values();
-        $fifo    = $ingredients->where('is_fifo', true)->values();
+        $fifo    = $ingredients->filter(fn (Ingredient $i) => $i->isFifoPriority())->values();
 
         // Top 5 hasil SAW (memakai logika SpkController apa adanya, bobot default 35/30/20/15)
         $spk     = app(SpkController::class);
@@ -123,7 +126,7 @@ class WaReportService
             $lines[] = $item->rank . '. ' . $item->name
                 . ' - beli ' . $this->qty($item->recommended_restock_qty) . ' ' . $item->unit
                 . $costText
-                . ' • Skor ' . number_format($item->saw_score, 2, ',', '.');
+                . ' • Skor ' . number_format((float) ($item->saw_score_exact ?? $item->saw_score), 3, ',', '.');
         }
         $lines[] = '';
         if ($isOwner) {
@@ -172,15 +175,34 @@ class WaReportService
     {
         $report = $this->buildReport($sender);
         $latest = WaReportLog::latest('id')->first();
+        $today  = Carbon::today();
+
+        $todayRevenue   = (float) DailySale::whereDate('sale_date', $today)->sum('total_revenue');
+        $todayPurchases = (float) Purchase::whereDate('purchase_date', $today)->sum('total_amount');
+        $todayExpenses  = (float) Expense::whereDate('expense_date', $today)->sum('amount');
+        $todayNetProfit = $todayRevenue - ($todayPurchases + $todayExpenses);
+
+        $fifoAssetValue = (float) $report['fifo']->sum(
+            fn (Ingredient $item) => max(0.0, (float) $item->current_stock) * $item->resolveUnitCost()
+        );
 
         return [
-            'message'      => $report['message'],
-            'phone'        => $this->defaultOwnerPhone(),
-            'habis_count'  => $report['habis']->count(),
-            'menipis_count'=> $report['menipis']->count(),
-            'fifo_count'   => $report['fifo']->count(),
-            'total_cost'   => $report['total_cost'],
-            'last_sent'    => $latest?->sent_at
+            'message'           => $report['message'],
+            'phone'             => $this->defaultOwnerPhone(),
+            'habis_count'       => $report['habis']->count(),
+            'menipis_count'     => $report['menipis']->count(),
+            'critical_count'    => $report['habis']->count() + $report['menipis']->count(),
+            'fifo_count'        => $report['fifo']->count(),
+            'fifo_items'        => $report['fifo'],
+            'fifo_asset_value'  => $fifoAssetValue,
+            'total_asset_value' => $fifoAssetValue,
+            'top_saw'           => $report['top'],
+            'total_cost'        => $report['total_cost'],
+            'today_revenue'     => $todayRevenue,
+            'today_purchases'   => $todayPurchases,
+            'today_expenses'    => $todayExpenses,
+            'today_net_profit'  => $todayNetProfit,
+            'last_sent'         => $latest?->sent_at
                 ? $latest->sent_at->translatedFormat('d M Y, H:i') . ' WIB ke ' . $latest->target_phone
                 : null,
         ];

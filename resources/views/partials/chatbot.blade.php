@@ -1,4 +1,4 @@
-{{-- Bottom Sheet / Modal Asisten AI "Tanya Stokku" (Google Gemini 2.5 Flash) --}}
+{{-- Bottom Sheet / Modal Asisten AI Falah --}}
 <div x-data="falahAiChat()"
      @toggle-falah-ai.window="isOpen = !isOpen"
      class="relative z-50">
@@ -14,155 +14,102 @@
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
-         class="fixed inset-0 bg-black/50 backdrop-blur-xs z-40"></div>
+         class="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-40"></div>
 
-    {{-- BOTTOM SHEET / MODAL MODERN ASISTEN AI "FALAH" --}}
+    {{-- BOTTOM SHEET / MODAL ASISTEN AI FALAH --}}
     <div x-show="isOpen"
          x-cloak
          style="display: none;"
-         x-transition:enter="transition ease-out duration-250"
-         x-transition:enter-start="opacity-0 translate-y-8 sm:scale-95"
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0 translate-y-6 sm:scale-95"
          x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
-         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
-         x-transition:leave-end="opacity-0 translate-y-8 sm:scale-95"
-         class="fixed bottom-0 sm:bottom-6 right-0 sm:right-6 left-0 sm:left-auto z-50 w-full sm:w-[440px] max-h-[90vh] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl shadow-teal-950/70 border border-slate-200 dark:border-teal-500/35 flex flex-col overflow-hidden">
+         x-transition:leave-end="opacity-0 translate-y-6 sm:scale-95"
+         class="fixed bottom-0 sm:bottom-6 right-0 sm:right-6 left-0 sm:left-auto z-50 w-full sm:w-[430px] max-h-[90vh] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl shadow-teal-950/50 dark:shadow-black/70 border border-slate-200 dark:border-teal-500/30 flex flex-col overflow-hidden">
 
-        {{-- ===============================================================
-             HEADER TEAL WARUNG (#0D9488 - #0F766E) & ILUSTRASI VECTOR SVG "FALAH"
-             Sesuai Gambar Referensi: Layout 2 Kolom (Maskot SVG Kiri + Identitas Kanan)
-             =============================================================== --}}
-        <div class="bg-gradient-to-b from-[#0D9488] to-[#0F766E] text-white rounded-t-3xl p-6 shadow-inner relative overflow-hidden shrink-0">
-            {{-- Dekorasi Kilau Cahaya --}}
+        {{-- HEADER HIJAU LEGA & PROPORSIONAL ASISTEN AI FALAH --}}
+        <div class="bg-gradient-to-br from-[#0D9488] via-[#0D9488] to-[#0F766E] text-white px-5 pt-5 pb-5 sm:px-6 sm:py-5 relative overflow-hidden shrink-0 border-b border-teal-800/30">
+            {{-- Dekorasi Cahaya Halus --}}
             <div class="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full bg-white/15 blur-2xl"></div>
             <div class="pointer-events-none absolute -bottom-16 -left-12 w-40 h-40 rounded-full bg-white/10 blur-2xl"></div>
 
-            {{-- Tombol Reset & Tutup di Pojok Kanan Atas Header (100% Vector SVG) --}}
+            {{-- Tombol Reset & Tutup di Kanan Atas --}}
             <div class="absolute top-3.5 right-3.5 z-20 flex items-center gap-1.5">
                 <button type="button"
                         @click="resetChat()"
                         title="Ulangi Percakapan"
                         aria-label="Ulangi Percakapan"
-                        class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 flex items-center justify-center text-white transition cursor-pointer">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 flex items-center justify-center text-white transition active:scale-95 cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
                         <path d="M3 3v5h5"/>
                     </svg>
                 </button>
                 <button type="button"
                         @click="isOpen = false"
-                        title="Tutup Asisten Falah"
-                        aria-label="Tutup Asisten Falah"
-                        class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 flex items-center justify-center text-white transition cursor-pointer">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        title="Tutup AI Falah"
+                        aria-label="Tutup AI Falah"
+                        class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 flex items-center justify-center text-white transition active:scale-95 cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M18 6 6 18"/>
                         <path d="m6 6 12 12"/>
                     </svg>
                 </button>
             </div>
 
-            {{-- Layout 2 Kolom: Kolom Kiri (Maskot Vector Falah) & Kolom Kanan (Identitas Falah) --}}
-            <div class="relative z-10 grid grid-cols-12 items-center gap-3">
-                {{-- KOLOM KIRI (5 KOLOM): MASKOT FALAH FULL KODE SVG + CSS KEYFRAMES ANIMATION --}}
+            {{-- Layout 2 Kolom: Maskot HD Berukuran Besar + Balon "Halo!" (Kiri) & Identitas AI Falah (Kanan) --}}
+            <div class="relative z-10 grid grid-cols-12 items-center gap-3 sm:gap-4 pt-1">
+                {{-- Kolom Kiri (5 Kolom): Ilustrasi Maskot Falah HD + Animasi Lembut + Balon "Halo!" --}}
                 <div class="col-span-5 flex items-center justify-center">
-                    <svg class="w-36 h-32 sm:w-40 sm:h-36 select-none overflow-visible" viewBox="0 0 210 185" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Maskot Asisten AI Falah">
-                        {{-- 1. Bayangan Elips Halus di Bawah Badan yang Ikut Membesar-Mengecil --}}
-                        <ellipse class="falah-shadow" cx="96" cy="174" rx="42" ry="7" fill="#042F2E" opacity="0.32"/>
+                    <div class="relative w-32 h-28 sm:w-36 sm:h-32 flex items-center justify-center">
+                        {{-- Bayangan Halus di Bawah Maskot --}}
+                        <div class="falah-ground-shadow absolute bottom-0.5 left-1/2 w-16 h-2.5 rounded-full bg-teal-950/40 blur-[2px]"></div>
 
-                        {{-- Grup Utama Karakter Falah yang Mengapung Halus (@keyframes float) --}}
-                        <g class="falah-float">
-                            {{-- 2. Tangan Kiri di Samping Badan (Melengkung Turun dengan Telapak Bulat) --}}
-                            <path d="M52 118C37 120 31 132 31 144" stroke="#CCFBF1" stroke-width="9" stroke-linecap="round"/>
-                            <circle cx="31" cy="146" r="7" fill="#CCFBF1"/>
+                        {{-- Gambar Maskot Falah HD Utuh --}}
+                        <img src="{{ asset('images/falah-mascot.png') }}"
+                             alt="Maskot AI Falah"
+                             class="falah-mascot-float relative z-10 w-24 h-24 sm:w-28 sm:h-28 object-contain select-none drop-shadow-[0_8px_14px_rgba(4,47,46,0.30)]" />
 
-                            {{-- 3. Tangan Kanan Terangkat Melambai (@keyframes wave) --}}
-                            <g class="falah-wave">
-                                <path d="M138 116C154 116 164 103 164 85" stroke="#CCFBF1" stroke-width="9" stroke-linecap="round"/>
-                                <circle cx="164" cy="83" r="7.5" fill="#CCFBF1"/>
-                            </g>
-
-                            {{-- 4. Badan Kubus / Kotak Stok Putih Bersih (#FFFFFF) Bersudut Membulat Lembut --}}
-                            <rect x="48" y="68" width="96" height="90" rx="20" fill="#FFFFFF"/>
-
-                            {{-- 5. Tutup Atas Kotak Berwarna Mint Tipis (#CCFBF1) --}}
-                            <path d="M48 86C48 76.0589 56.0589 68 66 68H126C135.941 68 144 76.0589 144 86V91C144 94.3137 141.314 97 138 97H54C50.6863 97 48 94.3137 48 91V86Z" fill="#CCFBF1"/>
-
-                            {{-- 6. Peci / Kopiah Warna Gelap (#134E4A) di Atas Kepala Kotak --}}
-                            <path d="M72 44C72 39.5817 75.5817 36 80 36H112C116.418 36 120 39.5817 120 44L125 63H67L72 44Z" fill="#134E4A"/>
-
-                            {{-- 7. Pita Tepi Peci & Pita Vertikal Kuning Emas (#FBBF24) di Tengah Atas Kotak --}}
-                            <rect x="64" y="61" width="64" height="7.5" rx="3.5" fill="#FBBF24"/>
-                            <rect x="88" y="65" width="16" height="32" rx="2.5" fill="#FBBF24"/>
-
-                            {{-- 8. Wajah Imut di Bagian Depan Kotak --}}
-                            {{-- Dua Mata Bulat Gelap dengan Pantulan Cahaya Putih (@keyframes blink) --}}
-                            <g class="falah-blink">
-                                <circle cx="75" cy="117" r="8.5" fill="#0F172A"/>
-                                <circle cx="72.2" cy="114.2" r="2.8" fill="#FFFFFF"/>
-
-                                <circle cx="117" cy="117" r="8.5" fill="#0F172A"/>
-                                <circle cx="114.2" cy="114.2" r="2.8" fill="#FFFFFF"/>
-                            </g>
-
-                            {{-- Dua Pipi Bulat Pink Lembut (#F472B6) --}}
-                            <circle cx="62" cy="130" r="6.5" fill="#F472B6" opacity="0.65"/>
-                            <circle cx="130" cy="130" r="6.5" fill="#F472B6" opacity="0.65"/>
-
-                            {{-- Mulut Tersenyum Ramah dengan Lidah Pink --}}
-                            <path d="M87 128H105C105 134.5 101 139 96 139C91 139 87 134.5 87 128Z" fill="#0F172A"/>
-                            <path d="M90.5 134.5C92 132.8 94 132 96 132C98 132 100 132.8 101.5 134.5C100.1 137.2 98.2 138.6 96 138.6C93.8 138.6 91.9 137.2 90.5 134.5Z" fill="#F472B6"/>
-
-                            {{-- 9. Balon Bicara Vector Putih Bertuliskan "Halo!" Berwarna Hijau Teal Tebal (#0F766E) --}}
-                            <g>
-                                <rect x="122" y="10" width="76" height="38" rx="13" fill="#FFFFFF" stroke="#99F6E4" stroke-width="3"/>
-                                <path d="M138 46L131 58L150 46H138Z" fill="#FFFFFF"/>
-                                <path d="M137 47L131 58L148 47" stroke="#99F6E4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                <text x="160" y="34" text-anchor="middle" fill="#0F766E" font-family="Inter, sans-serif" font-size="16" font-weight="800">Halo!</text>
-                            </g>
-                        </g>
-                    </svg>
+                        {{-- Balon Sapaan "Halo!" --}}
+                        <div class="falah-hello-bubble absolute -top-0.5 -right-1 sm:right-0 z-20 select-none pointer-events-none drop-shadow-md">
+                            <div class="relative bg-white text-[#0F766E] border-2 border-teal-200 rounded-2xl px-2.5 py-0.5 text-[11px] sm:text-xs font-extrabold leading-tight">
+                                Halo!
+                                <svg class="absolute -bottom-[7px] left-2.5 w-3 h-2" viewBox="0 0 12 8" fill="none" aria-hidden="true">
+                                    <path d="M1 0 L4 7 L9 0 Z" fill="#FFFFFF"/>
+                                    <path d="M1 0 L4 7 L9 0" stroke="#99F6E4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                {{-- KOLOM KANAN (7 KOLOM): IDENTITAS TANYA STOKKU AI --}}
-                <div class="col-span-7 flex flex-col items-start justify-center pr-4">
-                    {{-- Badge Kapsul Putih: TANYA STOKKU AI --}}
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#0F766E] text-[10px] font-black tracking-wider uppercase shadow-sm mb-2">
+                {{-- Kolom Kanan (7 Kolom): Badge Pill AI Falah, Judul AI Falah, Subjudul --}}
+                <div class="col-span-7 flex flex-col items-start justify-center pr-2 sm:pr-4 pt-2 sm:pt-1 min-w-0">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#0F766E] text-[10px] font-extrabold tracking-wider uppercase shadow-sm mb-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        Tanya Stokku AI
+                        AI Falah
                     </span>
-
-                    {{-- Judul Besar: Asisten Pintar --}}
-                    <h3 class="text-2xl font-extrabold text-white tracking-tight leading-none">
-                        Tanya Stokku
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-none">
+                        AI Falah
                     </h3>
-
-                    {{-- Tagline --}}
-                    <p class="text-xs text-teal-100 font-medium leading-relaxed mt-1.5">
-                        Asisten Cerdas &bull; Google Gemini 2.5 Flash
+                    <p class="text-xs text-teal-50/95 font-medium leading-snug mt-1.5">
+                        Asisten Cerdas Warung Adhi Jaya
                     </p>
                 </div>
             </div>
         </div>
 
-        {{-- ===============================================================
-             AREA PESAN PERCAKAPAN (CHAT BUBBLES + MINI FALAH SVG AVATAR)
-             =============================================================== --}}
-        <div id="chatMessagesContainer" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50 dark:bg-slate-950 min-h-[220px] max-h-[310px]">
+        {{-- AREA PESAN PERCAKAPAN --}}
+        <div id="chatMessagesContainer" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50 dark:bg-slate-950 min-h-[210px] max-h-[300px]">
             <template x-for="(msg, index) in messages" :key="index">
-                <div :class="msg.sender === 'user' ? 'flex justify-end' : 'flex justify-start items-start gap-3'">
-                    {{-- Avatar Mini Vector Falah untuk Pesan Bot --}}
+                <div :class="msg.sender === 'user' ? 'flex justify-end' : 'flex justify-start items-start gap-2.5'">
+                    {{-- Avatar Kecil Maskot Falah HD di Samping Balon Pesan AI --}}
                     <template x-if="msg.sender === 'bot'">
-                        <div class="w-8 h-8 rounded-2xl bg-gradient-to-tr from-[#0F766E] to-[#0D9488] flex items-center justify-center shrink-0 mt-0.5 shadow-sm border border-white/25">
-                            <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                <path d="M22 14C22 12.3431 23.3431 11 25 11H39C40.6569 11 42 12.3431 42 14L44 21H20L22 14Z" fill="#134E4A"/>
-                                <rect x="19" y="20" width="26" height="3.5" rx="1.75" fill="#FBBF24"/>
-                                <rect x="14" y="23" width="36" height="31" rx="8" fill="#FFFFFF"/>
-                                <path d="M14 30C14 26.134 17.134 23 21 23H43C46.866 23 50 26.134 50 30V32C50 33.1046 49.1046 34 48 34H16C14.8954 34 14 33.1046 14 32V30Z" fill="#CCFBF1"/>
-                                <rect x="29" y="22" width="6" height="12" rx="1.5" fill="#FBBF24"/>
-                                <circle cx="24.5" cy="41.5" r="3.2" fill="#0F172A"/>
-                                <circle cx="39.5" cy="41.5" r="3.2" fill="#0F172A"/>
-                                <path d="M28.5 45.5C28.5 45.5 30 48 32 48C34 48 35.5 45.5 35.5 45.5H28.5Z" fill="#0F172A"/>
-                            </svg>
+                        <div class="w-8 h-8 rounded-2xl bg-gradient-to-tr from-[#0F766E] to-[#0D9488] flex items-center justify-center shrink-0 mt-0.5 shadow-sm border border-teal-500/30 p-1 overflow-hidden">
+                            <img src="{{ asset('images/falah-mascot.png') }}"
+                                 alt="AI Falah"
+                                 class="w-full h-full object-contain select-none" />
                         </div>
                     </template>
 
@@ -171,7 +118,7 @@
                             : 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl rounded-tl-xs border border-slate-200 dark:border-slate-700 shadow-xs'"
                          class="max-w-[84%] px-3.5 py-2.5 text-xs leading-relaxed">
                         <div x-html="formatText(msg.text)" class="space-y-1"></div>
-                        <div :class="msg.sender === 'user' ? 'text-white/80 text-right' : 'text-slate-400 text-right'"
+                        <div :class="msg.sender === 'user' ? 'text-white/80 text-right' : 'text-slate-400 dark:text-slate-500 text-right'"
                              class="text-[10px] mt-1 font-semibold tabular-nums"
                              x-text="msg.time">
                         </div>
@@ -179,82 +126,99 @@
                 </div>
             </template>
 
-            {{-- Indikator Loading Saat Falah Menyiapkan Jawaban --}}
-            <div x-show="isLoading" class="flex items-center gap-3 text-slate-400">
-                <div class="w-8 h-8 rounded-2xl bg-gradient-to-tr from-[#0F766E] to-[#0D9488] flex items-center justify-center shrink-0 shadow-sm">
-                    <svg class="w-5 h-5 animate-spin text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                        <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-                    </svg>
+            {{-- Indikator Loading Saat AI Falah Menyiapkan Jawaban --}}
+            <div x-show="isLoading" class="flex items-center gap-2.5 text-slate-400">
+                <div class="w-8 h-8 rounded-2xl bg-gradient-to-tr from-[#0F766E] to-[#0D9488] flex items-center justify-center shrink-0 shadow-sm border border-teal-500/30 p-1 overflow-hidden">
+                    <img src="{{ asset('images/falah-mascot.png') }}"
+                         alt="AI Falah"
+                         class="w-full h-full object-contain select-none animate-pulse" />
                 </div>
-                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-2.5 shadow-xs flex items-center gap-1.5">
-                    <div class="w-1.5 h-1.5 rounded-full bg-teal-600 animate-bounce"></div>
-                    <div class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-bounce [animation-delay:0.2s]"></div>
-                    <div class="w-1.5 h-1.5 rounded-full bg-teal-500 animate-bounce [animation-delay:0.4s]"></div>
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl rounded-tl-xs px-3.5 py-2.5 shadow-xs flex items-center gap-2">
+                    <div class="flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#0D9488] animate-bounce"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-bounce [animation-delay:0.15s]"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-bounce [animation-delay:0.3s]"></span>
+                    </div>
+                    <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">AI Falah sedang menyusun jawaban...</span>
                 </div>
             </div>
         </div>
 
-        {{-- ===============================================================
-             3 TOMBOL QUICK PROMPT SEKALI KLIK TANYA STOKKU AI (GEMINI 2.5 FLASH)
-             =============================================================== --}}
-        <div class="px-3.5 py-2.5 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-700">
+        {{-- 3 TOMBOL SARAN PERTANYAAN CEPAT (BERSIH DI LIGHT & DARK MODE) --}}
+        <div class="px-4 py-2.5 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
             <div class="flex flex-col gap-1.5">
-                {{-- Quick Prompt 1: Sayur apa yang harus diobral sore ini biar nggak busuk? --}}
                 <button type="button"
                         @click="sendQuick('obral_sore', 'Sayur apa yang harus diobral sore ini biar nggak busuk?')"
                         :disabled="isLoading"
-                        class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-amber-50/90 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-950/70 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-500/30 text-[11px] font-bold text-left transition active:scale-98 disabled:opacity-50 cursor-pointer">
-                    <svg class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        class="group flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-amber-50/90 hover:bg-amber-100/90 dark:bg-amber-950/35 dark:hover:bg-amber-950/60 text-amber-950 dark:text-amber-200 border border-amber-200/80 dark:border-amber-500/30 text-[11px] font-semibold text-left transition-colors disabled:opacity-50 cursor-pointer">
+                    <span class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-6 h-6 rounded-lg bg-amber-500/15 dark:bg-amber-400/15 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+                                <line x1="7" y1="7" x2="7.01" y2="7"/>
+                            </svg>
+                        </span>
+                        <span class="truncate">Sayur apa yang harus diobral sore ini biar nggak busuk?</span>
+                    </span>
+                    <svg class="w-3.5 h-3.5 text-amber-500 dark:text-amber-400 shrink-0 opacity-70 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6"/>
                     </svg>
-                    <span class="truncate">Sayur apa yang harus diobral sore ini biar nggak busuk?</span>
                 </button>
 
-                {{-- Quick Prompt 2: Rekomendasi belanja besok pagi dengan modal Rp 750.000 --}}
                 <button type="button"
                         @click="sendQuick('belanja_modal', 'Rekomendasi belanja besok pagi dengan modal Rp 750.000')"
                         :disabled="isLoading"
-                        class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-teal-50/90 hover:bg-teal-100 dark:bg-slate-950 dark:hover:bg-teal-950/70 text-slate-900 dark:text-teal-200 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-left transition active:scale-98 disabled:opacity-50 cursor-pointer">
-                    <svg class="w-4 h-4 text-[#0D9488] dark:text-teal-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="8" cy="21" r="1"/>
-                        <circle cx="19" cy="21" r="1"/>
-                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                        class="group flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-teal-50/85 hover:bg-teal-100/90 dark:bg-teal-950/35 dark:hover:bg-teal-950/60 text-slate-800 dark:text-teal-100 border border-teal-200/80 dark:border-teal-500/30 text-[11px] font-semibold text-left transition-colors disabled:opacity-50 cursor-pointer">
+                    <span class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-6 h-6 rounded-lg bg-[#0D9488]/15 dark:bg-teal-400/15 text-[#0F766E] dark:text-teal-300 flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="8" cy="21" r="1"/>
+                                <circle cx="19" cy="21" r="1"/>
+                                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                            </svg>
+                        </span>
+                        <span class="truncate">Rekomendasi belanja besok pagi dengan modal Rp 750.000</span>
+                    </span>
+                    <svg class="w-3.5 h-3.5 text-[#0D9488] dark:text-teal-400 shrink-0 opacity-70 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6"/>
                     </svg>
-                    <span class="truncate">Rekomendasi belanja besok pagi dengan modal Rp 750.000</span>
                 </button>
 
-                {{-- Quick Prompt 3: Bagaimana performa omzet dan barang terlaris hari ini? --}}
                 <button type="button"
                         @click="sendQuick('performa_omzet', 'Bagaimana performa omzet dan barang terlaris hari ini?')"
                         :disabled="isLoading"
-                        class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-emerald-50/90 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/70 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-500/30 text-[11px] font-bold text-left transition active:scale-98 disabled:opacity-50 cursor-pointer">
-                    <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M3 3v18h18"/>
-                        <path d="m19 9-5 5-4-4-3 3"/>
+                        class="group flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-emerald-50/85 hover:bg-emerald-100/90 dark:bg-emerald-950/35 dark:hover:bg-emerald-950/60 text-emerald-950 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-500/30 text-[11px] font-semibold text-left transition-colors disabled:opacity-50 cursor-pointer">
+                    <span class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-500/15 dark:bg-emerald-400/15 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 3v18h18"/>
+                                <path d="m19 9-5 5-4-4-3 3"/>
+                            </svg>
+                        </span>
+                        <span class="truncate">Bagaimana performa omzet dan barang terlaris hari ini?</span>
+                    </span>
+                    <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 opacity-70 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6"/>
                     </svg>
-                    <span class="truncate">Bagaimana performa omzet dan barang terlaris hari ini?</span>
                 </button>
             </div>
         </div>
 
-        {{-- ===============================================================
-             KOLOM INPUT PESAN & TOMBOL SUARA / KIRIM BERIKON <SVG>
-             =============================================================== --}}
-        <div class="p-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-700">
+        {{-- KOLOM INPUT PESAN & TOMBOL MIKROFON / KIRIM --}}
+        <div class="p-3.5 sm:p-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
             <form @submit.prevent="send()" class="flex items-center gap-2">
                 <input type="text"
                        x-model="userInput"
                        :disabled="isLoading"
-                       placeholder="Tanya Stokku AI atau ketik: stok cabai habis..."
-                       class="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0D9488] transition disabled:opacity-50">
+                       placeholder="Tanya AI Falah atau ketik: stok cabai habis..."
+                       class="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-2xl px-3.5 py-2.5 text-xs font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:border-transparent transition-colors disabled:opacity-50">
 
-                {{-- Tombol Input Suara (Microphone SVG) --}}
                 <button type="button"
                         @click="toggleVoice()"
-                        :class="isListening ? 'bg-rose-600 text-white animate-pulse' : 'bg-teal-50 dark:bg-slate-950 hover:bg-teal-100 text-[#0D9488] dark:text-teal-300 border border-slate-200 dark:border-slate-700'"
-                        :title="isListening ? 'Sedang mendengarkan suara... Ketuk untuk berhenti' : 'Bicara dengan Tanya Stokku AI'"
+                        :class="isListening ? 'bg-rose-600 hover:bg-rose-700 text-white border border-rose-500 shadow-sm shadow-rose-500/30 animate-pulse' : 'bg-teal-50/80 hover:bg-teal-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-[#0F766E] dark:text-teal-300 border border-teal-200/80 dark:border-slate-700'"
+                        :title="isListening ? 'Sedang mendengarkan suara... Ketuk untuk berhenti' : 'Bicara dengan AI Falah'"
                         aria-label="Input Suara"
-                        class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 transition cursor-pointer">
+                        class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 transition-colors cursor-pointer">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
                         <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
@@ -262,13 +226,12 @@
                     </svg>
                 </button>
 
-                {{-- Tombol Kirim Pesan (Send Plane SVG) --}}
                 <button type="submit"
                         :disabled="isLoading || !userInput.trim()"
                         title="Kirim Pesan"
                         aria-label="Kirim Pesan"
-                        class="w-10 h-10 rounded-2xl bg-gradient-to-r from-[#0D9488] to-[#0F766E] hover:opacity-95 disabled:opacity-40 text-white flex items-center justify-center shrink-0 transition shadow-md shadow-teal-600/30 cursor-pointer">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#0F766E] to-[#0D9488] hover:from-[#115E59] hover:to-[#0F766E] disabled:opacity-40 disabled:pointer-events-none text-white shadow-sm shadow-teal-900/20 flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m22 2-7 20-4-9-9-4Z"/>
                         <path d="M22 2 11 13"/>
                     </svg>
@@ -289,7 +252,7 @@
             messages: [
                 {
                     sender: 'bot',
-                    text: 'Assalamu\'alaikum! Saya **Tanya Stokku AI**, asisten cerdas Warung Adijaya. Siap bantu analisa stok kritis, rekomendasi kulakan pasar, obral sayur anti-busuk, dan pantau keuangan warung hari ini.',
+                    text: 'Assalamu\'alaikum. Saya **AI Falah**, asisten cerdas Warung Adhi Jaya. Siap bantu analisa stok kritis, rekomendasi kulakan pasar, obral sayur anti-busuk, dan pantau keuangan warung hari ini.',
                     time: '{{ now()->format('H:i') }}'
                 }
             ],
@@ -427,7 +390,7 @@
                 this.messages = [
                     {
                         sender: 'bot',
-                        text: 'Assalamu\'alaikum! Saya **Tanya Stokku AI**, asisten cerdas Warung Adijaya. Siap bantu analisa stok kritis, rekomendasi kulakan pasar, obral sayur anti-busuk, dan pantau keuangan warung hari ini.',
+                        text: 'Assalamu\'alaikum. Saya **AI Falah**, asisten cerdas Warung Adhi Jaya. Siap bantu analisa stok kritis, rekomendasi kulakan pasar, obral sayur anti-busuk, dan pantau keuangan warung hari ini.',
                         time: this.getCurrentTime()
                     }
                 ];

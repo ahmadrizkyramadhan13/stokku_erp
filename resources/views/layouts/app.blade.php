@@ -91,7 +91,7 @@
 
     <!-- Main Content Shell -->
     <div class="md:pl-64 lg:pl-72 min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 transition-colors duration-200">
-        <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-5 md:px-6 lg:px-8 pt-3 md:pt-20 pb-28 md:pb-12">
+        <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-5 md:px-6 lg:px-8 pt-3 md:pt-20 pb-28 md:pb-10">
             @isset($header)
                 <div class="mb-4">
                     {{ $header }}

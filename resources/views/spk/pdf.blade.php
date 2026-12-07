@@ -158,7 +158,8 @@
                         </span>
                     </td>
                     <td style="font-weight: bold; font-size: 12px; color: #0D9488;">
-                        {{ number_format($item->saw_score, 2) }}
+                        {{ number_format((float) ($item->saw_score_exact ?? $item->saw_score), 3, ',', '.') }}<br>
+                        <span style="color: #475569; font-weight: normal; font-size: 9px;">{{ $item->decision_label ?? '' }}</span>
                     </td>
                     <td>
                         <strong>{{ rtrim(rtrim(number_format($item->recommended_restock_qty, 2, ',', '.'), '0'), ',') }} {{ $item->unit }}</strong><br>

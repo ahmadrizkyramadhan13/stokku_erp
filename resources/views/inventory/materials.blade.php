@@ -122,7 +122,7 @@
                             </span>
                         </div>
                         <h1 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">
-                            Cek &amp; Update Stok Barang Warung ({{ $totalCount }} Komoditas)
+                            Cek &amp; Update Stok Barang Warung (<span x-text="countByTab('ALL')">{{ $totalCount }}</span> Komoditas)
                         </h1>
                         <p class="text-xs text-white/90 mt-0.5 leading-relaxed max-w-2xl">
                             Semua barang yang masih banyak otomatis berstatus <strong class="text-white">AMAN</strong>. Cukup ketuk <strong class="text-amber-200">MENIPIS</strong> atau <strong class="text-rose-200">HABIS</strong> hanya pada barang yang berkurang di rak.
@@ -250,12 +250,12 @@
                     <span>Lainnya (<span x-text="countByTab('Lauk, Minuman & Rumah Tangga')"></span>)</span>
                 </button>
 
-                <!-- Tab 7: Semua (96) -->
+                <!-- Tab 7: Semua -->
                 <button type="button"
                         @click="activeTab = 'ALL'"
                         :class="activeTab === 'ALL' ? 'bg-gradient-to-r from-[#0D9488] to-[#0F766E] text-white font-extrabold shadow-md shadow-teal-500/30' : 'bg-teal-50 dark:bg-slate-950 text-[#0F172A] dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-bold hover:bg-teal-100'"
                         class="px-4 py-2 rounded-full text-xs whitespace-nowrap transition cursor-pointer">
-                    Semua ({{ $totalCount }})
+                    Semua (<span x-text="countByTab('ALL')">{{ $totalCount }}</span>)
                 </button>
             </div>
         </div>
@@ -426,9 +426,9 @@
                         </button>
                     </div>
 
-                    <!-- Footer Aksi Tambahan: Koreksi Angka, Edit & Foto, dan + Kulakan Cepat -->
+                    <!-- Footer Aksi Tambahan: Koreksi Angka, Edit & Foto, Hapus, dan + Kulakan Cepat -->
                     <div class="pt-2 border-t border-teal-50 dark:border-slate-800 flex items-center justify-between gap-1.5 text-[11px] flex-wrap">
-                        <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-3 flex-wrap">
                             <button type="button"
                                     @click.stop="openOpname({{ $item->id }})"
                                     class="text-slate-600 dark:text-slate-400 hover:text-teal-600 dark:hover:text-teal-300 font-bold inline-flex items-center gap-1 cursor-pointer">
@@ -441,6 +441,13 @@
                                     class="text-slate-500 dark:text-slate-400 hover:text-teal-600 dark:hover:text-teal-300 font-bold inline-flex items-center gap-1 cursor-pointer">
                                 <span class="material-symbols-outlined text-[15px]">photo_camera</span>
                                 <span>Edit / Foto</span>
+                            </button>
+
+                            <button type="button"
+                                    @click.stop="openDeleteModal({{ $item->id }})"
+                                    class="text-rose-500 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 font-bold inline-flex items-center gap-1 cursor-pointer">
+                                <span class="material-symbols-outlined text-[15px]">delete</span>
+                                <span>Hapus</span>
                             </button>
                         </div>
 
@@ -483,10 +490,9 @@
             <a :href="buildWaUrl()"
                target="_blank"
                rel="noopener"
-               class="py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#0D9488] to-[#0F766E] hover:opacity-95 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-teal-500/35 flex items-center justify-center gap-2 transition active:scale-95 shrink-0">
-                <svg class="w-4 h-4 text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="m22 2-7 20-4-9-9-4Z"/>
-                    <path d="M22 2 11 13"/>
+               class="py-3.5 px-6 rounded-2xl bg-[#25D366] hover:bg-[#1DA851] text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-[#25D366]/30 flex items-center justify-center gap-2 transition-all active:scale-95 shrink-0">
+                <svg class="w-4 h-4 text-white shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.76.459 3.477 1.332 4.992L2 22l5.188-1.361a9.932 9.932 0 0 0 4.843 1.258h.004c5.515 0 9.965-4.452 9.965-9.968A9.908 9.908 0 0 0 19.08 4.92 9.905 9.905 0 0 0 12.031 2Zm5.82 14.127c-.246.693-1.432 1.326-1.988 1.41-.508.076-1.152.108-1.858-.116-.428-.136-.978-.317-1.682-.621-2.96-1.278-4.893-4.259-5.041-4.456-.147-.197-1.203-1.601-1.203-3.054 0-1.453.762-2.167 1.032-2.463.271-.296.59-.37.787-.37.197 0 .394.002.566.01.182.009.425-.069.665.508.246.591.836 2.044.91 2.192.074.148.123.32.025.517-.099.197-.148.32-.296.493-.147.172-.31.385-.443.517-.148.148-.302.308-.13.604.173.295.765 1.262 1.643 2.045 1.129 1.007 2.081 1.319 2.376 1.467.296.148.468.123.641-.074.172-.197.739-.862.936-1.158.197-.295.394-.246.665-.148.271.099 1.724.813 2.02.961.295.148.492.222.566.345.074.123.074.714-.171 1.407Z"/>
                 </svg>
                 <span>Kirim Rincian Stok &amp; Daftar Belanja ke WA Owner</span>
             </a>
@@ -822,6 +828,48 @@
             </div>
         </div>
 
+        <!-- ===================================================================
+             MODAL 5: KONFIRMASI HAPUS BARANG (SOFT DELETE)
+             =================================================================== -->
+        <div x-cloak style="display:none" x-show="showDeleteModal"
+             @click.self="showDeleteModal = false"
+             class="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-rose-200 dark:border-rose-500/40">
+                <div class="flex items-start gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+                    <div class="w-10 h-10 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-500/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[22px]">delete_forever</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">Konfirmasi Hapus Barang</span>
+                        <h3 class="text-base font-extrabold text-[#0F172A] dark:text-slate-100 truncate" x-text="deleteTarget.name"></h3>
+                    </div>
+                    <button type="button" @click="showDeleteModal = false" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-950 flex items-center justify-center text-slate-500 cursor-pointer dark:text-slate-400">
+                        <span class="material-symbols-outlined text-[18px]">close</span>
+                    </button>
+                </div>
+
+                <p class="mt-4 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                    Yakin ingin berhenti menjual dan menghapus <strong class="text-slate-900 dark:text-white" x-text="deleteTarget.name"></strong>? Data histori transaksi tetap aman.
+                </p>
+
+                <div class="flex items-center justify-end gap-2 pt-5">
+                    <button type="button"
+                            :disabled="deletingId !== null"
+                            @click="showDeleteModal = false"
+                            class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 text-xs font-bold text-slate-600 dark:text-slate-400 cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="button"
+                            :disabled="deletingId !== null"
+                            @click="confirmDelete()"
+                            class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs font-extrabold shadow-md shadow-rose-500/25 inline-flex items-center gap-1.5 cursor-pointer transition">
+                        <span class="material-symbols-outlined text-[16px]">delete</span>
+                        <span x-text="deletingId !== null ? 'Menghapus...' : 'Ya, Hapus Barang'"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <script>
@@ -841,6 +889,9 @@
                 showOpname: false,
                 showAddModal: false,
                 showEditModal: false,
+                showDeleteModal: false,
+                deletingId: null,
+                deleteTarget: { id: null, name: '' },
                 selectedItemId: null,
                 selectedItemName: '',
                 selectedItemUnit: 'Kg',
@@ -1159,6 +1210,50 @@
                         }
                     } catch (e) {
                         this.showToast('Gagal Menyimpan', 'Periksa koneksi Anda dan coba lagi.');
+                    }
+                },
+
+                openDeleteModal(id) {
+                    const item = this.items[id];
+                    if (!item) return;
+                    this.deleteTarget = { id: item.id, name: item.name };
+                    this.showDeleteModal = true;
+                    this.showEditModal = false;
+                    this.showOpname = false;
+                    this.showPurchase = false;
+                    this.showAddModal = false;
+                },
+
+                async confirmDelete() {
+                    const id = this.deleteTarget.id;
+                    const name = this.deleteTarget.name;
+                    if (!id || this.deletingId !== null) return;
+                    this.deletingId = id;
+
+                    try {
+                        const res = await fetch(`/inventory/materials/${id}`, {
+                            method: 'DELETE',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                            }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data && data.success) {
+                            const updatedItems = { ...this.items };
+                            delete updatedItems[id];
+                            this.items = updatedItems;
+                            this.showDeleteModal = false;
+                            this.deleteTarget = { id: null, name: '' };
+                            this.showToast('Barang Dihapus', data.message || `Barang "${name}" berhasil dihapus.`);
+                        } else {
+                            this.showToast('Gagal Menghapus', (data && data.message) || 'Terjadi kesalahan saat menghapus barang.');
+                        }
+                    } catch (e) {
+                        this.showToast('Gagal Menghapus', 'Periksa koneksi Anda dan coba lagi.');
+                    } finally {
+                        this.deletingId = null;
                     }
                 },
 

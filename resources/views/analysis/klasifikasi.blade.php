@@ -104,9 +104,9 @@
                         <span class="material-symbols-outlined text-[22px]">psychology</span>
                     </div>
                     <div>
-                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-100/80 dark:bg-teal-950/80 text-[#0D9488] dark:text-teal-300 text-[10px] font-black uppercase tracking-wider">
-                            <span class="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse"></span>
-                            AI Strategic Insight (BCG) &bull; Google Gemini 2.5 Flash
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                            AI Falah &bull; Strategic Insight (BCG)
                         </div>
                         <h2 class="text-base sm:text-lg font-extrabold text-[#0F172A] dark:text-slate-100 mt-0.5">
                             Konsultan Strategi Portofolio &amp; Anti-Waste Warung

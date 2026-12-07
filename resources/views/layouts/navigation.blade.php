@@ -12,29 +12,29 @@
 <aside class="hidden md:flex fixed left-0 top-0 h-full w-64 lg:w-72 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-400 border-r border-slate-200 dark:border-slate-800 z-50 flex-col justify-between shadow-sm select-none">
     <div class="flex flex-col overflow-y-auto">
         <!-- Brand Header -->
-        <a href="{{ route('dashboard') }}" class="p-6 lg:p-6 flex items-center gap-3 hover:opacity-95 transition-opacity">
-            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0D9488] to-[#0F766E] flex items-center justify-center text-white shrink-0 shadow-lg shadow-teal-600/35 border border-white/25">
-                <span class="material-symbols-outlined text-[22px]">storefront</span>
+        <a href="{{ route('dashboard') }}" class="px-4 py-5 lg:px-5 flex items-center gap-2.5 hover:opacity-95 transition-opacity">
+            <div class="w-9 h-9 rounded-xl bg-[#0D9488] flex items-center justify-center text-white shrink-0">
+                <span class="material-symbols-outlined text-[20px]">storefront</span>
             </div>
-            <div class="flex flex-col overflow-hidden">
-                <div class="flex items-center gap-1.5">
-                    <span class="text-base text-slate-900 dark:text-slate-100 font-extrabold tracking-tight truncate">STOKKU ERP</span>
-                    <span class="px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-500/20 border border-slate-200 dark:border-teal-400/30 text-teal-700 dark:text-teal-300 text-[10px] font-bold uppercase tracking-wider">Adhi Jaya</span>
+            <div class="flex flex-col min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-nowrap">
+                    <span class="text-[15px] text-slate-900 dark:text-slate-100 font-bold tracking-tight whitespace-nowrap shrink-0">STOKKU ERP</span>
+                    <span class="px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/70 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold whitespace-nowrap shrink-0">Adhi Jaya</span>
                 </div>
-                <span class="text-xs text-slate-500 dark:text-slate-400 truncate">Manajemen Stok &amp; Belanja Warung</span>
+                <span class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">Manajemen Stok &amp; Belanja Warung</span>
             </div>
         </a>
 
         <!-- Active User & Shift Badge -->
-        <div class="mx-4 lg:mx-5 mb-4 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
-            <div class="flex items-center gap-3 min-w-0">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0 animate-pulse"></span>
+        <div class="mx-4 lg:mx-5 mb-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                 <div class="flex flex-col truncate">
-                    <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{{ $userName }}</span>
-                    <span class="text-[11px] text-slate-500 dark:text-slate-400">{{ $userRole }} • Aktif</span>
+                    <span class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">{{ $userName }}</span>
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">{{ $userRole }} &bull; Aktif</span>
                 </div>
             </div>
-            <span class="material-symbols-outlined text-teal-400 text-[18px] shrink-0">verified</span>
+            <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-[18px] shrink-0">verified</span>
         </div>
 
         <!-- Sidebar Navigation Links (5 Menu Utama Bersih & Aktif) -->
@@ -112,10 +112,22 @@
             <span class="material-symbols-outlined text-[20px]" x-text="isDark ? 'light_mode' : 'dark_mode'">dark_mode</span>
         </button>
 
-        <div class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-teal-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 text-xs font-extrabold border border-slate-200 dark:border-slate-700 shadow-xs">
-            <span class="material-symbols-outlined text-[16px] text-[#0D9488] dark:text-teal-300">calendar_today</span>
-            <span>{{ now()->translatedFormat('d M Y') }}</span>
-        </div>
+        @if(request()->routeIs('dashboard'))
+            <button type="button"
+                    onclick="window.dispatchEvent(new CustomEvent('open-dashboard-date-picker'))"
+                    title="Pilih Tanggal / Rentang Omzet"
+                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-teal-50 hover:bg-teal-100 dark:bg-slate-950 dark:hover:bg-teal-950/60 text-slate-800 dark:text-slate-100 text-xs font-extrabold border border-slate-200 dark:border-slate-700 shadow-xs transition cursor-pointer">
+                <span class="material-symbols-outlined text-[16px] text-[#0D9488] dark:text-teal-300">calendar_today</span>
+                <span>{{ now()->translatedFormat('d M Y') }}</span>
+            </button>
+        @else
+            <a href="{{ route('dashboard', ['open_date_picker' => 1]) }}"
+               title="Pilih Tanggal / Rentang Omzet di Dashboard"
+               class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-teal-50 hover:bg-teal-100 dark:bg-slate-950 dark:hover:bg-teal-950/60 text-slate-800 dark:text-slate-100 text-xs font-extrabold border border-slate-200 dark:border-slate-700 shadow-xs transition">
+                <span class="material-symbols-outlined text-[16px] text-[#0D9488] dark:text-teal-300">calendar_today</span>
+                <span>{{ now()->translatedFormat('d M Y') }}</span>
+            </a>
+        @endif
 
         <a href="{{ route('profile.edit') }}" title="Profil Akun"
            class="w-10 h-10 rounded-full bg-gradient-to-tr from-[#0D9488] to-[#0F766E] text-white flex items-center justify-center shadow-md shadow-teal-600/30 hover:opacity-90 transition border border-white/25">
@@ -126,9 +138,9 @@
 
 <!-- =======================================================================
      FLOATING PILL BOTTOM BAR (SLEEK ICON-ONLY PILL) + TOMBOL BULAT AI "FALAH"
-     Persis gambar referensi: Kapsul putih mengambang murni Icon-Only tanpa teks label
+     Posisi & ukuran proporsional agar tidak terpotong di tepi layar mobile
      ======================================================================= -->
-<div class="md:hidden fixed bottom-4 left-4 right-4 z-40 flex items-center justify-between gap-3 max-w-md mx-auto pointer-events-none">
+<div class="md:hidden fixed bottom-5 left-4 right-4 z-40 flex items-center justify-between gap-3 max-w-md mx-auto pb-safe pointer-events-none">
     @php
         $navIsDashboard = request()->routeIs('dashboard');
         $navIsInventory = request()->routeIs('inventory.materials') || request()->routeIs('inventory.index');
@@ -138,7 +150,7 @@
 
     <!-- A. Kapsul Putih/Gelap Mengambang (Icon-Only Pill: Beranda, Stok, Belanja, Laporan / Prioritas) -->
     <nav aria-label="Navigasi Utama"
-         class="pointer-events-auto bg-white dark:bg-slate-900 backdrop-blur-xl rounded-full px-3 py-2 shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-slate-200 dark:border-slate-700 flex items-center justify-between flex-1 transition-colors duration-200">
+         class="pointer-events-auto min-w-0 flex-1 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-full px-2.5 sm:px-3 py-1.5 sm:py-2 shadow-[0_8px_30px_rgb(0,0,0,0.10)] border border-slate-200 dark:border-slate-700 flex items-center justify-between transition-colors duration-200">
         <x-nav-item variant="bottom" :href="route('dashboard')" icon="home" label="Beranda" :active="$navIsDashboard" />
         <x-nav-item variant="bottom" :href="route('inventory.materials')" icon="stock" label="Stok Warung" :active="$navIsInventory" />
         <x-nav-item variant="bottom" :href="route('purchases.index')" icon="shopping" label="Belanja Pasar" :active="$navIsPurchases" />
@@ -149,67 +161,25 @@
         @endif
     </nav>
 
-    <!-- B. Tombol Bulat Tanya Stokku AI di Kanan Bawah (100% Vector SVG Custom Karakter Falah + Bintang AI) -->
+    <!-- B. Tombol Launcher Melayang AI Falah di Kanan Bawah (Mobile) -->
     <button type="button"
             onclick="window.dispatchEvent(new CustomEvent('toggle-falah-ai'))"
-            title="Buka Tanya Stokku AI (Google Gemini 2.5 Flash)"
-            aria-label="Buka Tanya Stokku AI"
-            class="pointer-events-auto w-14 h-14 rounded-full bg-gradient-to-tr from-[#0F766E] via-[#0D9488] to-emerald-500 shadow-xl shadow-teal-600/40 border border-white/30 flex items-center justify-center text-white shrink-0 hover:scale-105 active:scale-95 transition-all cursor-pointer">
-        <svg class="w-9 h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <!-- Bintang AI Vector di Sudut Kanan Atas -->
-            <path d="M51 8L52.6 12.4L57 14L52.6 15.6L51 20L49.4 15.6L45 14L49.4 12.4L51 8Z" fill="#FBBF24"/>
-            <circle cx="14" cy="14" r="1.8" fill="#CCFBF1" opacity="0.85"/>
-            <!-- Peci / Kopiah Gelap dengan Pita Emas -->
-            <path d="M22 14C22 12.3431 23.3431 11 25 11H39C40.6569 11 42 12.3431 42 14L44 21H20L22 14Z" fill="#134E4A"/>
-            <rect x="19" y="20" width="26" height="3.5" rx="1.75" fill="#FBBF24"/>
-            <!-- Badan Kotak Stok Putih Bersudut Membulat -->
-            <rect x="14" y="23" width="36" height="31" rx="8" fill="#FFFFFF"/>
-            <!-- Tutup Atas Kotak Mint Tipis -->
-            <path d="M14 30C14 26.134 17.134 23 21 23H43C46.866 23 50 26.134 50 30V32C50 33.1046 49.1046 34 48 34H16C14.8954 34 14 33.1046 14 32V30Z" fill="#CCFBF1"/>
-            <!-- Pita Vertikal Kuning Emas di Tengah Atas Kotak -->
-            <rect x="29" y="22" width="6" height="12" rx="1.5" fill="#FBBF24"/>
-            <!-- Mata Bulat Gelap + Pantulan Cahaya Putih -->
-            <circle cx="24.5" cy="41.5" r="3.2" fill="#0F172A"/>
-            <circle cx="23.5" cy="40.5" r="1.1" fill="#FFFFFF"/>
-            <circle cx="39.5" cy="41.5" r="3.2" fill="#0F172A"/>
-            <circle cx="38.5" cy="40.5" r="1.1" fill="#FFFFFF"/>
-            <!-- Pipi Pink Lembut -->
-            <circle cx="19.5" cy="45" r="2.2" fill="#F472B6" opacity="0.75"/>
-            <circle cx="44.5" cy="45" r="2.2" fill="#F472B6" opacity="0.75"/>
-            <!-- Mulut Tersenyum Ramah -->
-            <path d="M28.5 45.5C28.5 45.5 30 48 32 48C34 48 35.5 45.5 35.5 45.5H28.5Z" fill="#0F172A"/>
-        </svg>
+            title="Buka AI Falah"
+            aria-label="Buka AI Falah"
+            class="falah-launcher-float pointer-events-auto w-14 h-14 rounded-full bg-gradient-to-tr from-[#0F766E] via-[#0D9488] to-emerald-500 hover:from-[#115E59] hover:to-[#0D9488] shadow-xl shadow-teal-700/35 ring-2 ring-white dark:ring-slate-800 flex items-center justify-center shrink-0 active:scale-95 transition-all cursor-pointer p-2">
+        <img src="{{ asset('images/falah-mascot.png') }}"
+             alt="Maskot AI Falah"
+             class="w-full h-full object-contain select-none drop-shadow-xs" />
     </button>
 </div>
 
-<!-- Tombol Bulat Tanya Stokku AI untuk Layar Desktop (>= md) (100% Vector SVG Custom Karakter Falah) -->
+<!-- Tombol Launcher Melayang AI Falah untuk Layar Desktop (>= md) -->
 <button type="button"
         onclick="window.dispatchEvent(new CustomEvent('toggle-falah-ai'))"
-        title="Buka Tanya Stokku AI (Google Gemini 2.5 Flash)"
-        aria-label="Buka Tanya Stokku AI"
-        class="hidden md:flex fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-gradient-to-tr from-[#0F766E] via-[#0D9488] to-emerald-500 shadow-xl shadow-teal-600/40 border border-white/30 items-center justify-center text-white hover:scale-105 active:scale-95 transition-all cursor-pointer">
-    <svg class="w-9 h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <!-- Bintang AI Vector di Sudut Kanan Atas -->
-        <path d="M51 8L52.6 12.4L57 14L52.6 15.6L51 20L49.4 15.6L45 14L49.4 12.4L51 8Z" fill="#FBBF24"/>
-        <circle cx="14" cy="14" r="1.8" fill="#CCFBF1" opacity="0.85"/>
-        <!-- Peci / Kopiah Gelap dengan Pita Emas -->
-        <path d="M22 14C22 12.3431 23.3431 11 25 11H39C40.6569 11 42 12.3431 42 14L44 21H20L22 14Z" fill="#134E4A"/>
-        <rect x="19" y="20" width="26" height="3.5" rx="1.75" fill="#FBBF24"/>
-        <!-- Badan Kotak Stok Putih Bersudut Membulat -->
-        <rect x="14" y="23" width="36" height="31" rx="8" fill="#FFFFFF"/>
-        <!-- Tutup Atas Kotak Mint Tipis -->
-        <path d="M14 30C14 26.134 17.134 23 21 23H43C46.866 23 50 26.134 50 30V32C50 33.1046 49.1046 34 48 34H16C14.8954 34 14 33.1046 14 32V30Z" fill="#CCFBF1"/>
-        <!-- Pita Vertikal Kuning Emas di Tengah Atas Kotak -->
-        <rect x="29" y="22" width="6" height="12" rx="1.5" fill="#FBBF24"/>
-        <!-- Mata Bulat Gelap + Pantulan Cahaya Putih -->
-        <circle cx="24.5" cy="41.5" r="3.2" fill="#0F172A"/>
-        <circle cx="23.5" cy="40.5" r="1.1" fill="#FFFFFF"/>
-        <circle cx="39.5" cy="41.5" r="3.2" fill="#0F172A"/>
-        <circle cx="38.5" cy="40.5" r="1.1" fill="#FFFFFF"/>
-        <!-- Pipi Pink Lembut -->
-        <circle cx="19.5" cy="45" r="2.2" fill="#F472B6" opacity="0.75"/>
-        <circle cx="44.5" cy="45" r="2.2" fill="#F472B6" opacity="0.75"/>
-        <!-- Mulut Tersenyum Ramah -->
-        <path d="M28.5 45.5C28.5 45.5 30 48 32 48C34 48 35.5 45.5 35.5 45.5H28.5Z" fill="#0F172A"/>
-    </svg>
+        title="Buka AI Falah — Asisten Cerdas Warung Adhi Jaya"
+        aria-label="Buka AI Falah"
+        class="falah-launcher-float hidden md:flex fixed bottom-7 right-7 lg:bottom-8 lg:right-8 z-40 w-16 h-16 rounded-full bg-gradient-to-tr from-[#0F766E] via-[#0D9488] to-emerald-500 hover:from-[#115E59] hover:to-[#0D9488] shadow-xl shadow-teal-700/35 ring-2 ring-white dark:ring-slate-800 items-center justify-center hover:scale-105 active:scale-95 transition-all cursor-pointer p-2.5">
+    <img src="{{ asset('images/falah-mascot.png') }}"
+         alt="Maskot AI Falah"
+         class="w-full h-full object-contain select-none drop-shadow-xs" />
 </button>
