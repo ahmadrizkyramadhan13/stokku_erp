@@ -107,8 +107,8 @@ class WaReportService
         }
         $lines[] = '';
 
-        // 2. Pengingat FIFO
-        $lines[] = '⚠️ *PENGINGAT FIFO (Jual/Kemas Duluan Besok):*';
+        // 2. Pengingat Sisa Kemarin
+        $lines[] = '⚠️ *PENGINGAT SISA KEMARIN (Jual Duluan Besok):*';
         if ($fifo->isEmpty()) {
             $lines[] = '- Tidak ada barang sisa kemarin';
         }
@@ -118,15 +118,14 @@ class WaReportService
         }
         $lines[] = '';
 
-        // 3. Top 5 Belanja Pasar Besok Pagi (SAW)
+        // 3. Top 5 Belanja Pasar Besok Pagi
         $isOwner = $sender ? $sender->isOwner() : true;
-        $lines[] = '🛒 *TOP ' . self::TOP_LIMIT . ' BELANJA PASAR BESOK PAGI (SAW):*';
+        $lines[] = '🛒 *TOP ' . self::TOP_LIMIT . ' BELANJA PASAR BESOK PAGI:*';
         foreach ($top as $item) {
             $costText = $isOwner ? (' (±' . $this->rupiah($item->estimated_cost) . ')') : '';
             $lines[] = $item->rank . '. ' . $item->name
                 . ' - beli ' . $this->qty($item->recommended_restock_qty) . ' ' . $item->unit
-                . $costText
-                . ' • Skor ' . number_format((float) ($item->saw_score_exact ?? $item->saw_score), 3, ',', '.');
+                . $costText;
         }
         $lines[] = '';
         if ($isOwner) {

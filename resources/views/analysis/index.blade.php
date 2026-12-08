@@ -252,7 +252,7 @@
             <div class="space-y-3">
                 <div class="bg-white rounded-xl p-3 border">
                     <h4 class="text-xs font-bold text-purple-700">🌲 Decision Tree (Klasifikasi)</h4>
-                    <p class="text-[10px] text-gray-600 mt-1 leading-relaxed">Pohon keputusan yang mengklasifikasi menu berdasarkan dua variabel utama: <strong>Menu Mix %</strong> (popularitas) dan <strong>Contribution Margin</strong> (profitabilitas). Setiap node memecah data berdasarkan threshold yang dipelajari dari pola penjualan historis.</p>
+                    <p class="text-[10px] text-gray-600 mt-1 leading-relaxed">Pohon keputusan yang mengklasifikasi menu berdasarkan dua variabel utama: <strong>Menu Mix %</strong> (popularitas) dan <strong>Contribution Margin</strong> (profitabilitas). Setiap node memecah data berdasarkan batas acuan yang dipelajari dari pola penjualan historis.</p>
                 </div>
                 <div class="bg-white rounded-xl p-3 border">
                     <h4 class="text-xs font-bold text-sky-700">📈 Linear Regression (Regresi)</h4>

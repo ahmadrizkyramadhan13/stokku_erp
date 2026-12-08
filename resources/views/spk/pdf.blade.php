@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Laporan SPK SAW & Matriks BCG - STOKKU ERP</title>
+    <title>Laporan Prioritas Belanja &amp; Evaluasi Barang - STOKKU ERP</title>
     <style>
         body {
             font-family: Arial, Helvetica, sans-serif;
@@ -103,9 +103,9 @@
 <body>
 
     <div class="header">
-        <h1>LAPORAN REKOMENDASI SPK (METODE SAW & MATRIKS BCG)</h1>
+        <h1>LAPORAN PRIORITAS BELANJA &amp; EVALUASI BARANG WARUNG</h1>
         <p>STOKKU ERP - Sistem Manajemen Warung Sembako & Sayur • Periode Analisis: {{ $days }} Hari Terakhir</p>
-        <p>Dicetak pada: {{ \Carbon\Carbon::now()->translatedFormat('d F Y H:i') }} WIB • Bobot SAW: C1 Stok ({{ $weights['c1_pct'] }}%), C2 Cepat Busuk ({{ $weights['c2_pct'] }}%), C3 Kelarisan ({{ $weights['c3_pct'] }}%), C4 Margin ({{ $weights['c4_pct'] }}%)</p>
+        <p>Dicetak pada: {{ \Carbon\Carbon::now()->translatedFormat('d F Y H:i') }} WIB • Faktor Prioritas: Kondisi Stok ({{ $weights['c1_pct'] }}%), Kesegaran Barang ({{ $weights['c2_pct'] }}%), Kecepatan Laku ({{ $weights['c3_pct'] }}%), Margin ({{ $weights['c4_pct'] }}%)</p>
     </div>
 
     <div class="summary-box">
@@ -131,14 +131,14 @@
         </table>
     </div>
 
-    <h2 class="section-title">1. Peringkat Prioritas Belanja Pasar Pagi (Metode SAW)</h2>
+    <h2 class="section-title">1. Peringkat Prioritas Belanja Pasar Pagi</h2>
     <table class="data-table">
         <thead>
             <tr>
                 <th width="6%">Rank</th>
                 <th width="20%">Komoditas & Kategori</th>
                 <th width="14%">Kondisi Stok</th>
-                <th width="10%">Skor SAW</th>
+                <th width="10%">Tingkat Prioritas</th>
                 <th width="16%">Saran Restock & Modal</th>
                 <th width="34%">Saran Aksi Warung</th>
             </tr>
@@ -158,14 +158,14 @@
                         </span>
                     </td>
                     <td style="font-weight: bold; font-size: 12px; color: #0D9488;">
-                        {{ number_format((float) ($item->saw_score_exact ?? $item->saw_score), 3, ',', '.') }}<br>
-                        <span style="color: #475569; font-weight: normal; font-size: 9px;">{{ $item->decision_label ?? '' }}</span>
+                        {{ round((float) ($item->saw_score_exact ?? $item->saw_score) * 100) }} / 100<br>
+                        <span style="color: #475569; font-weight: normal; font-size: 9px;">{{ str_ireplace(['Stok FIFO', 'FIFO'], 'Sisa Kemarin', (string) ($item->decision_label ?? '')) }}</span>
                     </td>
                     <td>
                         <strong>{{ rtrim(rtrim(number_format($item->recommended_restock_qty, 2, ',', '.'), '0'), ',') }} {{ $item->unit }}</strong><br>
                         <span style="color: #0F766E; font-size: 9.5px;">±Rp {{ number_format($item->estimated_cost, 0, ',', '.') }}</span>
                     </td>
-                    <td>{{ $item->saran_aksi }}</td>
+                    <td>{{ str_ireplace(['Stok FIFO', 'FIFO'], 'Sisa Kemarin', (string) ($item->saran_aksi ?? '')) }}</td>
                 </tr>
             @endforeach
         </tbody>
@@ -205,7 +205,7 @@
     </table>
 
     <div class="footer">
-        Dokumen ini dihasilkan secara otomatis oleh Sistem Pendukung Keputusan (SPK Metode SAW & Matriks BCG) STOKKU ERP.
+        Dokumen ini dihasilkan secara otomatis oleh sistem manajemen operasional warung STOKKU ERP.
     </div>
 
 </body>

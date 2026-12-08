@@ -405,11 +405,11 @@ class PurchaseController extends Controller
                 $ingredient->stock_status           = $ingredient->determineStockStatus();
                 $ingredient->last_status_updated_at = now();
 
-                // Logika FIFO Otomatis: Jika sebelumnya masih ada sisa stok ($oldStock > 0) dan ada pembelian baru,
-                // tandai komoditas sebagai FIFO ("Sisa Kemarin - Jual Duluan") agar dihabiskan lebih dulu.
-                if ($oldStock > 0) {
+                // Logika Sisa Kemarin Otomatis: hanya untuk barang cepat layu/basi (ketahanan <= 3 hari)
+                // yang sebelumnya masih memiliki sisa stok ($oldStock > 0) saat kulakan baru masuk.
+                if ($ingredient->isPerishable() && $oldStock > 0) {
                     $ingredient->is_fifo   = true;
-                    $ingredient->fifo_note = "Sisa kemarin masih ada " . rtrim(rtrim(number_format($oldStock, 2, ',', '.'), '0'), ',') . " {$ingredient->unit} — dahulukan stok lama (FIFO) sebelum membongkar stok baru!";
+                    $ingredient->fifo_note = Ingredient::AUTO_FIFO_NOTE;
                 }
 
                 $ingredient->save();

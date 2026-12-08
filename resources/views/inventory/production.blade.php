@@ -104,7 +104,7 @@
                         :class="selectedCategory === 'FIFO' ? 'bg-amber-500 text-white shadow-xs' : 'bg-amber-50 text-amber-800 hover:bg-amber-100'"
                         class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer">
                     <span class="material-symbols-outlined text-[14px]">priority_high</span>
-                    <span>Wajib FIFO</span>
+                    <span>JUAL DULUAN</span>
                 </button>
                 @foreach($categoryGroupsMeta as $catKey => $meta)
                     @php
@@ -192,7 +192,7 @@
                                                     <h4 class="font-bold text-[#0F172A] text-sm sm:text-base truncate dark:text-slate-100">{{ $menu->name }}</h4>
                                                     @if($isFifo)
                                                         <span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold uppercase tracking-wider">
-                                                            Wajib FIFO
+                                                            JUAL DULUAN
                                                         </span>
                                                     @endif
                                                 </div>

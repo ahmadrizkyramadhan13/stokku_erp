@@ -201,6 +201,7 @@ class InventoryController extends Controller
                 'min_stock'     => (float) $ingredient->min_stock,
                 'unit'          => $ingredient->unit,
                 'badge_text'    => $badgeText,
+                'is_fifo'       => (bool) $ingredient->is_fifo,
                 'delta_sold'    => $deltaSold,
                 'updated_at'    => $ingredient->last_status_updated_at?->format('H:i') ?? now()->format('H:i'),
                 'message'       => "Status {$ingredient->name} -> " . strtoupper($ingredient->stock_status) . ($deltaSold > 0 ? " (Terjual {$deltaSold} {$ingredient->unit} otomatis dicatat)." : '.'),
@@ -336,6 +337,7 @@ class InventoryController extends Controller
             'current_stock'           => 'required|numeric|min:0',
             'min_stock'               => 'nullable|numeric|min:0',
             'recommended_restock_qty' => 'nullable|numeric|min:1',
+            'shelf_life_days'         => 'nullable|integer|min:1|max:365',
             'perishability_score'     => 'nullable|integer|min:1|max:3',
             'popularity_score'        => 'nullable|integer|min:1|max:5',
             'is_fifo'                 => 'nullable|boolean',
@@ -360,13 +362,17 @@ class InventoryController extends Controller
                 default                                     => 2,
             };
 
-            $unit        = trim($validated['unit']);
-            $saleUnit    = trim((string) ($validated['sale_unit'] ?? '')) ?: $unit;
-            $minStock    = (float) ($validated['min_stock'] ?? 3.0);
-            $curStock    = (float) $validated['current_stock'];
-            $isFifo      = $request->boolean('is_fifo');
-            $costPerUnit = (float) ($validated['cost_per_unit'] ?? 0.0);
-            $priceEceran = (float) ($validated['price_eceran'] ?? 0.0);
+            $unit               = trim($validated['unit']);
+            $saleUnit           = trim((string) ($validated['sale_unit'] ?? '')) ?: $unit;
+            $minStock           = (float) ($validated['min_stock'] ?? 3.0);
+            $curStock           = (float) $validated['current_stock'];
+            $perishabilityScore = $request->filled('shelf_life_days')
+                ? Ingredient::perishabilityFromShelfLifeDays((int) $validated['shelf_life_days'])
+                : ($validated['perishability_score'] ?? $defaultPerishability);
+            $autoFifo           = ($perishabilityScore >= 3) && ($curStock > 0);
+            $isFifo             = ($request->boolean('is_fifo') || $autoFifo) && ($curStock > 0);
+            $costPerUnit        = (float) ($validated['cost_per_unit'] ?? 0.0);
+            $priceEceran        = (float) ($validated['price_eceran'] ?? 0.0);
 
             $ingredient = Ingredient::create([
                 'name'                    => $validated['name'],
@@ -378,11 +384,11 @@ class InventoryController extends Controller
                 'cost_per_unit'           => $costPerUnit,
                 'supplier_id'             => $validated['supplier_id'] ?? null,
                 'is_active'               => true,
-                'perishability_score'     => $validated['perishability_score'] ?? $defaultPerishability,
+                'perishability_score'     => $perishabilityScore,
                 'popularity_score'        => $validated['popularity_score'] ?? 4,
                 'recommended_restock_qty' => $validated['recommended_restock_qty'] ?? 10,
                 'is_fifo'                 => $isFifo,
-                'fifo_note'               => $isFifo ? (trim((string) ($validated['fifo_note'] ?? '')) ?: "Dahulukan penjualan stok lama {$validated['name']} (FIFO) sebelum stok baru!") : null,
+                'fifo_note'               => $isFifo ? (trim((string) ($validated['fifo_note'] ?? '')) ?: Ingredient::AUTO_FIFO_NOTE) : null,
                 'last_status_updated_at'  => now(),
                 'notes'                   => 'Harga beli acuan Rp ' . number_format($costPerUnit, 0, ',', '.') . " / {$unit}",
             ]);
@@ -470,6 +476,8 @@ class InventoryController extends Controller
             'cost_per_unit'           => 'nullable|numeric|min:0',
             'price_eceran'            => 'nullable|numeric|min:0',
             'recommended_restock_qty' => 'nullable|numeric|min:1',
+            'shelf_life_days'         => 'nullable|integer|min:1|max:365',
+            'perishability_score'     => 'nullable|integer|min:1|max:3',
             'is_fifo'                 => 'nullable|boolean',
             'image'                   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
@@ -493,8 +501,18 @@ class InventoryController extends Controller
         if (($validated['recommended_restock_qty'] ?? null) !== null) {
             $ingredient->recommended_restock_qty = (float) $validated['recommended_restock_qty'];
         }
+        if ($request->filled('shelf_life_days')) {
+            $ingredient->perishability_score = Ingredient::perishabilityFromShelfLifeDays((int) $validated['shelf_life_days']);
+        } elseif ($request->filled('perishability_score')) {
+            $ingredient->perishability_score = (int) $validated['perishability_score'];
+        }
         if ($request->has('is_fifo')) {
             $ingredient->is_fifo = $request->boolean('is_fifo');
+        } elseif ($ingredient->isPerishable() && (float) $ingredient->current_stock > 0) {
+            $ingredient->is_fifo = true;
+            if (empty($ingredient->fifo_note)) {
+                $ingredient->fifo_note = Ingredient::AUTO_FIFO_NOTE;
+            }
         }
 
         // Sinkronisasi otomatis status stok berdasarkan current_stock vs min_stock
@@ -536,8 +554,11 @@ class InventoryController extends Controller
                 'current_stock' => (float) $ingredient->current_stock,
                 'min_stock'     => (float) $ingredient->min_stock,
                 'stock_status'  => $ingredient->stock_status,
-                'cost_per_unit' => (float) $ingredient->cost_per_unit,
-                'image_url'     => $ingredient->image_url,
+                'cost_per_unit'   => (float) $ingredient->cost_per_unit,
+                'perish_score'    => (int) $ingredient->perishability_score,
+                'shelf_life_days' => $ingredient->shelf_life_days,
+                'is_fifo'         => (bool) $ingredient->is_fifo,
+                'image_url'       => $ingredient->image_url,
                 'badge_text'    => $badgeText,
                 'message'       => "Data & foto \"{$ingredient->name}\" berhasil diperbarui.",
             ]);
@@ -628,9 +649,10 @@ class InventoryController extends Controller
         ]);
 
         // 2. Hitung Harga Rata-Rata Baru (Weighted Moving Average)
-        $oldTotalValue = (float) $ingredient->current_stock * (float) $ingredient->cost_per_unit;
+        $oldStock      = max(0.0, (float) $ingredient->current_stock);
+        $oldTotalValue = $oldStock * (float) $ingredient->cost_per_unit;
         $newTotalValue = $oldTotalValue + (float) $request->total_price;
-        $newTotalStock = (float) $ingredient->current_stock + (float) $request->quantity;
+        $newTotalStock = $oldStock + (float) $request->quantity;
 
         $newAvgPrice = $newTotalStock > 0 ? ($newTotalValue / $newTotalStock) : $ingredient->cost_per_unit;
 
@@ -639,6 +661,12 @@ class InventoryController extends Controller
         $ingredient->cost_per_unit          = round($newAvgPrice, 2);
         $ingredient->stock_status           = $ingredient->determineStockStatus();
         $ingredient->last_status_updated_at = now();
+
+        if ($ingredient->isPerishable() && $oldStock > 0) {
+            $ingredient->is_fifo   = true;
+            $ingredient->fifo_note = Ingredient::AUTO_FIFO_NOTE;
+        }
+
         $ingredient->save();
 
         // 4. Update HPP semua menu yang mengandung bahan ini
@@ -667,6 +695,7 @@ class InventoryController extends Controller
                 'current_stock' => (float) $ingredient->current_stock,
                 'cost_per_unit' => (float) $ingredient->cost_per_unit,
                 'unit'          => $ingredient->unit,
+                'is_fifo'       => (bool) $ingredient->is_fifo,
                 'badge_text'    => $badgeText,
                 'message'       => "Kulakan {$ingredient->name} (+{$request->quantity} {$ingredient->unit}) berhasil dicatat!",
             ]);

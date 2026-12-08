@@ -8,7 +8,7 @@
                     <span class="px-2.5 py-0.5 rounded-full bg-[#0D9488]/10 text-[#0D9488] text-[10px] font-bold uppercase tracking-wider">STOKKU ERP</span>
                 </div>
                 <p class="font-body-sm text-xs text-[#64748B] mt-1">
-                    Kelola stok curah pasar (1-Tap Status &amp; FIFO), kemas ulang plastik eceran, dan catat barang baru.
+                    Kelola stok curah pasar (1-Tap Status &amp; Sisa Kemarin), kemas ulang plastik eceran, dan catat barang baru.
                 </p>
             </div>
 
@@ -33,9 +33,9 @@
                             {{ $criticalCount }} Stok Kritis
                         </span>
                     </div>
-                    <h2 class="text-xl font-extrabold tracking-tight">Cek Stok Warung (1-Tap) &amp; FIFO</h2>
+                    <h2 class="text-xl font-extrabold tracking-tight">Cek Stok Warung (1-Tap) &amp; Sisa Kemarin</h2>
                     <p class="text-teal-50 text-xs mt-1.5 leading-relaxed max-w-md">
-                        Update status stok instan (Aman / Menipis / Habis), pantau peringatan FIFO barang sisa kemarin, dan koreksi susut barang busuk.
+                        Update status stok instan (Aman / Menipis / Habis), pantau pengingat barang sisa kemarin, dan koreksi susut barang busuk.
                     </p>
                 </div>
 
@@ -89,10 +89,10 @@
                 <div class="relative z-10">
                     <div class="flex items-center justify-between gap-2 mb-3">
                         <span class="px-3 py-1 rounded-full bg-white/20 text-[11px] font-bold uppercase tracking-wider">
-                            Repacking &amp; Kontrol FIFO
+                            Kemas Ulang &amp; Sisa Kemarin
                         </span>
                         <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">
-                            {{ $fifoCount }} Wajib FIFO
+                            {{ $fifoCount }} JUAL DULUAN
                         </span>
                     </div>
                     <h2 class="text-xl font-extrabold tracking-tight">Kemas Ulang Eceran &amp; Stok Etalase</h2>

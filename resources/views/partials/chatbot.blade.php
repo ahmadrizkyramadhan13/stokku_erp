@@ -14,7 +14,7 @@
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
-         class="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-40"></div>
+         class="fixed inset-0 bg-black/60 backdrop-blur-xs z-40"></div>
 
     {{-- BOTTOM SHEET / MODAL ASISTEN AI FALAH --}}
     <div x-show="isOpen"
@@ -26,13 +26,13 @@
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
          x-transition:leave-end="opacity-0 translate-y-6 sm:scale-95"
-         class="fixed bottom-0 sm:bottom-6 right-0 sm:right-6 left-0 sm:left-auto z-50 w-full sm:w-[430px] max-h-[90vh] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl shadow-teal-950/50 dark:shadow-black/70 border border-slate-200 dark:border-teal-500/30 flex flex-col overflow-hidden">
+         class="fixed bottom-0 sm:bottom-6 right-0 sm:right-6 left-0 sm:left-auto z-50 w-full sm:w-[430px] max-h-[90vh] bg-white dark:bg-[#121617] rounded-t-3xl sm:rounded-3xl shadow-[0_18px_48px_rgba(15,23,42,0.18)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.75)] border border-[#E2E8F0] dark:border-[#262D30] flex flex-col overflow-hidden">
 
         {{-- HEADER HIJAU LEGA & PROPORSIONAL ASISTEN AI FALAH --}}
-        <div class="bg-gradient-to-br from-[#0D9488] via-[#0D9488] to-[#0F766E] text-white px-5 pt-5 pb-5 sm:px-6 sm:py-5 relative overflow-hidden shrink-0 border-b border-teal-800/30">
+        <div class="bg-gradient-to-br from-[#0D9488] to-[#0F766E] dark:from-[#0D463F] dark:to-[#0B3B35] text-white px-5 pt-5 pb-5 sm:px-6 sm:py-5 relative overflow-hidden shrink-0 border-b border-[#0F766E]/30 dark:border-[#165E54]">
             {{-- Dekorasi Cahaya Halus --}}
-            <div class="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full bg-white/15 blur-2xl"></div>
-            <div class="pointer-events-none absolute -bottom-16 -left-12 w-40 h-40 rounded-full bg-white/10 blur-2xl"></div>
+            <div class="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full bg-white/10 dark:bg-white/5 blur-2xl"></div>
+            <div class="pointer-events-none absolute -bottom-16 -left-12 w-40 h-40 rounded-full bg-white/8 dark:bg-white/5 blur-2xl"></div>
 
             {{-- Tombol Reset & Tutup di Kanan Atas --}}
             <div class="absolute top-3.5 right-3.5 z-20 flex items-center gap-1.5">
@@ -101,12 +101,12 @@
         </div>
 
         {{-- AREA PESAN PERCAKAPAN --}}
-        <div id="chatMessagesContainer" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50 dark:bg-slate-950 min-h-[210px] max-h-[300px]">
+        <div id="chatMessagesContainer" class="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F8FAFC] dark:bg-[#0B0E0F] min-h-[210px] max-h-[300px]">
             <template x-for="(msg, index) in messages" :key="index">
                 <div :class="msg.sender === 'user' ? 'flex justify-end' : 'flex justify-start items-start gap-2.5'">
                     {{-- Avatar Kecil Maskot Falah HD di Samping Balon Pesan AI --}}
                     <template x-if="msg.sender === 'bot'">
-                        <div class="w-8 h-8 rounded-2xl bg-gradient-to-tr from-[#0F766E] to-[#0D9488] flex items-center justify-center shrink-0 mt-0.5 shadow-sm border border-teal-500/30 p-1 overflow-hidden">
+                        <div class="w-8 h-8 rounded-2xl bg-gradient-to-tr from-[#0F766E] to-[#0D9488] dark:from-[#0B3B35] dark:to-[#0D463F] flex items-center justify-center shrink-0 mt-0.5 border border-[#0F766E]/30 dark:border-[#165E54] p-1 overflow-hidden">
                             <img src="{{ asset('images/falah-mascot.png') }}"
                                  alt="AI Falah"
                                  class="w-full h-full object-contain select-none" />
@@ -114,11 +114,11 @@
                     </template>
 
                     <div :class="msg.sender === 'user'
-                            ? 'bg-gradient-to-r from-[#0D9488] to-[#0F766E] text-white rounded-2xl rounded-tr-xs shadow-sm'
-                            : 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl rounded-tl-xs border border-slate-200 dark:border-slate-700 shadow-xs'"
+                            ? 'bg-[#0F766E] dark:bg-[#0D463F] text-white dark:text-[#ECEEEF] border border-[#0F766E] dark:border-[#165E54] rounded-2xl rounded-tr-xs'
+                            : 'bg-white dark:bg-[#1A1F21] text-slate-900 dark:text-[#ECEEEF] rounded-2xl rounded-tl-xs border border-[#E2E8F0] dark:border-[#262D30]'"
                          class="max-w-[84%] px-3.5 py-2.5 text-xs leading-relaxed">
                         <div x-html="formatText(msg.text)" class="space-y-1"></div>
-                        <div :class="msg.sender === 'user' ? 'text-white/80 text-right' : 'text-slate-400 dark:text-slate-500 text-right'"
+                        <div :class="msg.sender === 'user' ? 'text-white/80 dark:text-[#ECEEEF]/75 text-right' : 'text-slate-400 dark:text-[#8E989E] text-right'"
                              class="text-[10px] mt-1 font-semibold tabular-nums"
                              x-text="msg.time">
                         </div>
@@ -127,32 +127,32 @@
             </template>
 
             {{-- Indikator Loading Saat AI Falah Menyiapkan Jawaban --}}
-            <div x-show="isLoading" class="flex items-center gap-2.5 text-slate-400">
-                <div class="w-8 h-8 rounded-2xl bg-gradient-to-tr from-[#0F766E] to-[#0D9488] flex items-center justify-center shrink-0 shadow-sm border border-teal-500/30 p-1 overflow-hidden">
+            <div x-show="isLoading" class="flex items-center gap-2.5 text-slate-400 dark:text-[#8E989E]">
+                <div class="w-8 h-8 rounded-2xl bg-gradient-to-tr from-[#0F766E] to-[#0D9488] dark:from-[#0B3B35] dark:to-[#0D463F] flex items-center justify-center shrink-0 border border-[#0F766E]/30 dark:border-[#165E54] p-1 overflow-hidden">
                     <img src="{{ asset('images/falah-mascot.png') }}"
                          alt="AI Falah"
                          class="w-full h-full object-contain select-none animate-pulse" />
                 </div>
-                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl rounded-tl-xs px-3.5 py-2.5 shadow-xs flex items-center gap-2">
+                <div class="bg-white dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] rounded-2xl rounded-tl-xs px-3.5 py-2.5 flex items-center gap-2">
                     <div class="flex items-center gap-1">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#0D9488] animate-bounce"></span>
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-bounce [animation-delay:0.15s]"></span>
                         <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-bounce [animation-delay:0.3s]"></span>
                     </div>
-                    <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">AI Falah sedang menyusun jawaban...</span>
+                    <span class="text-[11px] font-medium text-slate-500 dark:text-[#8E989E]">AI Falah sedang menyusun jawaban...</span>
                 </div>
             </div>
         </div>
 
         {{-- 3 TOMBOL SARAN PERTANYAAN CEPAT (BERSIH DI LIGHT & DARK MODE) --}}
-        <div class="px-4 py-2.5 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
+        <div class="px-4 py-2.5 bg-white dark:bg-[#121617] border-t border-[#E2E8F0] dark:border-[#262D30]">
             <div class="flex flex-col gap-1.5">
                 <button type="button"
                         @click="sendQuick('obral_sore', 'Sayur apa yang harus diobral sore ini biar nggak busuk?')"
                         :disabled="isLoading"
-                        class="group flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-amber-50/90 hover:bg-amber-100/90 dark:bg-amber-950/35 dark:hover:bg-amber-950/60 text-amber-950 dark:text-amber-200 border border-amber-200/80 dark:border-amber-500/30 text-[11px] font-semibold text-left transition-colors disabled:opacity-50 cursor-pointer">
+                        class="group flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-slate-50 hover:bg-amber-50/70 dark:bg-[#1A1F21] dark:hover:bg-[#22282B] text-slate-800 dark:text-[#ECEEEF] border border-[#E2E8F0] dark:border-[#262D30] text-[11px] font-medium text-left transition-colors disabled:opacity-50 cursor-pointer">
                     <span class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-6 h-6 rounded-lg bg-amber-500/15 dark:bg-amber-400/15 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+                        <span class="w-6 h-6 rounded-lg bg-amber-500/12 dark:bg-[#121617] dark:border dark:border-[#262D30] text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
                                 <line x1="7" y1="7" x2="7.01" y2="7"/>
@@ -160,7 +160,7 @@
                         </span>
                         <span class="truncate">Sayur apa yang harus diobral sore ini biar nggak busuk?</span>
                     </span>
-                    <svg class="w-3.5 h-3.5 text-amber-500 dark:text-amber-400 shrink-0 opacity-70 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg class="w-3.5 h-3.5 text-slate-400 dark:text-[#8E989E] shrink-0 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m9 18 6-6-6-6"/>
                     </svg>
                 </button>
@@ -168,9 +168,9 @@
                 <button type="button"
                         @click="sendQuick('belanja_modal', 'Rekomendasi belanja besok pagi dengan modal Rp 750.000')"
                         :disabled="isLoading"
-                        class="group flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-teal-50/85 hover:bg-teal-100/90 dark:bg-teal-950/35 dark:hover:bg-teal-950/60 text-slate-800 dark:text-teal-100 border border-teal-200/80 dark:border-teal-500/30 text-[11px] font-semibold text-left transition-colors disabled:opacity-50 cursor-pointer">
+                        class="group flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-slate-50 hover:bg-teal-50/70 dark:bg-[#1A1F21] dark:hover:bg-[#22282B] text-slate-800 dark:text-[#ECEEEF] border border-[#E2E8F0] dark:border-[#262D30] text-[11px] font-medium text-left transition-colors disabled:opacity-50 cursor-pointer tabular-nums">
                     <span class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-6 h-6 rounded-lg bg-[#0D9488]/15 dark:bg-teal-400/15 text-[#0F766E] dark:text-teal-300 flex items-center justify-center shrink-0">
+                        <span class="w-6 h-6 rounded-lg bg-[#0D9488]/12 dark:bg-[#121617] dark:border dark:border-[#262D30] text-[#0F766E] dark:text-teal-400 flex items-center justify-center shrink-0">
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="8" cy="21" r="1"/>
                                 <circle cx="19" cy="21" r="1"/>
@@ -179,7 +179,7 @@
                         </span>
                         <span class="truncate">Rekomendasi belanja besok pagi dengan modal Rp 750.000</span>
                     </span>
-                    <svg class="w-3.5 h-3.5 text-[#0D9488] dark:text-teal-400 shrink-0 opacity-70 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg class="w-3.5 h-3.5 text-slate-400 dark:text-[#8E989E] shrink-0 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m9 18 6-6-6-6"/>
                     </svg>
                 </button>
@@ -187,9 +187,9 @@
                 <button type="button"
                         @click="sendQuick('performa_omzet', 'Bagaimana performa omzet dan barang terlaris hari ini?')"
                         :disabled="isLoading"
-                        class="group flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-emerald-50/85 hover:bg-emerald-100/90 dark:bg-emerald-950/35 dark:hover:bg-emerald-950/60 text-emerald-950 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-500/30 text-[11px] font-semibold text-left transition-colors disabled:opacity-50 cursor-pointer">
+                        class="group flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50/70 dark:bg-[#1A1F21] dark:hover:bg-[#22282B] text-slate-800 dark:text-[#ECEEEF] border border-[#E2E8F0] dark:border-[#262D30] text-[11px] font-medium text-left transition-colors disabled:opacity-50 cursor-pointer">
                     <span class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-6 h-6 rounded-lg bg-emerald-500/15 dark:bg-emerald-400/15 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-500/12 dark:bg-[#121617] dark:border dark:border-[#262D30] text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M3 3v18h18"/>
                                 <path d="m19 9-5 5-4-4-3 3"/>
@@ -197,7 +197,7 @@
                         </span>
                         <span class="truncate">Bagaimana performa omzet dan barang terlaris hari ini?</span>
                     </span>
-                    <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 opacity-70 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg class="w-3.5 h-3.5 text-slate-400 dark:text-[#8E989E] shrink-0 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m9 18 6-6-6-6"/>
                     </svg>
                 </button>
@@ -205,17 +205,17 @@
         </div>
 
         {{-- KOLOM INPUT PESAN & TOMBOL MIKROFON / KIRIM --}}
-        <div class="p-3.5 sm:p-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
+        <div class="p-3.5 sm:p-4 bg-white dark:bg-[#121617] border-t border-[#E2E8F0] dark:border-[#262D30]">
             <form @submit.prevent="send()" class="flex items-center gap-2">
                 <input type="text"
                        x-model="userInput"
                        :disabled="isLoading"
                        placeholder="Tanya AI Falah atau ketik: stok cabai habis..."
-                       class="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-2xl px-3.5 py-2.5 text-xs font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:border-transparent transition-colors disabled:opacity-50">
+                       class="flex-1 bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] rounded-2xl px-3.5 py-2.5 text-xs font-medium text-slate-900 dark:text-[#ECEEEF] placeholder:text-slate-400 dark:placeholder:text-[#8E989E] focus:outline-none focus:ring-2 focus:ring-[#0D9488]/40 focus:border-[#0D9488] transition-colors disabled:opacity-50">
 
                 <button type="button"
                         @click="toggleVoice()"
-                        :class="isListening ? 'bg-rose-600 hover:bg-rose-700 text-white border border-rose-500 shadow-sm shadow-rose-500/30 animate-pulse' : 'bg-teal-50/80 hover:bg-teal-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-[#0F766E] dark:text-teal-300 border border-teal-200/80 dark:border-slate-700'"
+                        :class="isListening ? 'bg-rose-600 hover:bg-rose-700 text-white border border-rose-500 animate-pulse' : 'bg-slate-50 hover:bg-slate-100 dark:bg-[#1A1F21] dark:hover:bg-[#22282B] text-[#0F766E] dark:text-teal-400 border border-[#E2E8F0] dark:border-[#262D30]'"
                         :title="isListening ? 'Sedang mendengarkan suara... Ketuk untuk berhenti' : 'Bicara dengan AI Falah'"
                         aria-label="Input Suara"
                         class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 transition-colors cursor-pointer">
@@ -230,7 +230,7 @@
                         :disabled="isLoading || !userInput.trim()"
                         title="Kirim Pesan"
                         aria-label="Kirim Pesan"
-                        class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#0F766E] to-[#0D9488] hover:from-[#115E59] hover:to-[#0F766E] disabled:opacity-40 disabled:pointer-events-none text-white shadow-sm shadow-teal-900/20 flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer">
+                        class="w-10 h-10 rounded-2xl bg-[#0F766E] hover:bg-[#0D9488] dark:bg-[#0D463F] dark:hover:bg-[#11584F] border border-[#0F766E] dark:border-[#165E54] disabled:opacity-40 disabled:pointer-events-none text-white flex items-center justify-center shrink-0 transition-colors active:scale-95 cursor-pointer">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m22 2-7 20-4-9-9-4Z"/>
                         <path d="M22 2 11 13"/>
@@ -282,10 +282,10 @@
                     .replace(/&/g, '&amp;')
                     .replace(/</g, '&lt;')
                     .replace(/>/g, '&gt;');
-                formatted = formatted.replace(/^#### (.*$)/gim, '<div class="text-[11px] font-black text-teal-700 dark:text-teal-300 mt-2 mb-0.5">$1</div>');
-                formatted = formatted.replace(/^### (.*$)/gim, '<div class="text-xs font-black text-teal-800 dark:text-teal-300 mt-2 mb-1">$1</div>');
-                formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900 dark:text-slate-100">$1</strong>');
-                formatted = formatted.replace(/\*(.*?)\*/g, '<strong class="font-semibold text-slate-800 dark:text-slate-200">$1</strong>');
+                formatted = formatted.replace(/^#### (.*$)/gim, '<div class="text-[11px] font-bold text-[#0F766E] dark:text-teal-300 mt-2 mb-0.5">$1</div>');
+                formatted = formatted.replace(/^### (.*$)/gim, '<div class="text-xs font-bold text-[#0F766E] dark:text-teal-300 mt-2 mb-1">$1</div>');
+                formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900 dark:text-[#ECEEEF]">$1</strong>');
+                formatted = formatted.replace(/\*(.*?)\*/g, '<strong class="font-semibold text-slate-800 dark:text-[#ECEEEF]">$1</strong>');
                 formatted = formatted.replace(/^\s*-\s+(.*$)/gim, '<div class="flex items-start gap-1.5 my-0.5"><span class="text-teal-500 font-bold">&bull;</span><span class="text-xs leading-relaxed">$1</span></div>');
                 formatted = formatted.replace(/\n/g, '<br>');
                 return formatted;

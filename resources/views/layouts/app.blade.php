@@ -35,9 +35,9 @@
                 var scrollTop = window.scrollY || window.pageYOffset || 0;
 
                 if (isDashboardPage && scrollTop < 100) {
-                    meta.setAttribute('content', '#0D9488');
+                    meta.setAttribute('content', isDark ? '#0D463F' : '#0D9488');
                 } else {
-                    meta.setAttribute('content', isDark ? '#020617' : '#F8FAFC');
+                    meta.setAttribute('content', isDark ? '#0B0E0F' : '#F8FAFC');
                 }
             };
 
@@ -84,14 +84,14 @@
       }
     </script>
 </head>
-<body class="bg-slate-50 dark:bg-slate-950 font-sans text-slate-900 dark:text-slate-100 antialiased selection:bg-[#0D9488] selection:text-white transition-colors duration-200">
+<body class="bg-[#F8FAFC] dark:bg-[#0B0E0F] font-sans text-slate-900 dark:text-[#ECEEEF] antialiased selection:bg-[#0D9488] selection:text-white transition-colors duration-200">
 
     <!-- Dual-Mode Navigation (Desktop Sidebar + Header | Mobile Floating Pill Bar + AI Falah Button) -->
     @include('layouts.navigation')
 
     <!-- Main Content Shell -->
-    <div class="md:pl-64 lg:pl-72 min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 transition-colors duration-200">
-        <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-5 md:px-6 lg:px-8 pt-3 md:pt-20 pb-28 md:pb-10">
+    <div class="md:pl-64 lg:pl-72 min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#0B0E0F] transition-colors duration-200">
+        <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-5 md:px-6 lg:px-8 pt-3 md:pt-20 pb-28 md:pb-24">
             @isset($header)
                 <div class="mb-4">
                     {{ $header }}

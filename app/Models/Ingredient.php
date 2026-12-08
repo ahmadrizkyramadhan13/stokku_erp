@@ -18,6 +18,9 @@ class Ingredient extends Model
 
     public const STATUSES = [self::STATUS_AMAN, self::STATUS_MENIPIS, self::STATUS_HABIS];
 
+    /** Catatan pengingat otomatis untuk barang cepat layu/basi */
+    public const AUTO_FIFO_NOTE = 'Barang cepat layu/basi — pajang stok lama paling depan agar terjual lebih dulu.';
+
     /** Kategori komoditas warung */
     public const KATEGORI = ['Sayur Segar', 'Bumbu Kecil', 'Sembako Kering'];
 
@@ -186,6 +189,44 @@ class Ingredient extends Model
         $this->save();
 
         return $this;
+    }
+
+    /**
+     * Apakah barang ini termasuk cepat layu/basi (ketahanan <= 3 hari / perishability_score >= 3)?
+     */
+    public function isPerishable(): bool
+    {
+        return (int) $this->perishability_score >= 3;
+    }
+
+    /**
+     * Konversi skor perishability (3/2/1) ke estimasi ketahanan hari (2/7/90) untuk dropdown UI.
+     */
+    public function getShelfLifeDaysAttribute(): int
+    {
+        return match ((int) $this->perishability_score) {
+            3 => 2,
+            2 => 7,
+            default => 90,
+        };
+    }
+
+    /**
+     * Peta nilai ketahanan hari (dari form Ketahanan Barang) ke kolom perishability_score (3/2/1).
+     */
+    public static function perishabilityFromShelfLifeDays(?int $days): ?int
+    {
+        if ($days === null) {
+            return null;
+        }
+        if ($days <= 3) {
+            return 3;
+        }
+        if ($days <= 14) {
+            return 2;
+        }
+
+        return 1;
     }
 
     /**

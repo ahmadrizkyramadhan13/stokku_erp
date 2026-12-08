@@ -22,7 +22,7 @@
                 <a href="{{ route('spk.index') }}"
                     class="px-3.5 py-2.5 rounded-xl bg-[#0D9488] text-white font-extrabold text-xs shadow-xs hover:bg-[#0F766E] inline-flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[16px]">calculate</span>
-                    Ke Ranking SAW
+                    Ke Prioritas Belanja
                 </a>
             </div>
         </div>

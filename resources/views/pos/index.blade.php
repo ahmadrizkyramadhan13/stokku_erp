@@ -64,13 +64,13 @@
                     </div>
                     <div>
                         <div class="flex flex-wrap items-center gap-2 mb-1">
-                            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#0F172A] dark:text-slate-100">Pencatatan Barang Keluar &amp; FIFO</h1>
+                            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#0F172A] dark:text-slate-100">Pencatatan Barang Keluar &amp; Sisa Kemarin</h1>
                             <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider">
-                                Rekap Pasca Jam Sibuk &amp; Prioritas FIFO
+                                Rekap Pasca Jam Sibuk &amp; Jual Duluan
                             </span>
                         </div>
                         <p class="text-xs text-[#64748B] max-w-2xl">
-                            Catat jumlah fisik komoditas yang keluar/laku pasca jam sibuk warung (<strong>07:00–11:00</strong> &amp; <strong>14:00–17:30 WIB</strong>) tanpa repot hitung uang. Utamakan komoditas bertanda <strong class="text-amber-700">Wajib FIFO</strong>.
+                            Catat jumlah fisik komoditas yang keluar/laku pasca jam sibuk warung (<strong>07:00–11:00</strong> &amp; <strong>14:00–17:30 WIB</strong>) tanpa repot hitung uang. Utamakan komoditas bertanda <strong class="text-amber-700">JUAL DULUAN</strong>.
                         </p>
                     </div>
                 </div>
@@ -100,7 +100,7 @@
                     </div>
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-xs font-extrabold text-[#92400E] uppercase tracking-wider">Instruksi Operasional • Prioritas Keluar FIFO</span>
+                            <span class="text-xs font-extrabold text-[#92400E] uppercase tracking-wider">Instruksi Operasional • Prioritas Jual Duluan</span>
                             <span class="px-2 py-0.5 rounded-full bg-[#F59E0B] text-white text-[10px] font-extrabold">{{ $fifoMenus->count() }} Komoditas Sisa Kemarin</span>
                         </div>
                         <p class="text-xs text-[#78350F] mt-0.5 font-medium">
@@ -115,7 +115,7 @@
                 <button type="button"
                         @click="selectedCategory = 'FIFO'"
                         class="px-3.5 py-2 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white text-xs font-extrabold shrink-0 transition active:scale-95 cursor-pointer self-start sm:self-center">
-                    Tampilkan Barang FIFO
+                    Tampilkan Sisa Kemarin
                 </button>
             </section>
         @endif
@@ -133,7 +133,7 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2.5">
                         <div>
                             <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#64748B]">Kategori Saluran Barang Keluar</span>
-                            <p class="text-[11px] text-[#64748B]">Pilih jenis pengeluaran barang untuk sinkronisasi otomatis volume kelarisan SPK SAW (C3) &amp; Matriks BCG</p>
+                            <p class="text-[11px] text-[#64748B]">Pilih jenis pengeluaran barang untuk sinkronisasi otomatis volume kelarisan harian &amp; laporan warung</p>
                         </div>
                         <span class="text-xs font-extrabold text-[#0D9488]" x-text="buyerLabel()"></span>
                     </div>
@@ -205,7 +205,7 @@
                                 :class="selectedCategory === 'FIFO' ? 'bg-[#D97706] text-white font-bold shadow-xs' : 'bg-[#FEF3C7] text-[#92400E] font-bold hover:bg-amber-200'"
                                 class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition cursor-pointer">
                             <span class="material-symbols-outlined text-[14px]">priority_high</span>
-                            <span>Wajib FIFO</span>
+                            <span>JUAL DULUAN</span>
                         </button>
                         <button type="button"
                                 @click="selectedCategory = 'Sayur & Buah Segar'"
@@ -266,7 +266,7 @@
                                         <div class="mb-2.5 px-2.5 py-1.5 rounded-xl bg-[#FEF3C7] border border-[#F59E0B]/40 flex items-center justify-between gap-2">
                                             <div class="flex items-center gap-1.5 text-[#92400E]">
                                                 <span class="material-symbols-outlined text-[16px] text-[#D97706]">priority_high</span>
-                                                <span class="text-[10px] font-extrabold uppercase tracking-wider">Prioritas FIFO • Sisa Kemarin</span>
+                                                <span class="text-[10px] font-extrabold uppercase tracking-wider">JUAL DULUAN • Sisa Kemarin</span>
                                             </div>
                                             <span class="text-[10px] font-bold text-[#B45309]">Keluarkan Dulu!</span>
                                         </div>
@@ -406,7 +406,7 @@
                                     <div class="flex items-center gap-1.5">
                                         <span class="text-xs font-extrabold text-[#0F172A] truncate dark:text-slate-100" x-text="c.name"></span>
                                         <template x-if="c.is_fifo">
-                                            <span class="px-1.5 py-0.5 rounded bg-[#FEF3C7] text-[#92400E] text-[9px] font-extrabold uppercase">FIFO</span>
+                                            <span class="px-1.5 py-0.5 rounded bg-[#FEF3C7] text-[#92400E] text-[9px] font-extrabold uppercase">JUAL DULUAN</span>
                                         </template>
                                     </div>
                                     <p class="text-[11px] text-[#64748B] tabular-nums mt-0.5">
