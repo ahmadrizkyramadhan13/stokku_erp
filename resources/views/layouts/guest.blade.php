@@ -4,13 +4,25 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#0D9488">
+    <meta name="theme-color" id="theme-color-meta" content="#0D9488">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="STOKKU ERP">
 
     <title>{{ config('app.name', 'STOKKU ERP') }} — Masuk Warung Adhi Jaya</title>
 
     <!-- Instant Dark/Light Theme Initialization -->
     <script>
         (function () {
+            var updateGuestThemeColor = function () {
+                var isDark = document.documentElement.classList.contains('dark');
+                var color = isDark ? '#0D463F' : '#0D9488';
+                var meta = document.getElementById('theme-color-meta');
+                if (meta) meta.setAttribute('content', color);
+                document.documentElement.style.backgroundColor = color;
+            };
+
             try {
                 var savedTheme = localStorage.getItem('stokku_theme');
                 if (savedTheme === 'dark') {
@@ -20,11 +32,14 @@
                 }
             } catch (e) {}
 
+            updateGuestThemeColor();
+
             window.toggleStokkuTheme = function () {
                 var isDark = document.documentElement.classList.toggle('dark');
                 try {
                     localStorage.setItem('stokku_theme', isDark ? 'dark' : 'light');
                 } catch (e) {}
+                updateGuestThemeColor();
                 return isDark;
             };
         })();
@@ -41,21 +56,16 @@
 
     <!-- PWA Configuration -->
     <link rel="manifest" href="{{ asset('manifest.json') }}">
-    <meta name="theme-color" content="#0f766e">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="STOKKU ERP">
     <link rel="apple-touch-icon" href="{{ asset('logo-192.png') }}">
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
-          navigator.serviceWorker.register("{{ asset('sw.js') }}");
+          navigator.serviceWorker.register("{{ asset('sw.js') }}").catch(function () {});
         });
       }
     </script>
 </head>
-<body class="bg-slate-50 dark:bg-slate-950 font-sans text-slate-900 dark:text-slate-100 antialiased selection:bg-[#0D9488] selection:text-white min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 transition-colors duration-200">
+<body class="bg-[#EEF2F6] dark:bg-[#0B0E0F] font-sans text-slate-900 dark:text-slate-100 antialiased selection:bg-[#0D9488] selection:text-white min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 transition-colors duration-200">
     {{ $slot }}
 </body>
 </html>

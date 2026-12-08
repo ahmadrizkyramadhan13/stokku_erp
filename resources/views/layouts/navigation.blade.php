@@ -137,10 +137,19 @@
 </header>
 
 <!-- =======================================================================
-     FLOATING PILL BOTTOM BAR (SLEEK ICON-ONLY PILL) + TOMBOL BULAT AI "FALAH"
-     Posisi & ukuran proporsional agar tidak terpotong di tepi layar mobile
+     SOFT BOTTOM GRADIENT FADE / BLUR SCRIM (MOBILE < md)
+     Memudarkan konten yang di-scroll di belakang floating bottom navbar
      ======================================================================= -->
-<div class="md:hidden fixed bottom-5 left-4 right-4 z-40 flex items-center justify-between gap-3 max-w-md mx-auto pb-safe pointer-events-none">
+<div aria-hidden="true"
+     class="md:hidden pointer-events-none fixed inset-x-0 bottom-0 z-30 h-24 bg-gradient-to-t from-[#EEF2F6] via-[#EEF2F6]/85 to-transparent dark:from-[#0B0E0F] dark:via-[#0B0E0F]/85 dark:to-transparent">
+    <div class="absolute inset-x-0 bottom-0 h-12 backdrop-blur-[2px] [mask-image:linear-gradient(to_top,black,transparent)]"></div>
+</div>
+
+<!-- =======================================================================
+     FLOATING PILL BOTTOM BAR ALA TELEGRAM + TOMBOL BULAT AI "FALAH" (DIAM)
+     Terkunci proporsional dekat tepi bawah di semua ukuran layar HP
+     ======================================================================= -->
+<div class="md:hidden fixed floating-bottom-offset left-3.5 right-3.5 sm:left-4 sm:right-4 z-40 flex items-center justify-between gap-2.5 max-w-lg mx-auto pointer-events-none">
     @php
         $navIsDashboard = request()->routeIs('dashboard');
         $navIsInventory = request()->routeIs('inventory.materials') || request()->routeIs('inventory.index');
@@ -148,37 +157,37 @@
         $navIsReports   = request()->routeIs('reports.*') || request()->routeIs('spk.*') || request()->routeIs('analysis.*');
     @endphp
 
-    <!-- A. Kapsul Putih/Gelap Mengambang (Icon-Only Pill: Beranda, Stok, Belanja, Laporan / Prioritas) -->
+    <!-- A. Kapsul Frosted Glass Mengambang (Ikon + Teks: Beranda, Stok, Belanja, Laporan / Prioritas) -->
     <nav aria-label="Navigasi Utama"
-         class="pointer-events-auto min-w-0 flex-1 bg-white/95 dark:bg-[#121617]/95 backdrop-blur-xl rounded-full px-2.5 sm:px-3 py-1.5 sm:py-2 shadow-[0_8px_24px_rgba(15,23,42,0.08)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.55)] border border-[#E2E8F0] dark:border-[#262D30] flex items-center justify-between transition-colors duration-200">
+         class="pointer-events-auto min-w-0 flex-1 h-[58px] bg-white/82 dark:bg-[#14191B]/85 backdrop-blur-xl saturate-150 rounded-full p-1.5 shadow-[0_8px_28px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_34px_rgba(0,0,0,0.65)] border border-white/90 dark:border-white/10 ring-1 ring-slate-900/[0.07] dark:ring-0 grid grid-cols-4 gap-1 items-center transition-colors duration-200">
         <x-nav-item variant="bottom" :href="route('dashboard')" icon="home" label="Beranda" :active="$navIsDashboard" />
-        <x-nav-item variant="bottom" :href="route('inventory.materials')" icon="stock" label="Stok Warung" :active="$navIsInventory" />
-        <x-nav-item variant="bottom" :href="route('purchases.index')" icon="shopping" label="Belanja Pasar" :active="$navIsPurchases" />
+        <x-nav-item variant="bottom" :href="route('inventory.materials')" icon="stock" label="Stok" :active="$navIsInventory" />
+        <x-nav-item variant="bottom" :href="route('purchases.index')" icon="shopping" label="Belanja" :active="$navIsPurchases" />
         @if($isOwner)
             <x-nav-item variant="bottom" :href="route('reports.index')" icon="report" label="Laporan" :active="$navIsReports" />
         @else
-            <x-nav-item variant="bottom" :href="route('spk.index')" icon="priority" label="Prioritas Beli" :active="request()->routeIs('spk.*')" />
+            <x-nav-item variant="bottom" :href="route('spk.index')" icon="priority" label="Prioritas" :active="request()->routeIs('spk.*')" />
         @endif
     </nav>
 
-    <!-- B. Tombol Launcher Melayang AI Falah di Kanan Bawah (Mobile) -->
+    <!-- B. Tombol Launcher Bulat AI Falah di Kanan Bawah (Mobile — Diam Total & Sejajar Tinggi 58px) -->
     <button type="button"
             onclick="window.dispatchEvent(new CustomEvent('toggle-falah-ai'))"
             title="Buka AI Falah"
             aria-label="Buka AI Falah"
-            class="falah-launcher-float pointer-events-auto w-14 h-14 rounded-full bg-gradient-to-tr from-[#0F766E] to-[#0D9488] dark:from-[#0B3B35] dark:to-[#0D463F] hover:opacity-95 shadow-[0_8px_20px_rgba(15,23,42,0.16)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.6)] ring-2 ring-white dark:ring-[#165E54] flex items-center justify-center shrink-0 active:scale-95 transition-transform cursor-pointer p-2">
+            class="pointer-events-auto w-[58px] h-[58px] rounded-full bg-gradient-to-tr from-[#0F766E] to-[#0D9488] dark:from-[#0B3B35] dark:to-[#0D463F] hover:opacity-95 shadow-[0_8px_22px_rgba(15,23,42,0.16)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.65)] ring-2 ring-white/95 dark:ring-[#165E54] flex items-center justify-center shrink-0 active:scale-95 transition-transform cursor-pointer p-2">
         <img src="{{ asset('images/falah-mascot.png') }}"
              alt="Maskot AI Falah"
              class="w-full h-full object-contain select-none drop-shadow-xs" />
     </button>
 </div>
 
-<!-- Tombol Launcher Melayang AI Falah untuk Layar Desktop (>= md) -->
+<!-- Tombol Launcher Bulat AI Falah untuk Layar Desktop (>= md — Diam Total) -->
 <button type="button"
         onclick="window.dispatchEvent(new CustomEvent('toggle-falah-ai'))"
         title="Buka AI Falah — Asisten Cerdas Warung Adhi Jaya"
         aria-label="Buka AI Falah"
-        class="falah-launcher-float hidden md:flex fixed bottom-7 right-7 lg:bottom-8 lg:right-8 z-40 w-16 h-16 rounded-full bg-gradient-to-tr from-[#0F766E] to-[#0D9488] dark:from-[#0B3B35] dark:to-[#0D463F] hover:opacity-95 shadow-[0_10px_24px_rgba(15,23,42,0.16)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.65)] ring-2 ring-white dark:ring-[#165E54] items-center justify-center active:scale-95 transition-transform cursor-pointer p-2.5">
+        class="hidden md:flex fixed bottom-7 right-7 lg:bottom-8 lg:right-8 z-40 w-16 h-16 rounded-full bg-gradient-to-tr from-[#0F766E] to-[#0D9488] dark:from-[#0B3B35] dark:to-[#0D463F] hover:opacity-95 shadow-[0_10px_24px_rgba(15,23,42,0.16)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.65)] ring-2 ring-white dark:ring-[#165E54] items-center justify-center active:scale-95 transition-transform cursor-pointer p-2.5">
     <img src="{{ asset('images/falah-mascot.png') }}"
          alt="Maskot AI Falah"
          class="w-full h-full object-contain select-none drop-shadow-xs" />

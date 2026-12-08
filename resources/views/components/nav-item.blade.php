@@ -16,8 +16,11 @@
 
 @if($variant === 'bottom')
     <a href="{{ $href }}" title="{{ $label }}" aria-label="{{ $label }}"
-       class="group w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-colors {{ $active ? 'bg-teal-50 dark:bg-[#1A1F21] border border-teal-200/70 dark:border-[#262D30]' : 'hover:bg-slate-100 dark:hover:bg-[#1A1F21]' }}">
-        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0 {{ $iconColor }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $paths[$icon] ?? '' !!}</svg>
+       class="group flex-1 min-w-0 h-[46px] px-1.5 rounded-full flex flex-col items-center justify-center gap-1 transition-all duration-150 {{ $active ? 'bg-teal-600/12 dark:bg-teal-400/15 shadow-[inset_0_0_0_1px_rgba(13,148,136,0.22)] dark:shadow-[inset_0_0_0_1px_rgba(45,212,191,0.22)]' : 'hover:bg-slate-900/[0.04] dark:hover:bg-white/[0.05]' }}">
+        <svg class="w-[19px] h-[19px] shrink-0 {{ $iconColor }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ $active ? '2.05' : '1.8' }}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $paths[$icon] ?? '' !!}</svg>
+        <span class="text-[10px] sm:text-[10.5px] leading-none tracking-tight truncate max-w-full {{ $active ? 'font-bold text-[#0F766E] dark:text-teal-300' : 'font-medium text-slate-600 dark:text-[#8E989E] group-hover:text-slate-900 dark:group-hover:text-[#ECEEEF]' }}">
+            {{ $label }}
+        </span>
     </a>
 @else
     <a href="{{ $href }}"

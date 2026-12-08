@@ -58,21 +58,68 @@
                 </button>
             </div>
 
-            {{-- Layout 2 Kolom: Maskot HD Berukuran Besar + Balon "Halo!" (Kiri) & Identitas AI Falah (Kanan) --}}
+            {{-- Layout 2 Kolom: Maskot HD Melambaikan Tangan Kanan + Balon "Halo!" (Kiri) & Identitas AI Falah (Kanan) --}}
             <div class="relative z-10 grid grid-cols-12 items-center gap-3 sm:gap-4 pt-1">
-                {{-- Kolom Kiri (5 Kolom): Ilustrasi Maskot Falah HD + Animasi Lembut + Balon "Halo!" --}}
+                {{-- Kolom Kiri (5 Kolom): Maskot Falah HD dengan Animasi Lambaian Tangan Kanan Saat Panel Dibuka --}}
                 <div class="col-span-5 flex items-center justify-center">
                     <div class="relative w-32 h-28 sm:w-36 sm:h-32 flex items-center justify-center">
                         {{-- Bayangan Halus di Bawah Maskot --}}
-                        <div class="falah-ground-shadow absolute bottom-0.5 left-1/2 w-16 h-2.5 rounded-full bg-teal-950/40 blur-[2px]"></div>
+                        <div :class="isOpen ? 'falah-ground-shadow' : ''"
+                             class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-16 h-2.5 rounded-full bg-teal-950/40 blur-[2px]"></div>
 
-                        {{-- Gambar Maskot Falah HD Utuh --}}
-                        <img src="{{ asset('images/falah-mascot.png') }}"
-                             alt="Maskot AI Falah"
-                             class="falah-mascot-float relative z-10 w-24 h-24 sm:w-28 sm:h-28 object-contain select-none drop-shadow-[0_8px_14px_rgba(4,47,46,0.30)]" />
+                        {{-- Maskot Falah SVG Hybrid HD: Tangan Kiri Rileks di Bawah + Tangan Kanan Melambai Ceria dari Poros Bahu --}}
+                        <svg viewBox="0 0 512 512"
+                             role="img"
+                             aria-label="Maskot AI Falah Melambaikan Tangan"
+                             class="relative z-10 w-28 h-28 sm:w-32 sm:h-32 select-none overflow-visible drop-shadow-[0_8px_14px_rgba(4,47,46,0.30)]">
+                            <defs>
+                                {{-- Clip-path menjaga seluruh badan toples, tutup, wajah HD, dan lengan kiri rileks tetap utuh sambil menyembunyikan lengan kanan statis lama --}}
+                                <clipPath id="falahBodyLeftArmClip">
+                                    <path d="M 0 0 L 410 0 L 410 388 A 60 60 0 0 1 350 448 L 350 512 L 0 512 Z" />
+                                </clipPath>
+                                <linearGradient id="falahWaveArmTubeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#10804B" />
+                                    <stop offset="55%" stop-color="#1F9E5C" />
+                                    <stop offset="100%" stop-color="#29AC66" />
+                                </linearGradient>
+                                <radialGradient id="falahWaveHandGrad" cx="38%" cy="35%" r="65%">
+                                    <stop offset="0%" stop-color="#36C176" />
+                                    <stop offset="65%" stop-color="#25A661" />
+                                    <stop offset="100%" stop-color="#127E4A" />
+                                </radialGradient>
+                            </defs>
+
+                            <g :class="isOpen ? 'falah-body-subtle' : ''">
+                                {{-- Elemen Lengan Kanan Terpisah: Terangkat ke Atas & Melambai Mulus dari Poros Bahu Kanan (400, 322) --}}
+                                <g :class="isOpen ? 'falah-right-arm-wave' : ''">
+                                    {{-- Lapisan Bayangan Lengan --}}
+                                    <path d="M 392 326 C 436 320, 466 280, 468 222"
+                                          fill="none"
+                                          stroke="#10804B"
+                                          stroke-width="31"
+                                          stroke-linecap="round" />
+                                    {{-- Lapisan Highlight Lengan Hijau Segar --}}
+                                    <path d="M 392 323 C 433 317, 462 278, 465 222"
+                                          fill="none"
+                                          stroke="url(#falahWaveArmTubeGrad)"
+                                          stroke-width="23"
+                                          stroke-linecap="round" />
+                                    {{-- Telapak Tangan Bulat 3D Melambai --}}
+                                    <circle cx="467" cy="215" r="25" fill="#127E4A" />
+                                    <circle cx="464" cy="213" r="21.5" fill="url(#falahWaveHandGrad)" />
+                                </g>
+
+                                {{-- Badan Maskot Falah HD & Tangan Kiri Rileks di Bawah --}}
+                                <image href="{{ asset('images/falah-mascot.png') }}"
+                                       width="512"
+                                       height="512"
+                                       clip-path="url(#falahBodyLeftArmClip)" />
+                            </g>
+                        </svg>
 
                         {{-- Balon Sapaan "Halo!" --}}
-                        <div class="falah-hello-bubble absolute -top-0.5 -right-1 sm:right-0 z-20 select-none pointer-events-none drop-shadow-md">
+                        <div :class="isOpen ? 'falah-hello-bubble' : ''"
+                             class="absolute -top-1 -right-2 sm:-right-1 z-20 select-none pointer-events-none drop-shadow-md">
                             <div class="relative bg-white text-[#0F766E] border-2 border-teal-200 rounded-2xl px-2.5 py-0.5 text-[11px] sm:text-xs font-extrabold leading-tight">
                                 Halo!
                                 <svg class="absolute -bottom-[7px] left-2.5 w-3 h-2" viewBox="0 0 12 8" fill="none" aria-hidden="true">
@@ -100,8 +147,10 @@
             </div>
         </div>
 
-        {{-- AREA PESAN PERCAKAPAN --}}
-        <div id="chatMessagesContainer" class="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F8FAFC] dark:bg-[#0B0E0F] min-h-[210px] max-h-[300px]">
+        {{-- AREA PESAN PERCAKAPAN (Otomatis meluas saat rekomendasi sekali pakai disembunyikan) --}}
+        <div id="chatMessagesContainer"
+             :class="showSuggestions ? 'min-h-[205px] max-h-[280px] sm:max-h-[310px]' : 'min-h-[285px] max-h-[54vh] sm:max-h-[430px]'"
+             class="flex-1 overflow-y-auto p-4 space-y-3 bg-[#EEF2F6] dark:bg-[#0B0E0F] transition-[max-height] duration-200">
             <template x-for="(msg, index) in messages" :key="index">
                 <div :class="msg.sender === 'user' ? 'flex justify-end' : 'flex justify-start items-start gap-2.5'">
                     {{-- Avatar Kecil Maskot Falah HD di Samping Balon Pesan AI --}}
@@ -144,8 +193,12 @@
             </div>
         </div>
 
-        {{-- 3 TOMBOL SARAN PERTANYAAN CEPAT (BERSIH DI LIGHT & DARK MODE) --}}
-        <div class="px-4 py-2.5 bg-white dark:bg-[#121617] border-t border-[#E2E8F0] dark:border-[#262D30]">
+        {{-- 3 TOMBOL REKOMENDASI PERTANYAAN SEKALI PAKAI (Hanya tampil di awal & muncul kembali saat Reset Chat) --}}
+        <div x-show="showSuggestions"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             class="px-4 py-2.5 bg-white dark:bg-[#121617] border-t border-slate-200/80 dark:border-[#262D30]">
             <div class="flex flex-col gap-1.5">
                 <button type="button"
                         @click="sendQuick('obral_sore', 'Sayur apa yang harus diobral sore ini biar nggak busuk?')"
@@ -205,7 +258,7 @@
         </div>
 
         {{-- KOLOM INPUT PESAN & TOMBOL MIKROFON / KIRIM --}}
-        <div class="p-3.5 sm:p-4 bg-white dark:bg-[#121617] border-t border-[#E2E8F0] dark:border-[#262D30]">
+        <div class="px-3.5 pt-3.5 pb-[max(0.875rem,calc(env(safe-area-inset-bottom,0px)+0.375rem))] sm:p-4 bg-white dark:bg-[#121617] border-t border-slate-200/80 dark:border-[#262D30]">
             <form @submit.prevent="send()" class="flex items-center gap-2">
                 <input type="text"
                        x-model="userInput"
@@ -246,6 +299,7 @@
     window.falahAiChat = function() {
         return {
             isOpen: false,
+            showSuggestions: true,
             userInput: '',
             isLoading: false,
             isListening: false,
@@ -301,6 +355,7 @@
             },
             sendQuick(actionType, label) {
                 if (this.isLoading) return;
+                this.showSuggestions = false;
                 this.messages.push({
                     sender: 'user',
                     text: label,
@@ -312,6 +367,7 @@
                 const txt = this.userInput.trim();
                 if (!txt || this.isLoading) return;
 
+                this.showSuggestions = false;
                 this.messages.push({
                     sender: 'user',
                     text: txt,
@@ -387,6 +443,7 @@
                 recognition.start();
             },
             resetChat() {
+                this.showSuggestions = true;
                 this.messages = [
                     {
                         sender: 'bot',

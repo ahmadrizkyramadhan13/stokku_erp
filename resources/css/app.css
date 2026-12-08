@@ -3,20 +3,27 @@
 @tailwind utilities;
 
 @layer base {
-    html, body {
+    html {
         margin: 0;
         padding: 0;
-        min-height: 100vh;
+        min-height: 100%;
+        background-color: #0D9488;
         font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
 
     html.dark {
         color-scheme: dark;
+        background-color: #0D463F;
     }
 
     body {
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
         -webkit-tap-highlight-color: transparent;
-        background-color: #F8FAFC;
+        background-color: #EEF2F6;
         color: #0F172A;
         transition: background-color 0.2s ease, color 0.2s ease;
     }
@@ -31,15 +38,19 @@
     }
 
     .pt-safe {
-        padding-top: max(1.25rem, calc(env(safe-area-inset-top, 0px) + 0.75rem));
+        padding-top: max(1.125rem, calc(env(safe-area-inset-top, 0px) + 0.625rem));
+    }
+
+    .floating-bottom-offset {
+        bottom: max(0.75rem, calc(env(safe-area-inset-bottom, 0px) - 0.75rem));
     }
 }
 
 /* STOKKU ERP Neutral Surface & Matte Dark Harmonization */
 .glossy-card {
     background-color: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
+    border: 1px solid rgba(203, 213, 225, 0.8);
+    box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
 }
 
 html.dark .glossy-card {
@@ -83,38 +94,30 @@ html.dark .dark\:text-slate-400 {
 }
 
 /* =========================================================================
-   ANIMASI MASKOT HD & TOMBOL MELAYANG ASISTEN AI "FALAH"
+   ANIMASI MASKOT HD ASISTEN AI "FALAH" (HANYA SAAT PANEL CHAT DIBUKA)
+   Tombol launcher bulat di pojok kanan bawah diam total tanpa animasi gerak.
    ========================================================================= */
-@keyframes float {
-    0%, 100% {
-        transform: translateY(0px);
-    }
-    50% {
-        transform: translateY(-5px);
-    }
-}
-
-@keyframes falahMascotFloat {
+@keyframes falahBodySubtle {
     0%, 100% {
         transform: translateY(0px) rotate(0deg);
     }
-    25% {
-        transform: translateY(-4px) rotate(-1.5deg);
-    }
     50% {
-        transform: translateY(-6px) rotate(0deg);
-    }
-    75% {
-        transform: translateY(-3px) rotate(1.5deg);
+        transform: translateY(-2px) rotate(-0.8deg);
     }
 }
 
-@keyframes falahLauncherBob {
+@keyframes falahRightArmWave {
     0%, 100% {
-        transform: translateY(0px);
+        transform: rotate(-10deg);
+    }
+    25% {
+        transform: rotate(18deg);
     }
     50% {
-        transform: translateY(-5px);
+        transform: rotate(-8deg);
+    }
+    75% {
+        transform: rotate(16deg);
     }
 }
 
@@ -123,7 +126,7 @@ html.dark .dark\:text-slate-400 {
         transform: translateY(0px) scale(1);
     }
     50% {
-        transform: translateY(-4px) scale(1.03);
+        transform: translateY(-2.5px) scale(1.02);
     }
 }
 
@@ -133,38 +136,31 @@ html.dark .dark\:text-slate-400 {
         opacity: 0.34;
     }
     50% {
-        transform: translateX(-50%) scaleX(0.82);
-        opacity: 0.18;
+        transform: translateX(-50%) scaleX(0.92);
+        opacity: 0.24;
     }
 }
 
-.falah-float {
-    animation: float 3.2s ease-in-out infinite;
+.falah-body-subtle {
+    animation: falahBodySubtle 2.8s ease-in-out infinite;
+    transform-origin: 256px 360px;
     will-change: transform;
 }
 
-.falah-mascot-float {
-    animation: falahMascotFloat 3.6s ease-in-out infinite;
+.falah-right-arm-wave {
+    animation: falahRightArmWave 1.5s ease-in-out infinite;
+    transform-origin: 400px 322px;
     will-change: transform;
-}
-
-.falah-launcher-float {
-    animation: falahLauncherBob 3.2s ease-in-out infinite;
-    will-change: transform;
-}
-
-.falah-launcher-float:hover {
-    animation-play-state: paused;
 }
 
 .falah-hello-bubble {
-    animation: falahHelloFloat 3.6s ease-in-out infinite;
-    animation-delay: 0.15s;
+    animation: falahHelloFloat 2.8s ease-in-out infinite;
+    animation-delay: 0.1s;
     will-change: transform;
 }
 
 .falah-ground-shadow {
-    animation: falahShadow 3.6s ease-in-out infinite;
+    animation: falahShadow 2.8s ease-in-out infinite;
     will-change: transform, opacity;
 }
 

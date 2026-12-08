@@ -21,39 +21,34 @@
 
         $categoryGroupsMeta = [
             'Sayur & Buah Segar' => [
-                'code'  => 'A',
-                'tab'   => 'Sayur & Buah',
-                'title' => 'Sayur & Buah Segar',
-                'desc'  => 'Komoditas segar harian warung',
-                'icon'  => 'eco',
+                'tab'      => 'Sayur & Buah',
+                'title'    => 'Sayur & Buah Segar',
+                'boxClass' => 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+                'svg'      => '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
             ],
             'Bumbu Dapur & Rempah' => [
-                'code'  => 'B',
-                'tab'   => 'Bumbu Dapur',
-                'title' => 'Bumbu Dapur & Rempah',
-                'desc'  => 'Bawang, cabai, rimpang, daun rempah & bumbu kemasan',
-                'icon'  => 'nutrition',
+                'tab'      => 'Bumbu Dapur',
+                'title'    => 'Bumbu Dapur & Rempah',
+                'boxClass' => 'bg-orange-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400',
+                'svg'      => '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
             ],
             'Minyak, Saus & Kecap' => [
-                'code'  => 'C',
-                'tab'   => 'Minyak & Kecap',
-                'title' => 'Minyak Goreng, Saus & Kecap',
-                'desc'  => 'Minyak goreng pouch/botol, saus, kecap & cuka',
-                'icon'  => 'water_drop',
+                'tab'      => 'Minyak & Kecap',
+                'title'    => 'Minyak Goreng, Saus & Kecap',
+                'boxClass' => 'bg-yellow-50 dark:bg-yellow-500/15 text-yellow-600 dark:text-yellow-400',
+                'svg'      => '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/><path d="M9.5 15.5a2.5 2.5 0 0 0 2.5 2.5"/>',
             ],
             'Sembako & Bahan Pokok' => [
-                'code'  => 'D',
-                'tab'   => 'Sembako & Mie',
-                'title' => 'Sembako, Tepung & Bahan Pokok',
-                'desc'  => 'Beras, telur, mie, tepung, gula & penyedap',
-                'icon'  => 'grain',
+                'tab'      => 'Sembako & Mie',
+                'title'    => 'Sembako, Tepung & Bahan Pokok',
+                'boxClass' => 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400',
+                'svg'      => '<path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"/>',
             ],
             'Lauk, Minuman & Rumah Tangga' => [
-                'code'  => 'E',
-                'tab'   => 'Lainnya',
-                'title' => 'Lauk, Minuman, Es & Rumah Tangga',
-                'desc'  => 'Ikan asin, frozen, air galon/dus, es batu, sabun & LPG',
-                'icon'  => 'inventory_2',
+                'tab'      => 'Lainnya',
+                'title'    => 'Lauk, Minuman, Es & Rumah Tangga',
+                'boxClass' => 'bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400',
+                'svg'      => '<path d="m5 11 4-7"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8c.9 0 1.8-.7 2-1.6l1.7-7.4"/><path d="m9 11 1 9"/><path d="M4.5 15.5h15"/><path d="m15 11-1 9"/>',
             ],
         ];
 
@@ -82,6 +77,7 @@
 
     <div x-data="{
             hideBalance: false,
+            reminderOpen: true,
             isDark: document.documentElement.classList.contains('dark'),
             searchQuery: '',
             selectedCategory: 'ALL',
@@ -160,9 +156,9 @@
                     </button>
 
                     <a href="#daftar-belanja"
-                       @click.prevent="document.getElementById('daftar-belanja')?.scrollIntoView({ behavior: 'smooth' })"
+                       @click.prevent="(document.getElementById('daftar-belanja') || document.getElementById('daftar-stok-warung'))?.scrollIntoView({ behavior: 'smooth' })"
                        aria-label="Notifikasi Belanja"
-                       title="Lihat Prioritas Belanja"
+                       title="Lihat Pengingat Belanja"
                        class="relative w-10 h-10 rounded-full bg-white/14 hover:bg-white/22 border border-white/25 text-white flex items-center justify-center transition-colors active:scale-95">
                         <span class="material-symbols-outlined text-[20px]">notifications</span>
                         @if(($habisCount + $menipisCount) > 0)
@@ -337,196 +333,190 @@
         </section>
 
         {{-- ===================================================================
-             2. RINGKASAN STOK & FIFO DI FIRST FOLD (3 KARTU METRIK SEJAJAR)
+             2. RINGKASAN STOK & SISA KEMARIN DI FIRST FOLD (3 KARTU MODERN BEBAS ELIPSIS)
              =================================================================== --}}
-        <section aria-label="Ringkasan Kondisi Stok" class="grid grid-cols-3 gap-3 sm:gap-4">
+        <section aria-label="Ringkasan Kondisi Stok" class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+            <!-- Kartu 1: Stok Habis (Merah Rose / Crimson Tajam) -->
             <button type="button"
                     @click="selectedCategory = 'KRITIS'; document.getElementById('daftar-stok-warung')?.scrollIntoView({ behavior: 'smooth' })"
-                    class="bg-white dark:bg-[#121617] hover:bg-slate-50 dark:hover:bg-[#1A1F21] hover:border-rose-300 dark:hover:border-rose-500/45 border border-[#E2E8F0] dark:border-[#262D30] rounded-2xl p-3.5 sm:p-4 text-left transition-colors cursor-pointer shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none">
-                <div class="flex items-center justify-between gap-1.5">
-                    <span class="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-[#8E989E] truncate">Stok Habis</span>
-                    <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+                    class="bg-white dark:bg-[#121617] hover:bg-slate-50/80 dark:hover:bg-[#1A1F21] border border-slate-200/80 dark:border-[#262D30] rounded-2xl px-2.5 py-3 sm:p-4 text-left transition-all active:scale-[0.98] cursor-pointer shadow-sm dark:shadow-none flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-[#ECEEEF] leading-tight">Stok Habis</span>
+                    <span class="w-2 h-2 rounded-full bg-rose-500 ring-4 ring-rose-500/15 dark:ring-rose-500/20 shrink-0"></span>
                 </div>
-                <div class="mt-2 flex items-baseline gap-1">
-                    <span class="text-xl sm:text-2xl font-bold text-rose-600 dark:text-rose-400 tabular-nums">{{ $habisCount }}</span>
-                    <span class="text-[11px] font-medium text-slate-500 dark:text-[#8E989E]">Barang</span>
+                <div class="mt-2.5 flex items-baseline gap-1">
+                    <span class="text-2xl sm:text-[26px] font-extrabold tracking-tight text-rose-600 dark:text-rose-400 tabular-nums leading-none">{{ $habisCount }}</span>
+                    <span class="text-[10.5px] sm:text-xs font-medium text-slate-400 dark:text-[#8E989E]">barang</span>
                 </div>
-                <span class="text-[10px] sm:text-[11px] text-rose-600/90 dark:text-rose-400/90 font-medium block mt-0.5 truncate">Wajib kulakan</span>
+                <span class="text-[10.5px] sm:text-xs text-rose-600 dark:text-rose-400 font-semibold block mt-1.5 leading-tight">Wajib kulakan</span>
             </button>
 
+            <!-- Kartu 2: Stok Menipis (Kuning Amber Hangat) -->
             <button type="button"
                     @click="selectedCategory = 'KRITIS'; document.getElementById('daftar-stok-warung')?.scrollIntoView({ behavior: 'smooth' })"
-                    class="bg-white dark:bg-[#121617] hover:bg-slate-50 dark:hover:bg-[#1A1F21] hover:border-amber-300 dark:hover:border-amber-500/45 border border-[#E2E8F0] dark:border-[#262D30] rounded-2xl p-3.5 sm:p-4 text-left transition-colors cursor-pointer shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none">
-                <div class="flex items-center justify-between gap-1.5">
-                    <span class="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-[#8E989E] truncate">Stok Menipis</span>
-                    <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                    class="bg-white dark:bg-[#121617] hover:bg-slate-50/80 dark:hover:bg-[#1A1F21] border border-slate-200/80 dark:border-[#262D30] rounded-2xl px-2.5 py-3 sm:p-4 text-left transition-all active:scale-[0.98] cursor-pointer shadow-sm dark:shadow-none flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-[#ECEEEF] leading-tight">Stok Menipis</span>
+                    <span class="w-2 h-2 rounded-full bg-amber-500 ring-4 ring-amber-500/15 dark:ring-amber-500/20 shrink-0"></span>
                 </div>
-                <div class="mt-2 flex items-baseline gap-1">
-                    <span class="text-xl sm:text-2xl font-bold text-amber-600 dark:text-amber-400 tabular-nums">{{ $menipisCount }}</span>
-                    <span class="text-[11px] font-medium text-slate-500 dark:text-[#8E989E]">Barang</span>
+                <div class="mt-2.5 flex items-baseline gap-1">
+                    <span class="text-2xl sm:text-[26px] font-extrabold tracking-tight text-amber-500 dark:text-amber-400 tabular-nums leading-none">{{ $menipisCount }}</span>
+                    <span class="text-[10.5px] sm:text-xs font-medium text-slate-400 dark:text-[#8E989E]">barang</span>
                 </div>
-                <span class="text-[10px] sm:text-[11px] text-amber-700/90 dark:text-amber-400/90 font-medium block mt-0.5 truncate">Di bawah aman</span>
+                <span class="text-[10.5px] sm:text-xs text-amber-600 dark:text-amber-400 font-semibold block mt-1.5 leading-tight">Di bawah aman</span>
             </button>
 
+            <!-- Kartu 3: Sisa Kemarin (Hijau Emerald Segar ala GoPay) -->
             <button type="button"
                     @click="selectedCategory = 'KRITIS'; document.getElementById('daftar-stok-warung')?.scrollIntoView({ behavior: 'smooth' })"
-                    class="bg-white dark:bg-[#121617] hover:bg-slate-50 dark:hover:bg-[#1A1F21] hover:border-teal-300 dark:hover:border-[#165E54] border border-[#E2E8F0] dark:border-[#262D30] rounded-2xl p-3.5 sm:p-4 text-left transition-colors cursor-pointer shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none">
-                <div class="flex items-center justify-between gap-1.5">
-                    <span class="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-[#8E989E] truncate">Sisa Kemarin</span>
-                    <span class="w-2 h-2 rounded-full bg-[#0D9488] shrink-0"></span>
+                    class="bg-white dark:bg-[#121617] hover:bg-slate-50/80 dark:hover:bg-[#1A1F21] border border-slate-200/80 dark:border-[#262D30] rounded-2xl px-2.5 py-3 sm:p-4 text-left transition-all active:scale-[0.98] cursor-pointer shadow-sm dark:shadow-none flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-[#ECEEEF] leading-tight">Sisa Kemarin</span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/15 dark:ring-emerald-500/20 shrink-0"></span>
                 </div>
-                <div class="mt-2 flex items-baseline gap-1">
-                    <span class="text-xl sm:text-2xl font-bold text-[#0F766E] dark:text-teal-300 tabular-nums">{{ $fifoItems->count() }}</span>
-                    <span class="text-[11px] font-medium text-slate-500 dark:text-[#8E989E]">Item</span>
+                <div class="mt-2.5 flex items-baseline gap-1">
+                    <span class="text-2xl sm:text-[26px] font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums leading-none">{{ $fifoItems->count() }}</span>
+                    <span class="text-[10.5px] sm:text-xs font-medium text-slate-400 dark:text-[#8E989E]">barang</span>
                 </div>
-                <span class="text-[10px] sm:text-[11px] text-[#0F766E] dark:text-teal-400 font-medium block mt-0.5 truncate">Jual duluan (Sisa Kemarin)</span>
+                <span class="text-[10.5px] sm:text-xs text-emerald-600 dark:text-emerald-400 font-semibold block mt-1.5 leading-tight">Jual duluan</span>
             </button>
         </section>
 
-        <!-- ===================================================================
-             3. DAFTAR PRIORITAS BELANJA BESOK & STOK SISA KEMARIN (JUAL DULUAN)
-             =================================================================== -->
-        <section id="daftar-belanja" class="flex flex-col gap-3">
-            <div class="flex items-center justify-between px-0.5">
-                <div>
-                    <h2 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-[#ECEEEF]">
-                        Daftar Prioritas Belanja Besok
-                    </h2>
-                    <p class="text-xs text-slate-500 dark:text-[#8E989E]">
-                        Saran kulakan pasar esok pagi &amp; pengingat Stok Sisa Kemarin (Jual Duluan)
-                    </p>
-                </div>
-                <a href="{{ route('spk.index') }}" class="text-xs font-semibold text-[#0F766E] dark:text-teal-400 hover:underline flex items-center gap-1 shrink-0">
-                    <span>Lihat Semua</span>
-                    <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
-                </a>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- KARTU 1: PRIORITAS BELANJA #1 (DIPADATKAN) -->
-                <div class="bg-white dark:bg-[#121617] rounded-2xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none border border-[#E2E8F0] dark:border-[#262D30] flex flex-col justify-between gap-4">
-                    <div class="flex flex-col gap-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-500/30 text-xs font-semibold tabular-nums">
-                                <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
-                                #1 Wajib Beli
+        {{-- ===================================================================
+             3. KARTU "PENGINGAT" TERPADU ALA GOPAY (SMART VISIBILITY)
+             Hanya dirender jika ada minimal 1 barang wajib beli/menipis ATAU Sisa Kemarin
+             =================================================================== --}}
+        @if($criticalItems->isNotEmpty() || $fifoItems->isNotEmpty())
+            <section id="daftar-belanja" aria-label="Pengingat Belanja dan Sisa Kemarin">
+                <div class="bg-white dark:bg-[#121617] rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-[#262D30] shadow-sm dark:shadow-none overflow-hidden transition-colors">
+                    <!-- Header Kartu (Dalam Radius): Tombol Lingkaran Lipat (v) + Judul "Pengingat" & 1 Pill "Lihat Semua ->" -->
+                    <div class="px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 bg-white dark:bg-[#121617]">
+                        <button type="button"
+                                @click="reminderOpen = !reminderOpen"
+                                :aria-expanded="reminderOpen"
+                                class="inline-flex items-center gap-2.5 text-left group cursor-pointer">
+                            <span class="w-7 h-7 rounded-full bg-slate-100 group-hover:bg-slate-200/80 dark:bg-[#1A1F21] dark:group-hover:bg-[#22282B] border border-slate-200/80 dark:border-[#262D30] flex items-center justify-center text-slate-600 dark:text-[#ECEEEF] transition-colors shrink-0">
+                                <svg class="w-3.5 h-3.5 transition-transform duration-200"
+                                     :class="reminderOpen ? 'rotate-0' : '-rotate-90'"
+                                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m6 9 6 6 6-6"/>
+                                </svg>
                             </span>
-                            @if($isOwner && $topSaw)
-                                <span class="text-xs font-medium text-slate-500 dark:text-[#8E989E] tabular-nums">
-                                    Est. &plusmn; Rp {{ number_format((float) ($topSaw->estimated_restock_cost ?? $topSaw->estimated_cost ?? 0), 0, ',', '.') }}
-                                </span>
-                            @endif
-                        </div>
+                            <h2 class="text-[15px] sm:text-base font-bold text-slate-900 dark:text-[#ECEEEF] tracking-tight">
+                                Pengingat
+                            </h2>
+                        </button>
 
-                        @if($topSaw)
+                        <a href="{{ route('spk.index') }}"
+                           class="px-3.5 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100/80 dark:bg-[#0B3B35] dark:hover:bg-[#11584F] border border-emerald-200/80 dark:border-[#165E54] text-emerald-700 dark:text-emerald-300 text-xs font-semibold inline-flex items-center gap-1 transition-colors shrink-0">
+                            <span>Lihat Semua</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
+
+                    <!-- Isi Kartu Berpola Daftar Ringkas Bergaris Putus-Putus ala GoPay -->
+                    <div x-show="reminderOpen"
+                         x-transition:enter="transition ease-out duration-150"
+                         x-transition:enter-start="opacity-0"
+                         x-transition:enter-end="opacity-100"
+                         class="border-t border-dashed border-slate-200 dark:border-[#262D30] divide-y divide-dashed divide-amber-200/80 dark:divide-[#283033] bg-[#FFFDF5] dark:bg-[#161B1D]">
+
+                        {{-- Baris 1: Barang Wajib Beli / Menipis (Prioritas Teratas) --}}
+                        @if($criticalItems->isNotEmpty())
                             @php
-                                $topName = $topSaw->name ?? $topSaw->nama_barang ?? '-';
-                                $topKat = $topSaw->kategori ?? $topSaw->category ?? '-';
-                                $topStatus = strtolower((string) ($topSaw->stock_status ?? $topSaw->status ?? 'aman'));
-                                $topStock = (float) ($topSaw->current_stock ?? 0);
-                                $topUnit = $topSaw->unit ?? 'Kg';
-                                $topRestock = (float) ($topSaw->recommended_restock_qty ?? 0);
-                                $topImg = $topSaw->image_url ?? asset('images/commodities/default-commodity.svg');
+                                $topCritical = $criticalItems->first();
+                                $topName = $topCritical->name ?? $topCritical->nama_barang ?? '-';
+                                $topStatus = strtolower((string) ($topCritical->stock_status ?? $topCritical->status ?? 'habis'));
+                                $topStock = (float) ($topCritical->current_stock ?? 0);
+                                $topUnit = $topCritical->unit ?? 'Kg';
+                                $topUnitLower = strtolower($topUnit);
+                                $topRestock = (float) ($topCritical->recommended_restock_qty ?? 0);
+                                $topEstCost = (float) ($topCritical->estimated_restock_cost ?? $topCritical->estimated_cost ?? 0);
+                                $topImg = $topCritical->image_url ?? asset('images/commodities/default-commodity.svg');
+                                $topStockFormatted = $topStatus === 'habis' ? '0' : number_format($topStock, $topStock == (int) $topStock ? 0 : 1, ',', '.');
+                                $extraCriticalCount = max(0, $criticalItems->count() - 1);
                             @endphp
-                            <div class="flex items-center justify-between gap-3">
-                                <div class="flex items-center gap-3 min-w-0">
+                            <div class="px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0 flex-1">
                                     <img src="{{ $topImg }}"
                                          alt="{{ $topName }}"
                                          loading="lazy"
                                          onerror="this.onerror=null;this.src='{{ asset('images/commodities/default-commodity.svg') }}';"
-                                         class="w-14 h-14 shrink-0 rounded-xl overflow-hidden object-cover object-center border border-[#E2E8F0] dark:border-[#262D30] bg-slate-100 dark:bg-[#1A1F21] block" />
+                                         class="w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-xl overflow-hidden object-cover object-center border border-slate-200/80 dark:border-[#262D30] bg-white dark:bg-[#121617] block" />
+
                                     <div class="min-w-0 flex-1">
-                                        <span class="text-[11px] font-medium text-slate-500 dark:text-[#8E989E] block truncate">{{ $topKat }}</span>
-                                        <h3 class="text-base font-semibold text-slate-900 dark:text-[#ECEEEF] leading-snug break-words">{{ $topName }}</h3>
-                                        <p class="text-xs text-slate-600 dark:text-[#8E989E] mt-0.5 tabular-nums">
-                                            Rak:
-                                            <strong class="{{ $topStatus === 'habis' ? 'text-rose-600 dark:text-rose-400' : 'text-amber-600 dark:text-amber-400' }} font-semibold tabular-nums">
-                                                {{ strtoupper($topStatus) }} ({{ number_format($topStock, $topStock == (int) $topStock ? 0 : 1, ',', '.') }} {{ $topUnit }})
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#ECEEEF] leading-snug">
+                                                {{ $topName }}
+                                            </h3>
+                                            @if($extraCriticalCount > 0)
+                                                <span class="text-[10.5px] font-semibold text-rose-600 dark:text-rose-400 tabular-nums">
+                                                    (+{{ $extraCriticalCount }} barang lainnya)
+                                                </span>
+                                            @endif
+                                        </div>
+
+                                        <p class="mt-0.5 text-[11px] sm:text-xs text-slate-600 dark:text-[#8E989E] leading-relaxed tabular-nums flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                                            <strong class="{{ $topStatus === 'habis' ? 'text-rose-600 dark:text-rose-400' : 'text-amber-600 dark:text-amber-400' }} font-bold">
+                                                {{ strtoupper($topStatus) }} ({{ $topStockFormatted }} {{ $topUnitLower }})
                                             </strong>
+                                            <span class="text-slate-300 dark:text-slate-600">&bull;</span>
+                                            <span class="font-semibold text-slate-700 dark:text-slate-300">
+                                                Beli +{{ number_format($topRestock, 0, ',', '.') }} {{ $topUnitLower }}
+                                            </span>
+                                            @if($isOwner)
+                                                <span class="text-slate-300 dark:text-slate-600">&bull;</span>
+                                                <span>Est. &plusmn;Rp {{ number_format($topEstCost, 0, ',', '.') }}</span>
+                                            @endif
                                         </p>
                                     </div>
                                 </div>
 
-                                <div class="bg-emerald-50 dark:bg-[#0B3B35] border border-emerald-200/80 dark:border-[#165E54] rounded-xl px-3 py-2 text-right shrink-0">
-                                    <span class="text-[10px] font-medium text-emerald-700 dark:text-emerald-300 block">Saran Kulakan</span>
-                                    <span class="text-sm sm:text-base font-bold text-emerald-800 dark:text-emerald-200 tabular-nums">
-                                        +{{ number_format($topRestock, 0, ',', '.') }} {{ $topUnit }}
-                                    </span>
-                                </div>
+                                <a href="{{ route('purchases.index') }}"
+                                   class="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-semibold transition-colors active:scale-95 shrink-0 shadow-2xs">
+                                    Belanja
+                                </a>
                             </div>
+                        @endif
 
-                            <p class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] text-xs text-slate-700 dark:text-[#ECEEEF] leading-relaxed tabular-nums">
-                                <strong class="font-semibold text-[#0F766E] dark:text-teal-400">Saran Warung:</strong>
-                                Beli {{ number_format($topRestock, 0, ',', '.') }} {{ $topUnit }} {{ $topName }} esok pagi agar stok rak aman.
-                            </p>
+                        {{-- Baris 2: Sisa Kemarin (Jual Duluan) di bawah garis putus-putus dalam kartu yang sama --}}
+                        @if($fifoItems->isNotEmpty())
+                            <div class="px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0 flex-1">
+                                    <div class="w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-xl bg-amber-100/80 dark:bg-amber-500/15 border border-amber-200/80 dark:border-amber-500/25 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <circle cx="12" cy="12" r="9"/>
+                                            <path d="M12 7v5l3 2"/>
+                                        </svg>
+                                    </div>
+
+                                    <div class="min-w-0 flex-1">
+                                        <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#ECEEEF] leading-snug">
+                                            Sisa Kemarin &bull; Pajang Rak Depan ({{ $fifoItems->count() }} barang)
+                                        </h3>
+                                        <p class="mt-0.5 text-[11px] sm:text-xs text-slate-600 dark:text-[#8E989E] leading-relaxed line-clamp-2">
+                                            Jual duluan: <strong class="font-semibold text-amber-800 dark:text-amber-300">{{ $fifoItems->pluck('name')->implode(', ') }}</strong>
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <button type="button"
+                                        @click="selectedCategory = 'KRITIS'; document.getElementById('daftar-stok-warung')?.scrollIntoView({ behavior: 'smooth' })"
+                                        class="px-3.5 py-1.5 rounded-full bg-white hover:bg-amber-50 dark:bg-[#1F2629] dark:hover:bg-[#273034] text-amber-700 dark:text-amber-300 border border-amber-300/80 dark:border-amber-500/35 text-xs font-semibold transition-colors active:scale-95 shrink-0 cursor-pointer">
+                                    Cek
+                                </button>
+                            </div>
                         @endif
                     </div>
-
-                    <div class="pt-3 border-t border-[#E2E8F0] dark:border-[#262D30] flex items-center justify-between gap-2">
-                        <div class="text-xs text-slate-600 dark:text-[#8E989E] tabular-nums">
-                            @if($isOwner)
-                                Est. Modal ({{ $criticalItems->count() }} Item):
-                                <strong class="font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums">Rp {{ number_format($estimatedModal, 0, ',', '.') }}</strong>
-                            @else
-                                Total Wajib Beli:
-                                <strong class="font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums">{{ $criticalItems->count() }} Barang</strong>
-                            @endif
-                        </div>
-                        <a href="{{ route('spk.index') }}"
-                           class="px-3.5 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D9488] dark:bg-[#0D463F] dark:hover:bg-[#11584F] border border-[#0F766E] dark:border-[#165E54] text-white text-xs font-semibold inline-flex items-center gap-1 transition-colors shrink-0">
-                            <span>Lihat Prioritas</span>
-                            <span class="material-symbols-outlined text-[15px]">chevron_right</span>
-                        </a>
-                    </div>
                 </div>
-
-                <!-- KARTU 2: STOK SISA KEMARIN (JUAL DULUAN) & REKAP WA -->
-                <div class="bg-white dark:bg-[#121617] rounded-2xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none border border-[#E2E8F0] dark:border-[#262D30] flex flex-col justify-between gap-4">
-                    <div class="flex flex-col gap-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/45 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/30 text-xs font-semibold">
-                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                Sisa Kemarin (Jual Duluan)
-                            </span>
-                            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-[#0B3B35] border border-emerald-200/70 dark:border-[#165E54] text-emerald-700 dark:text-emerald-300 text-[11px] font-medium tabular-nums">
-                                WA 23:00 Siap
-                            </span>
-                        </div>
-
-                        <div class="p-3.5 rounded-xl bg-amber-50/70 dark:bg-[#1A1F21] border border-amber-200/80 dark:border-[#262D30] text-xs text-amber-950 dark:text-[#ECEEEF]">
-                            <div class="font-semibold flex items-center gap-1.5 mb-1">
-                                <span class="material-symbols-outlined text-[16px] text-amber-600 dark:text-amber-400">priority_high</span>
-                                <span>Prioritas Pajang Rak Depan (Sisa Kemarin):</span>
-                            </div>
-                            <p class="text-xs text-amber-900/90 dark:text-[#8E989E] leading-relaxed">
-                                {{ $fifoItems->pluck('name')->implode(', ') ?: 'Semua stok segar baru' }} — letakkan di bagian paling depan agar terjual lebih dulu sebelum membuka stok baru.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="pt-3 border-t border-[#E2E8F0] dark:border-[#262D30] flex items-center gap-2.5">
-                        <a href="{{ $waUrl }}" target="_blank" rel="noopener"
-                           class="flex-1 py-2.5 px-3.5 rounded-xl bg-[#25D366] hover:bg-[#1DA851] text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors active:scale-[0.98]">
-                            <svg class="w-4 h-4 text-white shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.76.459 3.477 1.332 4.992L2 22l5.188-1.361a9.932 9.932 0 0 0 4.843 1.258h.004c5.515 0 9.965-4.452 9.965-9.968A9.908 9.908 0 0 0 19.08 4.92 9.905 9.905 0 0 0 12.031 2Zm5.82 14.127c-.246.693-1.432 1.326-1.988 1.41-.508.076-1.152.108-1.858-.116-.428-.136-.978-.317-1.682-.621-2.96-1.278-4.893-4.259-5.041-4.456-.147-.197-1.203-1.601-1.203-3.054 0-1.453.762-2.167 1.032-2.463.271-.296.59-.37.787-.37.197 0 .394.002.566.01.182.009.425-.069.665.508.246.591.836 2.044.91 2.192.074.148.123.32.025.517-.099.197-.148.32-.296.493-.147.172-.31.385-.443.517-.148.148-.302.308-.13.604.173.295.765 1.262 1.643 2.045 1.129 1.007 2.081 1.319 2.376 1.467.296.148.468.123.641-.074.172-.197.739-.862.936-1.158.197-.295.394-.246.665-.148.271.099 1.724.813 2.02.961.295.148.492.222.566.345.074.123.074.714-.171 1.407Z"/>
-                            </svg>
-                            <span>Kirim Laporan WA</span>
-                        </a>
-                        <a href="{{ route('inventory.materials') }}"
-                           class="py-2.5 px-3.5 rounded-xl bg-slate-50 dark:bg-[#1A1F21] hover:bg-slate-100 dark:hover:bg-[#22282B] text-slate-800 dark:text-[#ECEEEF] border border-[#E2E8F0] dark:border-[#262D30] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
-                            <span class="material-symbols-outlined text-[17px] text-[#0F766E] dark:text-teal-400">inventory_2</span>
-                            <span>Cek Stok</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </section>
+            </section>
+        @endif
 
         <!-- ===================================================================
              4. DAFTAR STOK KOMODITAS WARUNG PER KATEGORI
              =================================================================== -->
         <section id="daftar-stok-warung" class="flex flex-col gap-3">
-            <div class="bg-white dark:bg-[#121617] p-4 sm:p-5 rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none border border-[#E2E8F0] dark:border-[#262D30] flex flex-col gap-3.5">
+            <div class="bg-white dark:bg-[#121617] p-4 sm:p-5 rounded-2xl shadow-sm dark:shadow-none border border-slate-200/80 dark:border-[#262D30] flex flex-col gap-3.5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
                         <span class="w-9 h-9 rounded-xl bg-[#0F766E] dark:bg-[#0D463F] border border-[#0F766E] dark:border-[#165E54] text-white flex items-center justify-center shrink-0">
@@ -613,7 +603,7 @@
                 </div>
             </div>
 
-            <!-- Accordion Kelompok Kategori -->
+            <!-- Accordion Kelompok Kategori (Opsi 1: Soft-Tinted Icon Box, 2 Baris Bersih & Seragam) -->
             <div class="flex flex-col gap-3">
                 @foreach($categoryGroupsMeta as $catKey => $meta)
                     @php
@@ -623,29 +613,33 @@
 
                     @if($groupItems->isNotEmpty())
                         <div x-show="selectedCategory === 'ALL' || selectedCategory === 'KRITIS' || selectedCategory === @js($catKey)"
-                             class="rounded-2xl bg-white dark:bg-[#121617] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none border border-[#E2E8F0] dark:border-[#262D30] overflow-hidden">
+                             class="rounded-2xl bg-white dark:bg-[#121617] shadow-sm dark:shadow-none border border-slate-200/80 dark:border-[#262D30] overflow-hidden">
 
-                            <!-- Accordion Category Header -->
+                            <!-- Accordion Category Header: Soft-Tinted SVG Icon Box + 2 Baris Konsisten -->
                             <button type="button"
                                     @click="toggleSection(@js($catKey))"
-                                    class="w-full p-4 sm:px-5 bg-slate-50/70 dark:bg-[#1A1F21]/70 hover:bg-slate-100/80 dark:hover:bg-[#1A1F21] flex items-center justify-between gap-3 text-left transition-colors cursor-pointer border-b border-[#E2E8F0] dark:border-[#262D30]">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <span class="w-9 h-9 rounded-xl bg-[#0F766E] dark:bg-[#0D463F] border border-[#0F766E] dark:border-[#165E54] text-white flex items-center justify-center shrink-0 font-bold text-xs">
-                                        {{ $meta['code'] }}
+                                    :class="isSectionOpen(@js($catKey)) ? 'border-b border-slate-200/80 dark:border-[#262D30]' : ''"
+                                    class="w-full px-4 py-3.5 sm:px-5 sm:py-4 bg-white dark:bg-[#121617] hover:bg-slate-50/80 dark:hover:bg-[#1A1F21]/80 flex items-center justify-between gap-3.5 text-left transition-colors cursor-pointer">
+                                <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                                    <!-- Soft-Tinted Icon Box (SVG Vektor Berkode Warna) -->
+                                    <span class="w-11 h-11 rounded-2xl {{ $meta['boxClass'] }} flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            {!! $meta['svg'] !!}
+                                        </svg>
                                     </span>
-                                    <div class="min-w-0">
-                                        <div class="flex items-center gap-2 flex-wrap">
-                                            <h3 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-[#ECEEEF] truncate">{{ $meta['title'] }}</h3>
-                                            <span class="px-2 py-0.5 rounded-md bg-teal-50 dark:bg-[#0B3B35] border border-teal-200/70 dark:border-[#165E54] text-[#0F766E] dark:text-teal-300 text-[10px] font-semibold tabular-nums">
-                                                {{ $groupItems->count() }} Barang
-                                            </span>
+
+                                    <!-- Struktur 2 Baris Lega Tanpa Pill Bertumpuk & Tanpa Rincian Contoh Barang -->
+                                    <div class="min-w-0 flex-1">
+                                        <h3 class="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-[#ECEEEF] leading-snug">
+                                            {{ $meta['title'] }}
+                                        </h3>
+                                        <div class="mt-0.5 flex items-center flex-wrap gap-x-1.5 gap-y-0.5 text-xs font-medium text-slate-500 dark:text-[#8E989E] tabular-nums">
+                                            <span>{{ $groupItems->count() }} barang</span>
                                             @if($groupCriticalCount > 0)
-                                                <span class="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/60 border border-rose-200/70 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-[10px] font-semibold tabular-nums">
-                                                    {{ $groupCriticalCount }} Perlu Beli
-                                                </span>
+                                                <span class="text-slate-300 dark:text-slate-600">&bull;</span>
+                                                <span class="text-rose-600 dark:text-rose-400 font-semibold">{{ $groupCriticalCount }} perlu beli</span>
                                             @endif
                                         </div>
-                                        <p class="text-xs text-slate-500 dark:text-[#8E989E] truncate mt-0.5">{{ $meta['desc'] }}</p>
                                     </div>
                                 </div>
 
@@ -655,8 +649,8 @@
                                 </span>
                             </button>
 
-                            <!-- Accordion Body: Grid 2 Kolom -->
-                            <div x-show="isSectionOpen(@js($catKey))" x-transition class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3 bg-white dark:bg-[#121617]">
+                            <!-- Accordion Body: Grid 2 Kolom (Kartu Per-Barang Lega & Harga Tidak Terpotong) -->
+                            <div x-show="isSectionOpen(@js($catKey))" x-transition class="p-3.5 sm:p-4 grid grid-cols-1 md:grid-cols-2 gap-3.5 bg-white dark:bg-[#121617]">
                                 @foreach($groupItems as $item)
                                     @php
                                         $itemName = $item->name ?? $item->nama_barang ?? '-';
@@ -674,62 +668,75 @@
                                         if ($isHabis) {
                                             $badgeClass = 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-500/35';
                                             $badgeLabel = 'HABIS';
-                                            $subTextClass = 'text-rose-600 dark:text-rose-400 font-semibold';
+                                            $subTextClass = 'text-rose-600 dark:text-rose-400';
                                         } elseif ($isMenipis) {
                                             $badgeClass = 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/35';
                                             $badgeLabel = 'MENIPIS';
-                                            $subTextClass = 'text-amber-700 dark:text-amber-400 font-semibold';
+                                            $subTextClass = 'text-amber-700 dark:text-amber-400';
                                         } else {
                                             $badgeClass = 'bg-emerald-50 dark:bg-[#0B3B35] text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-[#165E54]';
                                             $badgeLabel = 'AMAN';
-                                            $subTextClass = 'text-emerald-700 dark:text-emerald-400 font-semibold';
+                                            $subTextClass = 'text-emerald-700 dark:text-emerald-400';
                                         }
                                     @endphp
 
                                     <div x-show="matchesItem(@js($itemName), @js($itemKategori), @js($itemStatus), {{ $itemIsFifo ? 'true' : 'false' }}, @js($itemUnit))"
-                                         class="p-3.5 sm:p-4 rounded-xl bg-slate-50/70 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] flex flex-col justify-between gap-3 hover:border-[#0D9488] dark:hover:border-[#165E54] transition-colors">
-                                        <div class="flex items-start justify-between gap-3">
-                                            <div class="flex items-center gap-3 min-w-0">
-                                                <img src="{{ $itemImgUrl }}"
-                                                     alt="{{ $itemName }}"
-                                                     loading="lazy"
-                                                     onerror="this.onerror=null;this.src='{{ asset('images/commodities/default-commodity.svg') }}';"
-                                                     class="w-14 h-14 shrink-0 rounded-xl overflow-hidden object-cover object-center border border-[#E2E8F0] dark:border-[#262D30] bg-white dark:bg-[#121617] block" />
-                                                <div class="min-w-0">
-                                                    <div class="flex items-center gap-1.5 flex-wrap">
-                                                        <h4 class="text-sm font-semibold text-slate-900 dark:text-[#ECEEEF] truncate">{{ $itemName }}</h4>
-                                                        @if($itemIsFifo)
-                                                            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-300/60 dark:border-amber-500/30 text-[10px] font-semibold">
-                                                                Sisa Kemarin - Jual Duluan
-                                                            </span>
-                                                        @endif
-                                                        @if($isOwner && !empty($item->price_unset))
-                                                            <span class="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/40 text-[10px] font-semibold">
-                                                                Harga Belum Diatur
-                                                            </span>
-                                                        @endif
-                                                    </div>
-                                                    <p class="text-[11px] text-slate-500 dark:text-[#8E989E] mt-0.5 truncate tabular-nums">
-                                                        @if($isOwner)
-                                                            Beli: Rp {{ number_format($itemCost, 0, ',', '.') }}/{{ $itemUnit }}
-                                                            @if($item->linked_menu ?? null)
-                                                                &bull; Jual: Rp {{ number_format((float) ($item->linked_menu->price_eceran ?? 0), 0, ',', '.') }}/{{ $item->linked_menu->sale_unit ?? $itemUnit }}
-                                                            @endif
-                                                        @else
-                                                            Satuan: {{ $itemUnit }}
-                                                        @endif
-                                                    </p>
-                                                    <span class="text-[11px] {{ $subTextClass }} mt-0.5 flex items-center gap-1 tabular-nums">
-                                                        Stok: {{ number_format($itemStock, $itemStock == (int) $itemStock ? 0 : 1, ',', '.') }} {{ $itemUnit }}
-                                                    </span>
-                                                </div>
-                                            </div>
+                                         class="p-4 rounded-2xl bg-slate-50/85 dark:bg-[#1A1F21] border border-slate-200/80 dark:border-[#262D30] hover:border-[#0D9488] dark:hover:border-[#165E54] transition-colors flex items-start gap-3.5">
 
-                                            <div class="text-right shrink-0 flex flex-col items-end gap-1">
-                                                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase {{ $badgeClass }}">
+                                        <!-- Thumbnail Barang -->
+                                        <img src="{{ $itemImgUrl }}"
+                                             alt="{{ $itemName }}"
+                                             loading="lazy"
+                                             onerror="this.onerror=null;this.src='{{ asset('images/commodities/default-commodity.svg') }}';"
+                                             class="w-14 h-14 shrink-0 rounded-xl overflow-hidden object-cover object-center border border-slate-200/80 dark:border-[#262D30] bg-white dark:bg-[#121617] block mt-0.5" />
+
+                                        <!-- Area Konten Kartu Lega -->
+                                        <div class="flex-1 min-w-0 flex flex-col">
+                                            <!-- Baris Atas: Nama Barang (Maks 2 Baris) di Kiri + Badge Status di Pojok Kanan Atas -->
+                                            <div class="flex items-start justify-between gap-2.5">
+                                                <h4 class="text-sm font-semibold text-slate-900 dark:text-[#ECEEEF] leading-snug line-clamp-2 break-words">
+                                                    {{ $itemName }}
+                                                </h4>
+                                                <span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide shrink-0 {{ $badgeClass }}">
                                                     {{ $badgeLabel }}
                                                 </span>
-                                                <span class="text-[11px] font-semibold text-[#0F766E] dark:text-teal-400 tabular-nums">
+                                            </div>
+
+                                            <!-- Pengingat Sisa Kemarin / Harga Belum Diatur (Jarak Vertikal Lega) -->
+                                            @if($itemIsFifo || ($isOwner && !empty($item->price_unset)))
+                                                <div class="mt-2 mb-0.5 flex flex-wrap items-center gap-1.5">
+                                                    @if($itemIsFifo)
+                                                        <span class="px-2 py-0.5 rounded-md bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-300/60 dark:border-amber-500/30 text-[10px] font-semibold">
+                                                            Sisa Kemarin - Jual Duluan
+                                                        </span>
+                                                    @endif
+                                                    @if($isOwner && !empty($item->price_unset))
+                                                        <span class="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/40 text-[10px] font-semibold">
+                                                            Harga Belum Diatur
+                                                        </span>
+                                                    @endif
+                                                </div>
+                                            @endif
+
+                                            <!-- Baris Tengah (Lebar Penuh Area Teks, flex-wrap Tanpa Truncate agar Harga & Satuan Utuh) -->
+                                            <div class="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-600 dark:text-[#8E989E] tabular-nums leading-relaxed">
+                                                @if($isOwner)
+                                                    <span>Beli: <strong class="font-medium text-slate-700 dark:text-slate-300">Rp {{ number_format($itemCost, 0, ',', '.') }}/{{ $itemUnit }}</strong></span>
+                                                    @if($item->linked_menu ?? null)
+                                                        <span class="text-slate-300 dark:text-slate-600">&bull;</span>
+                                                        <span>Jual: <strong class="font-medium text-slate-700 dark:text-slate-300">Rp {{ number_format((float) ($item->linked_menu->price_eceran ?? 0), 0, ',', '.') }}/{{ $item->linked_menu->sale_unit ?? $itemUnit }}</strong></span>
+                                                    @endif
+                                                @else
+                                                    <span>Satuan: <strong class="font-medium text-slate-700 dark:text-slate-300">{{ $itemUnit }}</strong></span>
+                                                @endif
+                                            </div>
+
+                                            <!-- Baris Bawah: Stok Tebal & Kontras di Kiri + Prioritas #XX di Kanan -->
+                                            <div class="mt-2.5 pt-2 border-t border-slate-200/75 dark:border-[#262D30] flex items-center justify-between gap-2 tabular-nums">
+                                                <span class="text-xs font-bold {{ $subTextClass }}">
+                                                    Stok: {{ number_format($itemStock, $itemStock == (int) $itemStock ? 0 : 1, ',', '.') }} {{ $itemUnit }}
+                                                </span>
+                                                <span class="text-[11px] font-medium text-slate-500 dark:text-[#8E989E]">
                                                     Prioritas #{{ $itemRank }}
                                                 </span>
                                             </div>

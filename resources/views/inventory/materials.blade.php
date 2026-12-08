@@ -121,14 +121,8 @@
                         <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight tabular-nums">
                             Cek &amp; Update Stok Barang Warung (<span x-text="countByTab('ALL')">{{ $totalCount }}</span> Komoditas)
                         </h1>
-                        <p class="text-xs text-white/95 mt-1 leading-relaxed max-w-2xl">
-                            Semua barang yang masih banyak otomatis berstatus
-                            <span class="inline-flex items-center px-1.5 py-0.5 mx-0.5 rounded-md bg-white/20 border border-white/30 text-white font-semibold text-[11px] align-baseline">AMAN</span>.
-                            Cukup ketuk
-                            <span class="inline-flex items-center px-1.5 py-0.5 mx-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200 font-semibold text-[11px] align-baseline">MENIPIS</span>
-                            atau
-                            <span class="inline-flex items-center px-1.5 py-0.5 mx-0.5 rounded-md bg-white text-rose-700 border border-rose-200 font-semibold text-[11px] align-baseline">HABIS</span>
-                            hanya pada barang yang berkurang di rak.
+                        <p class="text-xs text-white/90 mt-1 leading-relaxed max-w-2xl">
+                            Semua barang yang masih banyak otomatis berstatus Aman. Cukup ketuk Menipis atau Habis hanya pada barang yang berkurang di rak.
                         </p>
                     </div>
                 </div>
@@ -158,7 +152,7 @@
         <!-- ===================================================================
              2. FITUR FILTER KATEGORI KAPSUL + SEARCH BAR CEPAT
              =================================================================== -->
-        <div class="relative bg-white dark:bg-[#121617] rounded-2xl p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none border border-[#E2E8F0] dark:border-[#262D30] flex flex-col gap-3">
+        <div class="relative bg-white dark:bg-[#121617] rounded-2xl p-4 shadow-sm dark:shadow-none border border-slate-200/80 dark:border-[#262D30] flex flex-col gap-3">
             <!-- Baris Search Cepat + Statistik Ringkas -->
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                 <div class="relative flex-1">
@@ -302,9 +296,9 @@
                      :class="{
                         'border-rose-300 dark:border-rose-500/45 bg-white dark:bg-[#121617]': itemStatus({{ $item->id }}) === 'habis',
                         'border-amber-300 dark:border-amber-500/45 bg-white dark:bg-[#121617]': itemStatus({{ $item->id }}) === 'menipis',
-                        'border-[#E2E8F0] dark:border-[#262D30] bg-white dark:bg-[#121617]': itemStatus({{ $item->id }}) === 'aman'
+                        'border-slate-200/80 dark:border-[#262D30] bg-white dark:bg-[#121617]': itemStatus({{ $item->id }}) === 'aman'
                      }"
-                     class="h-full rounded-2xl p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none border transition-colors flex flex-col">
+                     class="h-full rounded-2xl p-4 shadow-sm dark:shadow-none border transition-colors flex flex-col">
 
                     <!-- Blok Atas Kartu (Kategori, Status, Foto, Nama, Batas Aman & Badge) -->
                     <div class="flex flex-col gap-3">
@@ -347,12 +341,13 @@
                                     {{ $itemName }}
                                 </h3>
 
-                                <p class="text-xs text-slate-500 dark:text-[#8E989E] mt-0.5 tabular-nums">
-                                    Batas Aman: <strong class="font-semibold text-slate-700 dark:text-[#ECEEEF]"><span x-text="items[{{ $item->id }}] ? items[{{ $item->id }}].min_stock : {{ $itemMinStock }}">{{ number_format($itemMinStock, 0, ',', '.') }}</span> {{ $itemUnit }}</strong>
+                                <div class="text-xs text-slate-500 dark:text-[#8E989E] mt-1 tabular-nums flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-relaxed">
+                                    <span>Batas Aman: <strong class="font-semibold text-slate-700 dark:text-[#ECEEEF]"><span x-text="items[{{ $item->id }}] ? items[{{ $item->id }}].min_stock : {{ $itemMinStock }}">{{ number_format($itemMinStock, 0, ',', '.') }}</span> {{ $itemUnit }}</strong></span>
                                     @if($isOwner)
-                                        <span class="whitespace-nowrap">&bull; Modal: <strong class="font-semibold text-slate-800 dark:text-[#ECEEEF] tabular-nums">Rp {{ number_format($itemCost, 0, ',', '.') }}/{{ $itemUnit }}</strong></span>
+                                        <span class="text-slate-300 dark:text-slate-600">&bull;</span>
+                                        <span>Modal: <strong class="font-semibold text-slate-800 dark:text-[#ECEEEF] tabular-nums">Rp {{ number_format($itemCost, 0, ',', '.') }}/{{ $itemUnit }}</strong></span>
                                     @endif
-                                </p>
+                                </div>
 
                                 <div class="flex flex-wrap items-center gap-1.5 empty:hidden">
                                     @if($isOwner && ($itemCost <= 0 || (float) ($item->linked_menu->price_eceran ?? 0) <= 0))

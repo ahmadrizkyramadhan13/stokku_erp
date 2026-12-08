@@ -4,19 +4,19 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" id="theme-color-meta" content="#F8FAFC">
+    <meta name="theme-color" id="theme-color-meta" content="#0D9488">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="STOKKU ERP">
 
     <title>{{ config('app.name', 'STOKKU ERP') }} — Warung Sembako &amp; Sayur</title>
 
-    <!-- Instant Dark/Light Theme & Dynamic Status Bar (theme-color) Initialization -->
+    <!-- Instant Dark/Light Theme & Dynamic Status Bar (theme-color) Synchronization -->
     <script>
         (function () {
-            var isDashboardPage = {{ request()->routeIs('dashboard') ? 'true' : 'false' }}
-                || window.location.pathname === '/dashboard'
-                || window.location.pathname === '/';
+            var LIGHT_HEADER_COLOR = '#0D9488';
+            var DARK_HEADER_COLOR = '#0D463F';
 
             try {
                 var savedTheme = localStorage.getItem('stokku_theme');
@@ -28,17 +28,15 @@
             } catch (e) {}
 
             window.updateStokkuThemeColor = function () {
-                var meta = document.getElementById('theme-color-meta');
-                if (!meta) return;
-
                 var isDark = document.documentElement.classList.contains('dark');
-                var scrollTop = window.scrollY || window.pageYOffset || 0;
+                var targetColor = isDark ? DARK_HEADER_COLOR : LIGHT_HEADER_COLOR;
 
-                if (isDashboardPage && scrollTop < 100) {
-                    meta.setAttribute('content', isDark ? '#0D463F' : '#0D9488');
-                } else {
-                    meta.setAttribute('content', isDark ? '#0B0E0F' : '#F8FAFC');
+                var metas = document.querySelectorAll('meta[name="theme-color"]');
+                for (var i = 0; i < metas.length; i++) {
+                    metas[i].setAttribute('content', targetColor);
                 }
+
+                document.documentElement.style.backgroundColor = targetColor;
             };
 
             window.toggleStokkuTheme = function () {
@@ -52,7 +50,6 @@
             };
 
             window.updateStokkuThemeColor();
-            window.addEventListener('scroll', window.updateStokkuThemeColor, { passive: true });
             window.addEventListener('DOMContentLoaded', window.updateStokkuThemeColor);
         })();
     </script>
@@ -70,28 +67,16 @@
 
     <!-- PWA Configuration -->
     <link rel="manifest" href="{{ asset('manifest.json') }}">
-    <meta name="theme-color" content="#0f766e">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="STOKKU ERP">
     <link rel="apple-touch-icon" href="{{ asset('logo-192.png') }}">
-    <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', function () {
-          navigator.serviceWorker.register("{{ asset('sw.js') }}");
-        });
-      }
-    </script>
 </head>
-<body class="bg-[#F8FAFC] dark:bg-[#0B0E0F] font-sans text-slate-900 dark:text-[#ECEEEF] antialiased selection:bg-[#0D9488] selection:text-white transition-colors duration-200">
+<body class="bg-[#EEF2F6] dark:bg-[#0B0E0F] font-sans text-slate-900 dark:text-[#ECEEEF] antialiased selection:bg-[#0D9488] selection:text-white transition-colors duration-200">
 
     <!-- Dual-Mode Navigation (Desktop Sidebar + Header | Mobile Floating Pill Bar + AI Falah Button) -->
     @include('layouts.navigation')
 
     <!-- Main Content Shell -->
-    <div class="md:pl-64 lg:pl-72 min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#0B0E0F] transition-colors duration-200">
-        <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-5 md:px-6 lg:px-8 pt-3 md:pt-20 pb-28 md:pb-24">
+    <div class="md:pl-64 lg:pl-72 min-h-screen flex flex-col bg-[#EEF2F6] dark:bg-[#0B0E0F] transition-colors duration-200">
+        <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-5 md:px-6 lg:px-8 {{ request()->routeIs('dashboard') ? 'pt-3' : 'pt-[max(0.75rem,calc(env(safe-area-inset-top,0px)+0.5rem))]' }} md:pt-20 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] md:pb-24">
             @isset($header)
                 <div class="mb-4">
                     {{ $header }}
@@ -109,7 +94,7 @@
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', function () {
-                navigator.serviceWorker.register('/sw.js').catch(function () {});
+                navigator.serviceWorker.register("{{ asset('sw.js') }}").catch(function () {});
             });
         }
     </script>
