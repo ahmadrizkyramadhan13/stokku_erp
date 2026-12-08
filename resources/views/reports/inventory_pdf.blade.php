@@ -53,6 +53,10 @@
         </thead>
         <tbody>
             @foreach($ingredients as $item)
+                @php
+                    $unitCost = $item->resolveUnitCost();
+                    $rowAssetValue = max(0.0, (float) $item->current_stock) * $unitCost;
+                @endphp
                 <tr>
                     <td>{{ $item->name }}</td>
                     <td class="center {{ $item->current_stock <= $item->min_stock ? 'text-red' : 'text-green' }}">
@@ -62,8 +66,8 @@
                         @endif
                     </td>
                     <td class="center" style="color: #6B7280;">{{ $item->min_stock }} {{ $item->unit }}</td>
-                    <td class="amount">Rp{{ number_format($item->cost_per_unit, 0, ',', '.') }}</td>
-                    <td class="amount">Rp{{ number_format($item->current_stock * $item->cost_per_unit, 0, ',', '.') }}</td>
+                    <td class="amount">Rp{{ number_format($unitCost, 0, ',', '.') }}</td>
+                    <td class="amount">Rp{{ number_format($rowAssetValue, 0, ',', '.') }}</td>
                 </tr>
             @endforeach
         </tbody>

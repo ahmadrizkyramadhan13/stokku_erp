@@ -353,12 +353,8 @@ class GeminiService
      */
     public function chatAssistant(string $userMessage, array $context): string
     {
-        $omzetFormatted = number_format((float) ($context['today_revenue'] ?? 0), 0, ',', '.');
-        $transaksiCount = (int) ($context['today_tx_count'] ?? 0);
-        $monthOmzetFormatted = number_format((float) ($context['month_revenue'] ?? 0), 0, ',', '.');
-        $monthTxCount = (int) ($context['month_tx_count'] ?? 0);
-        $untungFormatted = number_format((float) ($context['today_net_profit'] ?? 0), 0, ',', '.');
-        $monthLabel = (string) ($context['month_label'] ?? date('F Y'));
+        $isOwner = (bool) ($context['is_owner'] ?? true);
+        $roleLabel = (string) ($context['user_role_label'] ?? ($isOwner ? 'Owner Warung' : 'Staf Gudang'));
 
         $habisList = !empty($context['habis_items'])
             ? implode(', ', $context['habis_items'])
@@ -380,25 +376,43 @@ class GeminiService
             ? "\n[CATATAN AKSI SISTEM TERBARU]:\n" . $context['system_action_note'] . "\n"
             : "";
 
+        if ($isOwner) {
+            $omzetFormatted = number_format((float) ($context['today_revenue'] ?? 0), 0, ',', '.');
+            $transaksiCount = (int) ($context['today_tx_count'] ?? 0);
+            $monthOmzetFormatted = number_format((float) ($context['month_revenue'] ?? 0), 0, ',', '.');
+            $monthTxCount = (int) ($context['month_tx_count'] ?? 0);
+            $untungFormatted = number_format((float) ($context['today_net_profit'] ?? 0), 0, ',', '.');
+            $monthLabel = (string) ($context['month_label'] ?? date('F Y'));
+
+            $financeSection = "1. PERFORMA KEUANGAN & OMZET (AKSES OWNER):\n"
+                . "- Omzet Penjualan Hari Ini: Rp {$omzetFormatted} ({$transaksiCount} transaksi)\n"
+                . "- Total Omzet Bulan Ini ({$monthLabel}): Rp {$monthOmzetFormatted} ({$monthTxCount} transaksi)\n"
+                . "- Estimasi Laba Bersih Hari Ini: Rp {$untungFormatted}\n\n";
+            $rbacGuide = "- Pengguna saat ini adalah **{$roleLabel}**, sehingga kamu boleh membahas omzet, laba bersih, dan strategi keuangan warung secara lengkap.\n";
+        } else {
+            $financeSection = "1. HAK AKSES PENGGUNA SAAT INI: STAF GUDANG (NON-OWNER)\n"
+                . "- Data omzet penjualan, pengeluaran operasional, harga modal rahasia (HPP), dan laba/untung bersih warung TIDAK DISERTAKAN karena bersifat rahasia khusus Owner.\n\n";
+            $rbacGuide = "- ATURAN KEAMANAN ROLE (WAJIB DIPATUHI): Pengguna saat ini adalah **{$roleLabel}** (bukan Owner). Jika pengguna menanyakan omzet, total pendapatan, harga modal rahasia (HPP), biaya operasional, atau laba/untung bersih warung, TOLAK DENGAN SOPAN dan jelaskan bahwa informasi keuangan tersebut khusus untuk Owner Warung, lalu tawarkan bantuan seputar cek stok rak, barang sisa kemarin, atau urutan barang yang perlu dibeli.\n"
+                . "- DILARANG menebak, mengarang, atau menyebutkan angka Rupiah omzet maupun laba bersih kepada Staf Gudang.\n";
+        }
+
         $systemInstruction = "Kamu adalah Falah (Tanya Stokku AI), asisten AI pintar berbasis Google Gemini untuk Warung Sembako & Sayur Adijaya (STOKKU ERP).\n"
-            . "Kamu bebas menjawab pertanyaan apa saja dari user secara luwes, cerdas, ramah, dan natural layaknya asisten Google Gemini pada umumnya (kamu bisa berpantun, bercanda, mengobrol santai, menjelaskan topik umum, maupun menganalisis bisnis warung).\n\n"
-            . "Jika user bertanya mengenai warung, stok barang, omzet, keuangan, atau strategi dagang, gunakan DATA REAL-TIME DATABASE WARUNG ADIJAYA berikut:\n\n"
-            . "1. PERFORMA KEUANGAN & OMZET:\n"
-            . "- Omzet Penjualan Hari Ini: Rp {$omzetFormatted} ({$transaksiCount} transaksi)\n"
-            . "- Total Omzet Bulan Ini ({$monthLabel}): Rp {$monthOmzetFormatted} ({$monthTxCount} transaksi)\n"
-            . "- Estimasi Laba Bersih Hari Ini: Rp {$untungFormatted}\n\n"
+            . "Kamu bebas menjawab pertanyaan apa saja dari user secara luwes, cerdas, ramah, dan natural layaknya asisten Google Gemini pada umumnya (kamu bisa berpantun, bercanda, mengobrol santai, menjelaskan topik umum, maupun membantu operasional warung).\n\n"
+            . "Jika user bertanya mengenai warung, stok barang, atau operasional dagang, gunakan DATA REAL-TIME DATABASE WARUNG ADIJAYA berikut:\n\n"
+            . $financeSection
             . "2. STATUS STOK GUDANG & ETALASE:\n"
             . "- Komoditas HABIS (Stok 0): {$habisList}\n"
             . "- Komoditas MENIPIS (Mendekati Batas Aman): {$menipisList}\n\n"
-            . "3. BARANG FIFO & SISA KEMARIN (WAJIB DIJUAL DULUAN / RAWAN BUSUK):\n"
+            . "3. BARANG SISA KEMARIN (WAJIB DIJUAL DULUAN / RAWAN BUSUK):\n"
             . "- {$fifoList}\n\n"
-            . "4. TOP PRIORITAS KULAKAN PASAR INDUK (SPK SAW):\n"
+            . "4. TOP PRIORITAS KULAKAN PASAR INDUK:\n"
             . "- {$sawList}\n"
             . $systemActionNote . "\n"
             . "PANDUAN MENJAWAB:\n"
+            . $rbacGuide
             . "- Jawablah secara natural, cerdas, informatif, dan membantu dengan gaya khas Falah.\n"
             . "- Gunakan format markdown yang rapi (gunakan bold untuk angka/nama barang, serta bullet points bila menampilkan daftar).\n"
-            . "- Jangan mengarang angka omzet atau stok jika sudah tersedia di data di atas. Jika data kosong (misal Rp 0 / belum ada transaksi), jelaskan secara jujur dan berikan semangat dagang.\n"
+            . "- Jangan mengarang angka stok jika sudah tersedia di data di atas.\n"
             . "- Jika terdapat CATATAN AKSI SISTEM di atas (misal pembaruan status stok baru saja dieksekusi), sampaikan konfirmasinya kepada user dengan nada ceria dan ramah.";
 
         $aiResult = $this->generateText($userMessage, $systemInstruction, 0.4, 1500);

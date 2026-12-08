@@ -169,7 +169,7 @@ class ReportController extends Controller
         $grossProfit    = $sales->sum('gross_profit');
         $totalPurchases = $purchases->sum('total_amount');
         $totalExpenses  = $expenses->sum('amount');
-        $netProfit      = $grossProfit - $totalExpenses;
+        $netProfit      = $totalRevenue - ($totalPurchases + $totalExpenses);
 
         $pdf = Pdf::loadView('reports.finance_pdf', compact(
             'periodLabel',
@@ -196,8 +196,8 @@ class ReportController extends Controller
             return redirect()->route('dashboard')->with('error', 'Akses khusus Owner');
         }
 
-        $ingredients = Ingredient::orderBy('name')->get();
-        $menus       = MenuItem::orderBy('name')->get();
+        $ingredients = Ingredient::where('is_active', true)->orderBy('name')->get();
+        $menus       = MenuItem::where('is_active', true)->orderBy('name')->get();
 
         $totalAssetValue = 0;
         foreach ($ingredients as $item) {
@@ -214,6 +214,10 @@ class ReportController extends Controller
      */
     public function storeExpense(Request $request)
     {
+        if (! $request->user()?->isOwner()) {
+            abort(403, 'Akses khusus Owner.');
+        }
+
         $request->validate([
             'category'     => 'required|string|max:100',
             'description'  => 'required|string|max:255',

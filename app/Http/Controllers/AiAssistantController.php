@@ -48,20 +48,31 @@ class AiAssistantController extends Controller
                 . "Mohon sampaikan konfirmasi pembaruan stok di atas kepada user dengan gaya ramah dan ceria khas Falah.";
         }
 
-        // 2. Kumpulkan Konteks Real-Time Database Warung Adijaya
+        // 2. Kumpulkan Konteks Real-Time Database Warung Adijaya (dengan proteksi RBAC Owner vs Staf Gudang)
+        $isOwner = (bool) $request->user()?->isOwner();
         $today = Carbon::today();
         $startOfMonth = Carbon::today()->startOfMonth();
         $endOfMonth = Carbon::today()->endOfMonth();
+        $monthLabel = Carbon::now()->translatedFormat('F Y');
 
-        $todayRevenue   = (float) DailySale::whereDate('sale_date', $today)->sum('total_revenue');
-        $todayPurchases = (float) Purchase::whereDate('purchase_date', $today)->sum('total_amount');
-        $todayExpenses  = (float) Expense::whereDate('expense_date', $today)->sum('amount');
-        $todayTxCount   = (int) DailySale::whereDate('sale_date', $today)->count();
-        $todayNetProfit = $todayRevenue - ($todayPurchases + $todayExpenses);
+        $todayRevenue   = null;
+        $todayPurchases = null;
+        $todayExpenses  = null;
+        $todayTxCount   = null;
+        $todayNetProfit = null;
+        $monthRevenue   = null;
+        $monthTxCount   = null;
 
-        $monthRevenue = (float) DailySale::whereBetween('sale_date', [$startOfMonth, $endOfMonth])->sum('total_revenue');
-        $monthTxCount = (int) DailySale::whereBetween('sale_date', [$startOfMonth, $endOfMonth])->count();
-        $monthLabel   = Carbon::now()->translatedFormat('F Y');
+        if ($isOwner) {
+            $todayRevenue   = (float) DailySale::whereDate('sale_date', $today)->sum('total_revenue');
+            $todayPurchases = (float) Purchase::whereDate('purchase_date', $today)->sum('total_amount');
+            $todayExpenses  = (float) Expense::whereDate('expense_date', $today)->sum('amount');
+            $todayTxCount   = (int) DailySale::whereDate('sale_date', $today)->count();
+            $todayNetProfit = $todayRevenue - ($todayPurchases + $todayExpenses);
+
+            $monthRevenue = (float) DailySale::whereBetween('sale_date', [$startOfMonth, $endOfMonth])->sum('total_revenue');
+            $monthTxCount = (int) DailySale::whereBetween('sale_date', [$startOfMonth, $endOfMonth])->count();
+        }
 
         // Komoditas HABIS (Stok 0)
         $habisItems = Ingredient::where('is_active', true)
@@ -124,12 +135,8 @@ class AiAssistantController extends Controller
             ->toArray();
 
         $context = [
-            'today_revenue'      => $todayRevenue,
-            'today_tx_count'     => $todayTxCount,
-            'today_net_profit'   => $todayNetProfit,
-            'month_revenue'      => $monthRevenue,
-            'month_tx_count'     => $monthTxCount,
-            'month_label'        => $monthLabel,
+            'is_owner'           => $isOwner,
+            'user_role_label'    => $isOwner ? 'Owner Warung' : 'Staf Gudang',
             'habis_items'        => $habisItems,
             'menipis_items'      => $menipisItems,
             'fifo_batches'       => $fifoBatches,
@@ -137,6 +144,15 @@ class AiAssistantController extends Controller
             'top_selling_today'  => $topSellingToday,
             'system_action_note' => $systemActionNote,
         ];
+
+        if ($isOwner) {
+            $context['today_revenue']    = $todayRevenue;
+            $context['today_tx_count']   = $todayTxCount;
+            $context['today_net_profit'] = $todayNetProfit;
+            $context['month_revenue']    = $monthRevenue;
+            $context['month_tx_count']   = $monthTxCount;
+            $context['month_label']      = $monthLabel;
+        }
 
         // 3. Eksekusi Jawaban LANGSUNG melalui Google Gemini AI
         $reply = $geminiService->chatAssistant($userMessage, $context);

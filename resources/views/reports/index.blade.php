@@ -373,8 +373,8 @@
                             <strong class="font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums">Rp {{ number_format($monthRevenue, 0, ',', '.') }}</strong>
                         </div>
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-slate-600 dark:text-[#8E989E]">Modal pokok barang terjual</span>
-                            <strong class="font-medium text-rose-600 dark:text-rose-400 tabular-nums">- Rp {{ number_format($monthHpp, 0, ',', '.') }}</strong>
+                            <span class="text-slate-600 dark:text-[#8E989E]">Modal belanja pasar bulan ini</span>
+                            <strong class="font-medium text-rose-600 dark:text-rose-400 tabular-nums">- Rp {{ number_format($monthPurchases, 0, ',', '.') }}</strong>
                         </div>
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-slate-600 dark:text-[#8E989E]">Total biaya operasional &amp; susut</span>

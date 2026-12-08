@@ -165,7 +165,7 @@
                         <strong>{{ rtrim(rtrim(number_format($item->recommended_restock_qty, 2, ',', '.'), '0'), ',') }} {{ $item->unit }}</strong><br>
                         <span style="color: #0F766E; font-size: 9.5px;">±Rp {{ number_format($item->estimated_cost, 0, ',', '.') }}</span>
                     </td>
-                    <td>{{ str_ireplace(['Stok FIFO', 'FIFO'], 'Sisa Kemarin', (string) ($item->saran_aksi ?? '')) }}</td>
+                    <td>{{ str_ireplace(['Order-Up-To target', 'Order-Up-To', 'Stok FIFO', 'FIFO'], ['target stok penuh', 'target stok penuh', 'Sisa Kemarin', 'Sisa Kemarin'], (string) ($item->saran_aksi ?? '')) }}</td>
                 </tr>
             @endforeach
         </tbody>

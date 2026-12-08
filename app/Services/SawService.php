@@ -655,10 +655,10 @@ class SawService
 
             $item->saran_aksi = match ($decision['code']) {
                 'WAJIB_BELI_SEGERA' => 'Wajib Beli Segera sebanyak ' . $qtyStr . ' ' . $item->unit
-                    . ' (Order-Up-To target ' . $targetStr . ' ' . $item->unit . ', sisa ' . $currentStr . ' ' . $item->unit
+                    . ' (target stok penuh ' . $targetStr . ' ' . $item->unit . ', sisa ' . $currentStr . ' ' . $item->unit
                     . ') • Kategori BCG: ' . $item->bcg_category . '.',
                 'PRIORITAS_TINGGI' => 'Prioritas Tinggi / Siaga Restock sebanyak ' . $qtyStr . ' ' . $item->unit
-                    . ' (Order-Up-To target ' . $targetStr . ' ' . $item->unit . ', sisa ' . $currentStr . ' ' . $item->unit . ').'
+                    . ' (target stok penuh ' . $targetStr . ' ' . $item->unit . ', sisa ' . $currentStr . ' ' . $item->unit . ').'
                     . ($item->is_fifo ? ' ' . ($item->fifo_note ?: 'Dahulukan keluarkan stok sisa kemarin (FIFO).') : ''),
                 'TAHAN_BELANJA_FIFO' => 'Tahan Belanja — Habiskan Stok FIFO (' . $currentStr . ' ' . $item->unit . ' tersisa). '
                     . ($item->fifo_note ?: 'Pajang & jual stok sisa kemarin terlebih dahulu di etalase depan sebelum kulakan baru.'),

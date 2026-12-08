@@ -383,8 +383,11 @@ class PurchaseController extends Controller
                 // Deteksi jika harga beli pasar naik > 2% dibanding modal lama
                 if ($oldCost > 0 && $pricePerUnit > $oldCost * 1.02) {
                     $menu = $ingredient->recipeItems->first()?->recipe?->menuItem;
-                    $currentSell = (float) ($menu?->price_eceran ?? round($oldCost * 1.25, -2));
-                    $recSell = (float) (ceil(($pricePerUnit * 1.25) / 500) * 500);
+                    $ratio = max(0.001, (float) ($ingredient->recipeItems->first()?->quantity ?? 1.0));
+                    $oldUnitModalEceran = $oldCost * $ratio;
+                    $unitModalEceran = $pricePerUnit * $ratio;
+                    $currentSell = (float) ($menu?->price_eceran ?? round($oldUnitModalEceran * 1.25, -2));
+                    $recSell = (float) (ceil(($unitModalEceran * 1.25) / 500) * 500);
                     $priceRecommendations[] = [
                         'ingredient_id'          => $ingredient->id,
                         'menu_id'                => $menu?->id,
