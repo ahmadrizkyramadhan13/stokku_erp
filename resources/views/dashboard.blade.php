@@ -128,7 +128,7 @@
              1. HERO BANNER HIJAU EMERALD/TEAL STOKKU ERP + KARTU UTAMA OMZET
              Konsisten tampil melengkung rapi di Mobile maupun Desktop
              =================================================================== --}}
-        <section class="relative -mx-4 sm:-mx-5 md:mx-0 -mt-3 md:mt-0 px-4 sm:px-5 md:p-6 pt-safe md:pt-6 pb-6 rounded-b-[2.25rem] md:rounded-3xl bg-gradient-to-b from-[#0D9488] to-[#0F766E] dark:from-[#0D463F] dark:to-[#0B3B35] border-b md:border border-[#0F766E]/25 dark:border-[#165E54] shadow-[0_2px_8px_rgba(15,23,42,0.05)] dark:shadow-none">
+        <section class="relative -mx-4 sm:-mx-5 md:mx-0 -mt-3 md:mt-0 px-4 pb-4 md:p-6 pt-safe md:pt-6 rounded-b-[40px] md:rounded-3xl bg-gradient-to-b from-[#0D9488] to-[#0F766E] dark:from-[#0D463F] dark:to-[#0B3B35] border-b md:border border-[#0F766E]/25 dark:border-[#165E54] shadow-[0_2px_8px_rgba(15,23,42,0.05)] dark:shadow-none">
             <!-- Baris Atas Header Banner Hijau: Ikon Toko Bulat + STOKKU ERP + Badge Role (Kiri) & 3 Tombol Ikon Bulat (Kanan) -->
             <div class="flex items-center justify-between gap-3 pt-1 md:pt-0 mb-4">
                 <div class="flex items-center gap-3 min-w-0">
@@ -181,7 +181,7 @@
             <!-- KARTU PUTIH / MATTE DARK UTAMA DI DALAM BANNER HIJAU -->
             @if($isOwner)
                 {{-- KARTU UTAMA OWNER: TOTAL OMZET & LABA BERSIH --}}
-                <div class="bg-white dark:bg-[#121617] rounded-2xl md:rounded-3xl p-4 sm:p-5 md:p-6 shadow-[0_2px_10px_rgba(15,23,42,0.06)] dark:shadow-none border border-[#E2E8F0] dark:border-[#262D30] transition-colors duration-200">
+                <div class="bg-white dark:bg-[#121617] rounded-3xl p-4 sm:p-5 md:p-6 shadow-[0_2px_10px_rgba(15,23,42,0.06)] dark:shadow-none border border-[#E2E8F0] dark:border-[#262D30] transition-colors duration-200">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
                             <span class="w-7 h-7 rounded-lg bg-teal-50 dark:bg-[#1A1F21] border border-teal-200/70 dark:border-[#262D30] text-[#0F766E] dark:text-teal-400 flex items-center justify-center shrink-0">
@@ -290,7 +290,7 @@
                 </div>
             @else
                 <!-- KARTU UTAMA STAF GUDANG: RINGKASAN TUGAS & STOK HARIAN -->
-                <div class="bg-white dark:bg-[#121617] rounded-2xl md:rounded-3xl p-4 sm:p-5 md:p-6 shadow-[0_2px_10px_rgba(15,23,42,0.06)] dark:shadow-none border border-[#E2E8F0] dark:border-[#262D30] transition-colors duration-200">
+                <div class="bg-white dark:bg-[#121617] rounded-3xl p-4 sm:p-5 md:p-6 shadow-[0_2px_10px_rgba(15,23,42,0.06)] dark:shadow-none border border-[#E2E8F0] dark:border-[#262D30] transition-colors duration-200">
                     <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0] dark:border-[#262D30]">
                         <div class="flex items-center gap-2 min-w-0">
                             <span class="w-7 h-7 rounded-lg bg-teal-50 dark:bg-[#1A1F21] border border-teal-200/70 dark:border-[#262D30] text-[#0F766E] dark:text-teal-400 flex items-center justify-center shrink-0">
@@ -342,7 +342,7 @@
                     class="bg-white dark:bg-[#121617] hover:bg-slate-50/80 dark:hover:bg-[#1A1F21] border border-slate-200/80 dark:border-[#262D30] rounded-2xl px-2.5 py-3 sm:p-4 text-left transition-all active:scale-[0.98] cursor-pointer shadow-sm dark:shadow-none flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-1">
                     <span class="text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-[#ECEEEF] leading-tight">Stok Habis</span>
-                    <span class="w-2 h-2 rounded-full bg-rose-500 ring-4 ring-rose-500/15 dark:ring-rose-500/20 shrink-0"></span>
+                    <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
                 </div>
                 <div class="mt-2.5 flex items-baseline gap-1">
                     <span class="text-2xl sm:text-[26px] font-extrabold tracking-tight text-rose-600 dark:text-rose-400 tabular-nums leading-none">{{ $habisCount }}</span>
@@ -357,7 +357,7 @@
                     class="bg-white dark:bg-[#121617] hover:bg-slate-50/80 dark:hover:bg-[#1A1F21] border border-slate-200/80 dark:border-[#262D30] rounded-2xl px-2.5 py-3 sm:p-4 text-left transition-all active:scale-[0.98] cursor-pointer shadow-sm dark:shadow-none flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-1">
                     <span class="text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-[#ECEEEF] leading-tight">Stok Menipis</span>
-                    <span class="w-2 h-2 rounded-full bg-amber-500 ring-4 ring-amber-500/15 dark:ring-amber-500/20 shrink-0"></span>
+                    <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
                 </div>
                 <div class="mt-2.5 flex items-baseline gap-1">
                     <span class="text-2xl sm:text-[26px] font-extrabold tracking-tight text-amber-500 dark:text-amber-400 tabular-nums leading-none">{{ $menipisCount }}</span>
@@ -372,7 +372,7 @@
                     class="bg-white dark:bg-[#121617] hover:bg-slate-50/80 dark:hover:bg-[#1A1F21] border border-slate-200/80 dark:border-[#262D30] rounded-2xl px-2.5 py-3 sm:p-4 text-left transition-all active:scale-[0.98] cursor-pointer shadow-sm dark:shadow-none flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-1">
                     <span class="text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-[#ECEEEF] leading-tight">Sisa Kemarin</span>
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/15 dark:ring-emerald-500/20 shrink-0"></span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                 </div>
                 <div class="mt-2.5 flex items-baseline gap-1">
                     <span class="text-2xl sm:text-[26px] font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums leading-none">{{ $fifoItems->count() }}</span>
