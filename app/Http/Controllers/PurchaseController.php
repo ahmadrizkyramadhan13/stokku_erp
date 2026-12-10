@@ -202,6 +202,180 @@ class PurchaseController extends Controller
     }
 
     /**
+     * Endpoint JSON (GET): Ambil rincian lengkap 1 nota/batch belanja pasar
+     * beserta proyeksi keuangan per item & ringkasan 1 nota (Omzet, Laba Kotor, Laba Bersih).
+     */
+    public function showDetail(Purchase $purchase)
+    {
+        $payload = $this->buildPurchaseDetailPayload($purchase);
+
+        return response()->json([
+            'success' => true,
+            'data'    => $payload,
+        ]);
+    }
+
+    /**
+     * Endpoint JSON (PATCH): Simpan pengurang laba bersih nota belanja
+     * (operational_cost & shrinkage_percent) lalu kembalikan proyeksi terbaru.
+     */
+    public function updateCosts(Request $request, Purchase $purchase)
+    {
+        $validated = $request->validate([
+            'operational_cost'  => 'required|numeric|min:0|max:999999999',
+            'shrinkage_percent' => 'required|numeric|min:0|max:100',
+        ]);
+
+        $purchase->operational_cost  = round((float) $validated['operational_cost'], 2);
+        $purchase->shrinkage_percent = round((float) $validated['shrinkage_percent'], 2);
+        $purchase->save();
+
+        $payload = $this->buildPurchaseDetailPayload($purchase);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Biaya pasar & estimasi susut nota berhasil disimpan.',
+            'data'    => $payload,
+        ]);
+    }
+
+    /**
+     * Susun rincian item komoditas & kalkulasi proyeksi keuangan untuk 1 nota kulakan.
+     */
+    protected function buildPurchaseDetailPayload(Purchase $purchase): array
+    {
+        $purchase->load([
+            'supplier',
+            'user',
+            'items.ingredient.recipeItems.recipe.menuItem',
+        ]);
+
+        $items = [];
+        foreach ($purchase->items->values() as $idx => $item) {
+            $ingredient = $item->ingredient;
+            $namaBarang = $ingredient?->name ?? 'Komoditas Pasar';
+            $kategori   = $ingredient?->kategori ?? 'Komoditas Warung';
+            $satuan     = $ingredient?->unit ?? 'Kg';
+            $qty        = round((float) $item->quantity, 3);
+
+            $subtotalModal   = round((float) $item->subtotal, 2);
+            $hargaBeliSatuan = round((float) $item->price_per_unit, 2);
+
+            if ($hargaBeliSatuan <= 0 && $qty > 0 && $subtotalModal > 0) {
+                $hargaBeliSatuan = round($subtotalModal / $qty, 2);
+            }
+            if ($subtotalModal <= 0 && $qty > 0 && $hargaBeliSatuan > 0) {
+                $subtotalModal = round($qty * $hargaBeliSatuan, 2);
+            }
+
+            // Ambil harga jual master komoditas (dari MenuItem terkait via RecipeItem 1-to-1)
+            $recipeItem        = $ingredient?->recipeItems?->first();
+            $menuItem          = $recipeItem?->recipe?->menuItem;
+            $ratio             = max(0.0001, (float) ($recipeItem?->quantity ?? 1.0));
+            $masterPriceEceran = (float) ($menuItem?->price_eceran ?? 0);
+            $saleUnit          = $menuItem?->sale_unit ?: $satuan;
+
+            if ($masterPriceEceran > 0) {
+                $pakaiHargaSaran = false;
+                if (abs($ratio - 1.0) > 0.0001) {
+                    // Jika satuan eceran berbeda (mis. 1 ons = 0.1 kg), konversi harga jual rak ke per satuan beli
+                    if ($ratio < 0.9 && $hargaBeliSatuan > 0 && $masterPriceEceran >= $hargaBeliSatuan) {
+                        $hargaJualSatuan = round($masterPriceEceran, 2);
+                    } else {
+                        $hargaJualSatuan = round($masterPriceEceran / $ratio, 2);
+                    }
+                } else {
+                    $hargaJualSatuan = round($masterPriceEceran, 2);
+                }
+            } else {
+                // Fallback +25% sesuai aturan "Saran Harga Jual Warung (+25%)"
+                $pakaiHargaSaran = true;
+                $rawSaran        = $hargaBeliSatuan * 1.25;
+                $hargaJualSatuan = $hargaBeliSatuan >= 400
+                    ? (float) (ceil($rawSaran / 500) * 500)
+                    : round($rawSaran, 2);
+            }
+
+            $estimasiOmzetItem     = round($qty * $hargaJualSatuan, 2);
+            $estimasiLabaKotorItem = round($estimasiOmzetItem - $subtotalModal, 2);
+            $marginPersenItem      = $estimasiOmzetItem > 0
+                ? round(($estimasiLabaKotorItem / $estimasiOmzetItem) * 100, 1)
+                : 0.0;
+
+            $qtyFormatted = rtrim(rtrim(number_format($qty, 2, ',', '.'), '0'), ',');
+
+            $items[] = [
+                'no'                       => $idx + 1,
+                'id'                       => $item->id,
+                'ingredient_id'            => $item->ingredient_id,
+                'nama_barang'              => $namaBarang,
+                'kategori'                 => $kategori,
+                'qty'                      => $qty,
+                'qty_formatted'            => $qtyFormatted,
+                'satuan'                   => $satuan,
+                'harga_beli_satuan'        => $hargaBeliSatuan,
+                'subtotal_modal'           => $subtotalModal,
+                'harga_jual_satuan'        => $hargaJualSatuan,
+                'harga_jual_eceran_rak'    => $masterPriceEceran > 0 ? round($masterPriceEceran, 2) : $hargaJualSatuan,
+                'satuan_eceran_rak'        => $saleUnit,
+                'rasio_eceran'             => $ratio,
+                'pakai_harga_saran'        => $pakaiHargaSaran,
+                'estimasi_omzet_item'      => $estimasiOmzetItem,
+                'estimasi_laba_kotor_item' => $estimasiLabaKotorItem,
+                'margin_persen_item'       => $marginPersenItem,
+            ];
+        }
+
+        $sumSubtotalModal  = round((float) collect($items)->sum('subtotal_modal'), 2);
+        $totalModal        = (float) $purchase->total_amount > 0
+            ? round((float) $purchase->total_amount, 2)
+            : $sumSubtotalModal;
+        $estimasiOmzet     = round((float) collect($items)->sum('estimasi_omzet_item'), 2);
+        $estimasiLabaKotor = round($estimasiOmzet - $totalModal, 2);
+        $marginKotorPersen = $estimasiOmzet > 0
+            ? round(($estimasiLabaKotor / $estimasiOmzet) * 100, 1)
+            : 0.0;
+
+        $operationalCost    = round(max(0.0, (float) ($purchase->operational_cost ?? 0)), 2);
+        $shrinkagePercent   = round(max(0.0, (float) ($purchase->shrinkage_percent ?? 0)), 2);
+        $nominalSusut       = round($estimasiOmzet * ($shrinkagePercent / 100.0), 2);
+        $estimasiLabaBersih = round($estimasiLabaKotor - $operationalCost - $nominalSusut, 2);
+        $marginBersihPersen = $estimasiOmzet > 0
+            ? round(($estimasiLabaBersih / $estimasiOmzet) * 100, 1)
+            : 0.0;
+
+        $dateObj = Carbon::parse($purchase->purchase_date ?? $purchase->created_at);
+
+        return [
+            'nota' => [
+                'id'                  => $purchase->id,
+                'kode_nota'           => '#NK-' . str_pad((string) $purchase->id, 4, '0', STR_PAD_LEFT),
+                'supplier_name'       => $purchase->supplier?->name ?? 'Pedagang Pasar Induk',
+                'purchase_date'       => $dateObj->translatedFormat('d F Y'),
+                'purchase_date_short' => $dateObj->translatedFormat('d M Y'),
+                'purchase_time'       => $purchase->created_at ? Carbon::parse($purchase->created_at)->format('H:i') . ' WIB' : null,
+                'payment_method'      => $purchase->payment_method ?: 'Tunai',
+                'notes'               => $purchase->notes ?: 'Nota Kulakan Pasar',
+                'recorded_by'         => $purchase->user?->name ?? 'Tim Warung',
+                'total_komoditas'     => count($items),
+                'receipt_url'         => $purchase->receipt_url,
+            ],
+            'summary' => [
+                'total_modal'          => $totalModal,
+                'estimasi_omzet'       => $estimasiOmzet,
+                'estimasi_laba_kotor'  => $estimasiLabaKotor,
+                'margin_kotor_persen'  => $marginKotorPersen,
+                'operational_cost'     => $operationalCost,
+                'shrinkage_percent'    => $shrinkagePercent,
+                'nominal_susut'        => $nominalSusut,
+                'estimasi_laba_bersih' => $estimasiLabaBersih,
+                'margin_bersih_persen' => $marginBersihPersen,
+            ],
+            'items' => $items,
+        ];
+    }
+
+    /**
      * Terapkan Rekomendasi Harga Jual Eceran Baru (0 Token API).
      */
     public function updateRetailPrice(Request $request)

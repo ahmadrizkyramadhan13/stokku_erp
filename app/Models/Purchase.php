@@ -14,14 +14,18 @@ class Purchase extends Model
         'supplier_id',
         'purchase_date',
         'total_amount',
+        'operational_cost',
+        'shrinkage_percent',
         'payment_method',
         'notes',
         'receipt_path',
     ];
 
     protected $casts = [
-        'purchase_date' => 'date',
-        'total_amount'  => 'float',
+        'purchase_date'     => 'date',
+        'total_amount'      => 'float',
+        'operational_cost'  => 'float',
+        'shrinkage_percent' => 'float',
     ];
 
     public function user(): BelongsTo

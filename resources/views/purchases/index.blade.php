@@ -18,7 +18,11 @@
             'unit' => $i->unit ?? 'Kg',
             'stock' => (float) ($i->current_stock ?? 0),
             'cost' => $isOwner ? (float) ($i->cost_per_unit ?? 0) : 0
-        ])->values()))"
+        ])->values()), @js([
+            'detailUrl' => route('purchases.detail', ['purchase' => '__PURCHASE_ID__']),
+            'costsUrl'  => route('purchases.update_costs', ['purchase' => '__PURCHASE_ID__']),
+        ]))"
+         @keydown.escape.window="if (detailModalOpen) { closePurchaseDetail(); } else if (receiptModalOpen) { receiptModalOpen = false; } else if (showAddModal) { showAddModal = false; }"
          class="flex flex-col gap-5 pb-4">
 
         <!-- ===================================================================
@@ -521,9 +525,9 @@
              3. RIWAYAT BELANJA PASAR TERAKHIR (DESKTOP TABLE + MOBILE CARD LIST)
              =================================================================== -->
         <section class="bg-white dark:bg-[#121617] rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none border border-[#E2E8F0] dark:border-[#262D30]">
-            <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] text-slate-600 dark:text-[#ECEEEF] flex items-center justify-center shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-teal-50 dark:bg-[#0B3B35] border border-teal-200/70 dark:border-[#165E54] text-[#0F766E] dark:text-teal-300 flex items-center justify-center shrink-0">
                         <span class="material-symbols-outlined text-[20px]">history</span>
                     </div>
                     <div>
@@ -531,66 +535,85 @@
                             Riwayat Belanja Pasar Terakhir
                         </h2>
                         <p class="text-xs text-slate-500 dark:text-[#8E989E]">
-                            Catatan barang masuk ke gudang warung{{ $isOwner ? ' beserta harga beli terbaru' : '' }} &amp; bukti nota pasar
+                            Ketuk salah satu kartu nota untuk melihat rincian seluruh barang &amp; proyeksi laba bersih
                         </p>
                     </div>
                 </div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-50/80 dark:bg-[#0B3B35]/70 border border-teal-200/70 dark:border-[#165E54] text-[#0F766E] dark:text-teal-300 text-[11px] font-semibold self-start sm:self-center shrink-0">
+                    <span class="material-symbols-outlined text-[15px]">analytics</span>
+                    <span>Klik Nota = Proyeksi Laba</span>
+                </span>
             </div>
 
             <!-- Mobile Card List -->
             <div class="block md:hidden space-y-2.5">
                 @forelse($recentPurchases as $pur)
                     @php
+                        $totalItemsCount = $pur->items->count();
                         $firstItem = $pur->items->first();
-                        $extraCount = max(0, $pur->items->count() - 1);
+                        $extraCount = max(0, $totalItemsCount - 1);
                         $totalQtyText = $pur->items->map(function($it) {
-                            return '+' . number_format((float)$it->quantity, 0, ',', '.') . ' ' . ($it->ingredient->unit ?? 'Kg');
+                            return '+' . rtrim(rtrim(number_format((float)$it->quantity, 2, ',', '.'), '0'), ',') . ' ' . ($it->ingredient->unit ?? 'Kg');
                         })->take(2)->implode(', ');
                         $itemTitle = $firstItem?->ingredient?->name ?? ($pur->notes ?: 'Belanja Komoditas Pasar');
+                        $supplierLabel = $pur->supplier?->name ?? 'Pasar Induk';
                     @endphp
-                    <div class="p-3.5 rounded-xl bg-slate-50/80 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] flex flex-col gap-2">
-                        <!-- Baris Atas: Nama Barang (Kiri) + Total Nota Bold (Kanan) -->
+                    <div role="button"
+                         tabindex="0"
+                         @click="openPurchaseDetail({{ $pur->id }})"
+                         @keydown.enter.prevent="openPurchaseDetail({{ $pur->id }})"
+                         class="group p-3.5 rounded-xl bg-slate-50/80 hover:bg-teal-50/40 dark:bg-[#1A1F21] dark:hover:bg-[#1E2527] border border-[#E2E8F0] hover:border-[#0D9488] dark:border-[#262D30] dark:hover:border-[#165E54] flex flex-col gap-2.5 cursor-pointer transition-all active:scale-[0.99]">
+                        <!-- Baris Atas: Nama Barang + Badge Total Komoditas (Kiri) + Total Nota Bold (Kanan) -->
                         <div class="flex items-start justify-between gap-2">
-                            <div class="min-w-0">
+                            <div class="min-w-0 space-y-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="px-2 py-0.5 rounded-md bg-teal-100/80 dark:bg-[#0B3B35] border border-teal-200 dark:border-[#165E54] text-[#0F766E] dark:text-teal-300 text-[10px] font-bold tabular-nums">
+                                        {{ $totalItemsCount }} Komoditas
+                                    </span>
+                                    <span class="text-[11px] text-slate-500 dark:text-[#8E989E] truncate">
+                                        {{ $supplierLabel }}
+                                    </span>
+                                </div>
                                 <span class="text-xs font-semibold text-slate-900 dark:text-[#ECEEEF] block leading-snug">
                                     {{ $itemTitle }}
+                                    @if($extraCount > 0)
+                                        <span class="text-[11px] font-medium text-[#0F766E] dark:text-teal-400 tabular-nums">
+                                            (+{{ $extraCount }} barang lainnya)
+                                        </span>
+                                    @endif
                                 </span>
-                                @if($extraCount > 0)
-                                    <span class="text-[11px] font-medium text-[#0F766E] dark:text-teal-400 tabular-nums">
-                                        +{{ $extraCount }} barang lainnya
-                                    </span>
-                                @endif
                             </div>
                             @if($isOwner)
-                                <span class="text-xs font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums whitespace-nowrap shrink-0">
+                                <span class="text-xs font-bold text-slate-900 dark:text-[#ECEEEF] tabular-nums whitespace-nowrap shrink-0">
                                     Rp {{ number_format($pur->total_amount ?? 0, 0, ',', '.') }}
                                 </span>
                             @endif
                         </div>
 
-                        <!-- Baris Bawah: Tanggal & Jumlah Masuk (Kiri) + Lihat Struk / Tanpa Foto (Kanan) -->
+                        <!-- Baris Bawah: Tanggal & Jumlah Masuk (Kiri) + Lihat Struk & Lihat Rincian (Kanan) -->
                         <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#E2E8F0] dark:border-[#262D30]">
-                            <div class="flex items-center gap-2 flex-wrap min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap min-w-0">
                                 <span class="text-[11px] text-slate-600 dark:text-[#8E989E] tabular-nums whitespace-nowrap">
                                     {{ Carbon\Carbon::parse($pur->purchase_date ?? $pur->created_at)->translatedFormat('d M Y') }}
                                 </span>
-                                <span class="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-[#0B3B35] border border-emerald-200/80 dark:border-[#165E54] text-emerald-700 dark:text-emerald-300 font-semibold text-[10px] tabular-nums">
+                                <span class="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-[#0B3B35] border border-emerald-200/80 dark:border-[#165E54] text-emerald-700 dark:text-emerald-300 font-semibold text-[10px] tabular-nums truncate max-w-[140px]">
                                     {{ $totalQtyText ?: 'Stok Masuk' }}
                                 </span>
                             </div>
 
-                            @if($pur->receipt_url)
-                                <button type="button"
-                                        @click="openReceiptPreview('{{ $pur->receipt_url }}', '{{ addslashes($itemTitle) }}')"
-                                        class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#121617] hover:bg-slate-100 dark:hover:bg-[#22282B] border border-[#CBD5E1] dark:border-[#262D30] text-slate-700 dark:text-[#ECEEEF] font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0">
-                                    <span class="material-symbols-outlined text-[14px] text-[#0F766E] dark:text-teal-400">receipt_long</span>
-                                    <span>Lihat Struk</span>
-                                </button>
-                            @else
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-[#121617] border border-[#E2E8F0] dark:border-[#262D30] text-[11px] font-medium text-slate-600 dark:text-[#8E989E] shrink-0">
-                                    Tanpa Foto
+                            <div class="flex items-center gap-2 shrink-0">
+                                @if($pur->receipt_url)
+                                    <button type="button"
+                                            @click.stop="openReceiptPreview('{{ $pur->receipt_url }}', '{{ addslashes($itemTitle) }}')"
+                                            class="px-2 py-1 rounded-lg bg-white dark:bg-[#121617] hover:bg-slate-100 dark:hover:bg-[#22282B] border border-[#CBD5E1] dark:border-[#262D30] text-slate-700 dark:text-[#ECEEEF] font-semibold text-[10px] inline-flex items-center gap-1 cursor-pointer transition-colors">
+                                        <span class="material-symbols-outlined text-[13px] text-[#0F766E] dark:text-teal-400">receipt_long</span>
+                                        <span>Struk</span>
+                                    </button>
+                                @endif
+                                <span class="text-[11px] font-semibold text-[#0F766E] dark:text-teal-300 group-hover:translate-x-0.5 transition-transform whitespace-nowrap">
+                                    Lihat Rincian &rarr;
                                 </span>
-                            @endif
+                            </div>
                         </div>
                     </div>
                 @empty
@@ -606,43 +629,61 @@
                     <thead>
                         <tr class="border-b border-[#E2E8F0] dark:border-[#262D30] bg-slate-50 dark:bg-[#1A1F21] text-xs font-semibold text-slate-600 dark:text-[#8E989E]">
                             <th class="py-3 px-4">Waktu</th>
-                            <th class="py-3 px-4">Nama Barang</th>
+                            <th class="py-3 px-4">Rincian Nota &amp; Pedagang</th>
+                            <th class="py-3 px-4">Total Item</th>
                             <th class="py-3 px-4">Jumlah Masuk</th>
                             <th class="py-3 px-4">Bukti Nota</th>
                             @if($isOwner)
                                 <th class="py-3 px-4 text-right">Total Nota (Rp)</th>
                             @endif
+                            <th class="py-3 px-4 text-right">Detail</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[#E2E8F0] dark:divide-[#262D30] text-xs">
                         @forelse($recentPurchases as $pur)
                             @php
+                                $totalItemsCount = $pur->items->count();
                                 $firstItem = $pur->items->first();
-                                $extraCount = max(0, $pur->items->count() - 1);
+                                $extraCount = max(0, $totalItemsCount - 1);
                                 $totalQtyText = $pur->items->map(function($it) {
-                                    return '+' . number_format((float)$it->quantity, 0, ',', '.') . ' ' . ($it->ingredient->unit ?? 'Kg');
+                                    return '+' . rtrim(rtrim(number_format((float)$it->quantity, 2, ',', '.'), '0'), ',') . ' ' . ($it->ingredient->unit ?? 'Kg');
                                 })->take(2)->implode(', ');
                                 $itemTitle = $firstItem?->ingredient?->name ?? ($pur->notes ?: 'Belanja Komoditas Pasar');
+                                $supplierLabel = $pur->supplier?->name ?? 'Pasar Induk';
                             @endphp
-                            <tr class="hover:bg-slate-50/80 dark:hover:bg-[#1A1F21]/65 transition-colors">
+                            <tr role="button"
+                                tabindex="0"
+                                @click="openPurchaseDetail({{ $pur->id }})"
+                                @keydown.enter.prevent="openPurchaseDetail({{ $pur->id }})"
+                                class="group hover:bg-teal-50/45 dark:hover:bg-[#1A1F21]/85 cursor-pointer transition-colors">
                                 <td class="py-3 px-4 font-medium text-slate-600 dark:text-[#8E989E] whitespace-nowrap tabular-nums">
                                     {{ Carbon\Carbon::parse($pur->purchase_date ?? $pur->created_at)->translatedFormat('d M Y') }}
                                 </td>
-                                <td class="py-3 px-4 font-semibold text-slate-900 dark:text-[#ECEEEF]">
-                                    {{ $itemTitle }}
-                                    @if($extraCount > 0)
-                                        <span class="ml-1 text-[11px] font-medium text-[#0F766E] dark:text-teal-400 tabular-nums">(+{{ $extraCount }} barang lainnya)</span>
-                                    @endif
+                                <td class="py-3 px-4">
+                                    <div class="font-semibold text-slate-900 dark:text-[#ECEEEF]">
+                                        {{ $itemTitle }}
+                                        @if($extraCount > 0)
+                                            <span class="ml-1 text-[11px] font-medium text-[#0F766E] dark:text-teal-400 tabular-nums">(+{{ $extraCount }} barang lainnya)</span>
+                                        @endif
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 dark:text-[#8E989E] mt-0.5">
+                                        {{ $supplierLabel }}
+                                    </div>
+                                </td>
+                                <td class="py-3 px-4 whitespace-nowrap">
+                                    <span class="px-2.5 py-0.5 rounded-md bg-teal-50 dark:bg-[#0B3B35] border border-teal-200/80 dark:border-[#165E54] text-[#0F766E] dark:text-teal-300 font-semibold text-[11px] tabular-nums">
+                                        {{ $totalItemsCount }} Komoditas
+                                    </span>
                                 </td>
                                 <td class="py-3 px-4">
                                     <span class="px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-[#0B3B35] border border-emerald-200/80 dark:border-[#165E54] text-emerald-700 dark:text-emerald-300 font-semibold text-[11px] tabular-nums">
                                         {{ $totalQtyText ?: 'Stok Masuk' }}
                                     </span>
                                 </td>
-                                <td class="py-3 px-4">
+                                <td class="py-3 px-4 whitespace-nowrap">
                                     @if($pur->receipt_url)
                                         <button type="button"
-                                                @click="openReceiptPreview('{{ $pur->receipt_url }}', '{{ addslashes($itemTitle) }}')"
+                                                @click.stop="openReceiptPreview('{{ $pur->receipt_url }}', '{{ addslashes($itemTitle) }}')"
                                                 class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#1A1F21] hover:bg-slate-50 dark:hover:bg-[#22282B] border border-[#CBD5E1] dark:border-[#262D30] text-slate-700 dark:text-[#ECEEEF] font-medium text-[11px] inline-flex items-center gap-1 cursor-pointer transition-colors">
                                             <span class="material-symbols-outlined text-[14px] text-[#0F766E] dark:text-teal-400">receipt_long</span>
                                             <span>Lihat Struk</span>
@@ -658,10 +699,15 @@
                                         Rp {{ number_format($pur->total_amount ?? 0, 0, ',', '.') }}
                                     </td>
                                 @endif
+                                <td class="py-3 px-4 text-right whitespace-nowrap">
+                                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E] dark:text-teal-300 group-hover:translate-x-0.5 transition-transform">
+                                        Lihat Rincian &rarr;
+                                    </span>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="{{ $isOwner ? 5 : 4 }}" class="py-8 text-center text-xs text-slate-500 dark:text-[#8E989E]">
+                                <td colspan="{{ $isOwner ? 7 : 6 }}" class="py-8 text-center text-xs text-slate-500 dark:text-[#8E989E]">
                                     Belum ada riwayat belanja pasar yang tercatat.
                                 </td>
                             </tr>
@@ -827,7 +873,7 @@
                 </div>
 
                 <div class="flex items-center justify-end gap-2 pt-2">
-                    <a :href="receiptModalUrl" target="_blank" class="px-4 py-2 rounded-xl bg-teal-50 dark:bg-[#0B3B35] border border-teal-200/70 dark:border-[#165E54] text-[#0F766E] dark:text-teal-300 text-xs font-semibold hover:underline">
+                    <a :href="receiptModalUrl" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-teal-50 dark:bg-[#0B3B35] border border-teal-200/70 dark:border-[#165E54] text-[#0F766E] dark:text-teal-300 text-xs font-semibold hover:underline">
                         Buka Ukuran Penuh
                     </a>
                     <button type="button" @click="receiptModalOpen = false" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] text-xs font-medium text-slate-700 dark:text-[#ECEEEF] cursor-pointer transition-colors">
@@ -837,16 +883,521 @@
             </div>
         </div>
 
+        <!-- ===================================================================
+             6. MODAL / BOTTOM SHEET RINCIAN NOTA KULAKAN & PROYEKSI KEUANGAN
+             =================================================================== -->
+        <div x-show="detailModalOpen"
+             x-cloak
+             @click.self="closePurchaseDetail()"
+             class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-sm"
+             x-transition.opacity>
+            <div @click.stop
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="detail-nota-modal-title"
+                 class="bg-white dark:bg-[#121617] border-t sm:border border-[#E2E8F0] dark:border-[#262D30] rounded-t-3xl sm:rounded-3xl w-full sm:max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+
+                <!-- A. HEADER MODAL (STICKY EMERALD / TEAL THEME) -->
+                <div class="bg-gradient-to-r from-[#0F766E] to-[#0D9488] dark:from-[#0D463F] dark:to-[#0B3B35] text-white px-4 pt-3 pb-4 sm:px-6 sm:py-5 shrink-0 border-b border-white/15 dark:border-[#165E54]">
+                    <!-- Drag Handle Indikator Bottom Sheet di Mobile -->
+                    <div class="w-10 h-1 rounded-full bg-white/35 mx-auto mb-3 sm:hidden"></div>
+
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0 space-y-1.5">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[10px] font-bold uppercase tracking-wider text-white">
+                                    <span class="material-symbols-outlined text-[13px]">receipt_long</span>
+                                    <span>Rincian Nota Kulakan</span>
+                                </span>
+                                <span x-show="detailData && detailData.nota"
+                                      class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white text-[#0F766E] dark:bg-[#121617] dark:text-teal-300 text-[11px] font-bold tabular-nums shadow-sm"
+                                      x-text="(detailData?.nota?.total_komoditas || 0) + ' Komoditas'">
+                                </span>
+                                <span x-show="detailData && detailData.nota && detailData.nota.kode_nota"
+                                      class="text-[11px] font-semibold text-white/85 tabular-nums"
+                                      x-text="detailData?.nota?.kode_nota">
+                                </span>
+                            </div>
+
+                            <h3 id="detail-nota-modal-title"
+                                class="text-base sm:text-lg font-bold text-white leading-snug truncate"
+                                x-text="detailData?.nota?.supplier_name || 'Memuat Rincian Nota Pasar...'">
+                            </h3>
+
+                            <div x-show="detailData && detailData.nota"
+                                 class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/90 tabular-nums">
+                                <span class="inline-flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[14px]">calendar_today</span>
+                                    <span x-text="detailData?.nota?.purchase_date || '-'"></span>
+                                </span>
+                                <template x-if="detailData?.nota?.purchase_time">
+                                    <span class="inline-flex items-center gap-1">
+                                        <span class="material-symbols-outlined text-[14px]">schedule</span>
+                                        <span x-text="detailData.nota.purchase_time"></span>
+                                    </span>
+                                </template>
+                                <span class="inline-flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[14px]">payments</span>
+                                    <span x-text="detailData?.nota?.payment_method || 'Tunai'"></span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <button type="button"
+                                @click="closePurchaseDetail()"
+                                aria-label="Tutup Modal Rincian Nota"
+                                class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 flex items-center justify-center text-white shrink-0 cursor-pointer transition-colors active:scale-95">
+                            <span class="material-symbols-outlined text-[20px]">close</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- BODY MODAL (SCROLLABLE DI HP & DESKTOP) -->
+                <div class="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-5 bg-[#F8FAFC] dark:bg-[#0B0E0F]">
+
+                    <!-- State Loading -->
+                    <div x-show="detailLoading" class="py-12 flex flex-col items-center justify-center gap-3 text-slate-600 dark:text-[#8E989E]">
+                        <svg class="animate-spin h-8 w-8 text-[#0D9488]" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                        </svg>
+                        <p class="text-xs font-semibold">Mengambil rincian komoditas &amp; menghitung proyeksi laba...</p>
+                    </div>
+
+                    <!-- State Error -->
+                    <div x-show="!detailLoading && detailError" class="p-5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-500/40 text-center space-y-3">
+                        <span class="material-symbols-outlined text-3xl text-rose-600 dark:text-rose-400">error</span>
+                        <p class="text-xs font-semibold text-rose-800 dark:text-rose-200" x-text="detailError"></p>
+                        <button type="button"
+                                @click="if (activeDetailPurchaseId) openPurchaseDetail(activeDetailPurchaseId)"
+                                class="px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D9488] text-white text-xs font-semibold cursor-pointer transition-colors">
+                            Coba Muat Ulang
+                        </button>
+                    </div>
+
+                    <!-- Konten Utama Rincian Nota -->
+                    <div x-show="!detailLoading && !detailError && detailData" class="space-y-5">
+
+                        <!-- B. 4 KARTU RINGKASAN PROYEKSI KEUANGAN -->
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+                            <!-- Kartu 1: Total Modal (HPP) -->
+                            <div class="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#121617] border border-[#E2E8F0] dark:border-[#262D30] shadow-sm flex flex-col justify-between gap-1.5">
+                                <div class="flex items-center justify-between gap-1.5">
+                                    <span class="text-[11px] font-semibold text-slate-500 dark:text-[#8E989E]">Total Modal (HPP)</span>
+                                    <span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-[#1A1F21] text-slate-600 dark:text-[#8E989E] flex items-center justify-center shrink-0">
+                                        <span class="material-symbols-outlined text-[15px]">account_balance_wallet</span>
+                                    </span>
+                                </div>
+                                <div class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-[#ECEEEF] tabular-nums leading-tight"
+                                     x-text="formatRupiah(detailData?.summary?.total_modal || 0)">
+                                </div>
+                                <span class="text-[10px] font-medium text-slate-500 dark:text-[#8E989E]">
+                                    Uang keluar aktual
+                                </span>
+                            </div>
+
+                            <!-- Kartu 2: Estimasi Omzet -->
+                            <div class="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#121617] border border-[#E2E8F0] dark:border-[#262D30] shadow-sm flex flex-col justify-between gap-1.5">
+                                <div class="flex items-center justify-between gap-1.5">
+                                    <span class="text-[11px] font-semibold text-slate-500 dark:text-[#8E989E]">Estimasi Omzet</span>
+                                    <span class="w-6 h-6 rounded-lg bg-teal-50 dark:bg-[#0B3B35] text-[#0F766E] dark:text-teal-300 flex items-center justify-center shrink-0">
+                                        <span class="material-symbols-outlined text-[15px]">point_of_sale</span>
+                                    </span>
+                                </div>
+                                <div class="text-sm sm:text-base font-extrabold text-[#0F766E] dark:text-teal-300 tabular-nums leading-tight"
+                                     x-text="formatRupiah(detailData?.summary?.estimasi_omzet || 0)">
+                                </div>
+                                <span class="text-[10px] font-medium text-slate-500 dark:text-[#8E989E]">
+                                    Jika habis terjual
+                                </span>
+                            </div>
+
+                            <!-- Kartu 3: Estimasi Laba Kotor (+ % Margin) -->
+                            <div class="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#121617] border border-[#E2E8F0] dark:border-[#262D30] shadow-sm flex flex-col justify-between gap-1.5">
+                                <div class="flex items-center justify-between gap-1.5">
+                                    <span class="text-[11px] font-semibold text-slate-500 dark:text-[#8E989E]">Estimasi Laba Kotor</span>
+                                    <span class="w-6 h-6 rounded-lg bg-emerald-50 dark:bg-[#0B3B35] text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                                        <span class="material-symbols-outlined text-[15px]">trending_up</span>
+                                    </span>
+                                </div>
+                                <div :class="(detailData?.summary?.estimasi_laba_kotor || 0) < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-300'"
+                                     class="text-sm sm:text-base font-extrabold tabular-nums leading-tight"
+                                     x-text="formatSignedRupiah(detailData?.summary?.estimasi_laba_kotor || 0)">
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <span :class="(detailData?.summary?.estimasi_laba_kotor || 0) < 0
+                                            ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/40'
+                                            : 'bg-emerald-50 dark:bg-[#0B3B35] text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-[#165E54]'"
+                                          class="px-1.5 py-0.5 rounded-md border text-[10px] font-bold tabular-nums"
+                                          x-text="formatMarginBadge(detailData?.summary?.margin_kotor_persen || 0)">
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Kartu 4: Estimasi Laba Bersih (+ % Margin, Warna Merah Jika Minus) -->
+                            <div :class="liveEstimasiLabaBersih < 0
+                                    ? 'bg-rose-50/90 dark:bg-rose-950/35 border-rose-300 dark:border-rose-500/50'
+                                    : 'bg-emerald-50/85 dark:bg-[#0B3B35]/65 border-emerald-300 dark:border-[#165E54]'"
+                                 class="p-3.5 sm:p-4 rounded-2xl border shadow-sm flex flex-col justify-between gap-1.5 transition-colors">
+                                <div class="flex items-center justify-between gap-1.5">
+                                    <span :class="liveEstimasiLabaBersih < 0 ? 'text-rose-700 dark:text-rose-300' : 'text-[#0F766E] dark:text-emerald-200'"
+                                          class="text-[11px] font-bold">
+                                        Estimasi Laba Bersih
+                                    </span>
+                                    <span :class="liveEstimasiLabaBersih < 0
+                                            ? 'bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300'
+                                            : 'bg-white/80 dark:bg-[#121617]/70 text-[#0F766E] dark:text-emerald-300'"
+                                          class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0">
+                                        <span class="material-symbols-outlined text-[15px]" x-text="liveEstimasiLabaBersih < 0 ? 'trending_down' : 'savings'"></span>
+                                    </span>
+                                </div>
+                                <div :class="liveEstimasiLabaBersih < 0 ? 'text-rose-700 dark:text-rose-300' : 'text-[#0F766E] dark:text-emerald-300'"
+                                     class="text-sm sm:text-base font-extrabold tabular-nums leading-tight"
+                                     x-text="formatSignedRupiah(liveEstimasiLabaBersih)">
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <span :class="liveEstimasiLabaBersih < 0
+                                            ? 'bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-200 border-rose-300 dark:border-rose-500/50'
+                                            : 'bg-white/90 dark:bg-[#121617]/80 text-[#0F766E] dark:text-emerald-300 border-emerald-200 dark:border-[#165E54]'"
+                                          class="px-1.5 py-0.5 rounded-md border text-[10px] font-bold tabular-nums"
+                                          x-text="formatMarginBadge(liveMarginBersihPersen)">
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- C. KOTAK INPUT PENGURANG LABA BERSIH (REAL-TIME + SIMPAN BIAYA KE DB) -->
+                        <div class="p-4 rounded-2xl bg-white dark:bg-[#121617] border border-[#E2E8F0] dark:border-[#262D30] shadow-sm space-y-3.5">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-xl bg-teal-50 dark:bg-[#0B3B35] border border-teal-200/70 dark:border-[#165E54] text-[#0F766E] dark:text-teal-300 flex items-center justify-center shrink-0">
+                                        <span class="material-symbols-outlined text-[18px]">tune</span>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#ECEEEF]">
+                                            Pengurang Laba Bersih (Biaya Pasar &amp; Susut)
+                                        </h4>
+                                        <p class="text-[11px] text-slate-500 dark:text-[#8E989E]">
+                                            Ketik angka di bawah untuk menghitung ulang Estimasi Laba Bersih secara real-time
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div x-show="costSaveMessage"
+                                     x-transition
+                                     :class="costSaveError
+                                        ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/40'
+                                        : 'bg-teal-50 dark:bg-[#0B3B35] text-[#0F766E] dark:text-teal-300 border-teal-200 dark:border-[#165E54]'"
+                                     class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border text-[11px] font-semibold self-start sm:self-center">
+                                    <span class="material-symbols-outlined text-[15px]" x-text="costSaveError ? 'error' : 'check_circle'"></span>
+                                    <span x-text="costSaveMessage"></span>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                                <!-- Input Biaya Pasar (Rp) -->
+                                <div class="sm:col-span-5">
+                                    <label for="modal_operational_cost" class="block text-[11px] font-semibold text-slate-700 dark:text-[#ECEEEF] mb-1">
+                                        Biaya Pasar — Bensin, Parkir, Plastik (Rp)
+                                    </label>
+                                    <div class="relative flex items-center">
+                                        <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] text-[11px] font-semibold text-slate-600 dark:text-[#8E989E] select-none">
+                                            Rp
+                                        </span>
+                                        <input id="modal_operational_cost"
+                                               type="number"
+                                               min="0"
+                                               step="1000"
+                                               x-model="costForm.operational_cost"
+                                               @input="costSaveMessage = ''"
+                                               placeholder="0"
+                                               class="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#CBD5E1] dark:border-[#262D30] pl-11 pr-3 text-xs sm:text-sm font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0F766E]/30 focus:border-[#0F766E] transition-colors" />
+                                    </div>
+                                </div>
+
+                                <!-- Input Estimasi Susut (%) -->
+                                <div class="sm:col-span-4">
+                                    <div class="flex items-center justify-between gap-1 mb-1">
+                                        <label for="modal_shrinkage_percent" class="text-[11px] font-semibold text-slate-700 dark:text-[#ECEEEF]">
+                                            Estimasi Susut Sayur (%)
+                                        </label>
+                                        <span class="text-[10px] font-semibold text-amber-700 dark:text-amber-300 tabular-nums"
+                                              x-text="'-' + formatRupiah(liveNominalSusut)">
+                                        </span>
+                                    </div>
+                                    <div class="relative flex items-center">
+                                        <input id="modal_shrinkage_percent"
+                                               type="number"
+                                               min="0"
+                                               max="100"
+                                               step="0.5"
+                                               x-model="costForm.shrinkage_percent"
+                                               @input="costSaveMessage = ''"
+                                               placeholder="0"
+                                               class="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#CBD5E1] dark:border-[#262D30] pl-3.5 pr-9 text-xs sm:text-sm font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0F766E]/30 focus:border-[#0F766E] transition-colors" />
+                                        <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-[#8E989E] select-none">
+                                            %
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Tombol Simpan Biaya -->
+                                <div class="sm:col-span-3">
+                                    <button type="button"
+                                            @click="savePurchaseCosts()"
+                                            :disabled="isSavingCosts"
+                                            class="w-full h-10 px-4 rounded-xl bg-[#0F766E] hover:bg-[#0D9488] dark:bg-[#0D463F] dark:hover:bg-[#11584F] border border-[#0F766E] dark:border-[#165E54] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50 active:scale-[0.98]">
+                                        <template x-if="isSavingCosts">
+                                            <span class="inline-flex items-center gap-1.5">
+                                                <svg class="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
+                                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                                                </svg>
+                                                <span>Menyimpan...</span>
+                                            </span>
+                                        </template>
+                                        <template x-if="!isSavingCosts">
+                                            <span class="inline-flex items-center gap-1.5">
+                                                <span class="material-symbols-outlined text-[16px]">save</span>
+                                                <span>Simpan Biaya</span>
+                                            </span>
+                                        </template>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- D. PREVIEW FOTO NOTA (OTOMATIS TAMPIL JIKA NOTA MEMILIKI ARSIP FOTO) -->
+                        <div x-show="detailData && detailData.nota && detailData.nota.receipt_url"
+                             class="p-4 rounded-2xl bg-white dark:bg-[#121617] border border-[#E2E8F0] dark:border-[#262D30] shadow-sm space-y-3">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <div class="flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-[18px] text-[#0F766E] dark:text-teal-400">photo_library</span>
+                                    <h4 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#ECEEEF]">
+                                        Arsip Foto Nota Belanja
+                                    </h4>
+                                </div>
+                                <a :href="detailData?.nota?.receipt_url || '#'"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-50 dark:bg-[#0B3B35] hover:bg-teal-100 dark:hover:bg-[#11584F] border border-teal-200/80 dark:border-[#165E54] text-[#0F766E] dark:text-teal-300 text-xs font-semibold transition-colors">
+                                    <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+                                    <span>Buka Ukuran Penuh</span>
+                                </a>
+                            </div>
+
+                            <div class="rounded-xl overflow-hidden border border-[#E2E8F0] dark:border-[#262D30] bg-slate-50 dark:bg-[#1A1F21] flex items-center justify-center min-h-[120px] max-h-64 p-2">
+                                <img x-show="!detailReceiptLoadError"
+                                     :src="detailData?.nota?.receipt_url || ''"
+                                     x-on:error="detailReceiptLoadError = true"
+                                     alt="Preview Foto Nota Kulakan"
+                                     class="max-h-56 w-auto object-contain rounded-lg mx-auto" />
+                                <div x-show="detailReceiptLoadError" class="py-6 px-4 text-center text-xs text-slate-500 dark:text-[#8E989E] space-y-1">
+                                    <span class="material-symbols-outlined text-2xl text-slate-400 dark:text-[#8E989E]">broken_image</span>
+                                    <p>Pratinjau gambar tidak dapat dimuat langsung. Gunakan tombol <strong>Buka Ukuran Penuh</strong> di atas.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- E. DAFTAR LENGKAP SEMUA BARANG MASUK (TANPA DIPOTONG) -->
+                        <div class="rounded-2xl bg-white dark:bg-[#121617] border border-[#E2E8F0] dark:border-[#262D30] shadow-sm overflow-hidden">
+                            <div class="px-4 py-3.5 sm:px-5 border-b border-[#E2E8F0] dark:border-[#262D30] flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/70 dark:bg-[#1A1F21]/60">
+                                <div class="flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-[19px] text-[#0F766E] dark:text-teal-400">inventory_2</span>
+                                    <h4 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#ECEEEF]">
+                                        Daftar Lengkap Barang Masuk
+                                    </h4>
+                                </div>
+                                <span class="text-[11px] font-semibold text-[#0F766E] dark:text-teal-300 tabular-nums"
+                                      x-text="'Menampilkan semua ' + (detailData?.items?.length || 0) + ' komoditas'">
+                                </span>
+                            </div>
+
+                            <!-- Daftar Barang Mobile (Card Stack Lengkap) -->
+                            <div class="block md:hidden divide-y divide-[#E2E8F0] dark:divide-[#262D30]">
+                                <template x-for="item in (detailData?.items || [])" :key="item.id || item.no">
+                                    <div class="p-3.5 space-y-2.5">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <div class="flex items-start gap-2.5 min-w-0">
+                                                <span class="w-6 h-6 rounded-lg bg-teal-50 dark:bg-[#0B3B35] border border-teal-200/80 dark:border-[#165E54] text-[#0F766E] dark:text-teal-300 text-[11px] font-bold flex items-center justify-center shrink-0 tabular-nums"
+                                                      x-text="item.no">
+                                                </span>
+                                                <div class="min-w-0">
+                                                    <div class="text-xs font-bold text-slate-900 dark:text-[#ECEEEF] leading-snug"
+                                                         x-text="item.nama_barang">
+                                                    </div>
+                                                    <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+                                                        <span class="text-[10px] text-slate-500 dark:text-[#8E989E]" x-text="item.kategori"></span>
+                                                        <template x-if="item.pakai_harga_saran">
+                                                            <span class="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-500/40 text-amber-800 dark:text-amber-300 text-[9px] font-semibold">
+                                                                Saran +25%
+                                                            </span>
+                                                        </template>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <span class="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-[#0B3B35] border border-emerald-200/80 dark:border-[#165E54] text-emerald-700 dark:text-emerald-300 text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0"
+                                                  x-text="'+' + item.qty_formatted + ' ' + item.satuan">
+                                            </span>
+                                        </div>
+
+                                        <div class="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] text-[11px] tabular-nums">
+                                            <div>
+                                                <span class="text-slate-500 dark:text-[#8E989E] block text-[10px]">Harga Beli / <span x-text="item.satuan"></span></span>
+                                                <span class="font-semibold text-slate-800 dark:text-[#ECEEEF]" x-text="formatRupiah(item.harga_beli_satuan)"></span>
+                                            </div>
+                                            <div>
+                                                <span class="text-slate-500 dark:text-[#8E989E] block text-[10px]">Subtotal Modal</span>
+                                                <span class="font-bold text-slate-900 dark:text-[#ECEEEF]" x-text="formatRupiah(item.subtotal_modal)"></span>
+                                            </div>
+                                            <div>
+                                                <span class="text-slate-500 dark:text-[#8E989E] block text-[10px]">Harga Jual Rak / <span x-text="item.satuan"></span></span>
+                                                <span class="font-semibold text-[#0F766E] dark:text-teal-300" x-text="formatRupiah(item.harga_jual_satuan)"></span>
+                                            </div>
+                                            <div>
+                                                <span class="text-slate-500 dark:text-[#8E989E] block text-[10px]">Estimasi Omzet</span>
+                                                <span class="font-bold text-[#0F766E] dark:text-teal-300" x-text="formatRupiah(item.estimasi_omzet_item)"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center justify-between text-xs tabular-nums px-0.5">
+                                            <span class="text-[11px] font-medium text-slate-500 dark:text-[#8E989E]">Estimasi Laba Kotor Item</span>
+                                            <div class="flex items-center gap-1.5">
+                                                <span :class="item.estimasi_laba_kotor_item < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-300'"
+                                                      class="font-bold"
+                                                      x-text="formatSignedRupiah(item.estimasi_laba_kotor_item)">
+                                                </span>
+                                                <span :class="item.estimasi_laba_kotor_item < 0
+                                                        ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/40'
+                                                        : 'bg-emerald-50 dark:bg-[#0B3B35] text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-[#165E54]'"
+                                                      class="px-1.5 py-0.5 rounded border text-[10px] font-bold"
+                                                      x-text="formatMarginBadge(item.margin_persen_item)">
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <!-- Daftar Barang Desktop (Tabel Penuh 8 Kolom) -->
+                            <div class="hidden md:block overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="border-b border-[#E2E8F0] dark:border-[#262D30] bg-slate-50 dark:bg-[#1A1F21] text-[11px] font-semibold text-slate-600 dark:text-[#8E989E]">
+                                            <th class="py-2.5 px-3 text-center w-10">No</th>
+                                            <th class="py-2.5 px-3">Komoditas</th>
+                                            <th class="py-2.5 px-3 whitespace-nowrap">Qty Masuk</th>
+                                            <th class="py-2.5 px-3 text-right whitespace-nowrap">Harga Beli</th>
+                                            <th class="py-2.5 px-3 text-right whitespace-nowrap">Subtotal Modal</th>
+                                            <th class="py-2.5 px-3 text-right whitespace-nowrap">Harga Jual Rak</th>
+                                            <th class="py-2.5 px-3 text-right whitespace-nowrap">Est. Omzet</th>
+                                            <th class="py-2.5 px-3 text-right whitespace-nowrap">Est. Laba Kotor</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-[#E2E8F0] dark:divide-[#262D30] tabular-nums">
+                                        <template x-for="item in (detailData?.items || [])" :key="item.id || item.no">
+                                            <tr class="hover:bg-slate-50/80 dark:hover:bg-[#1A1F21]/60 transition-colors">
+                                                <td class="py-2.5 px-3 text-center font-semibold text-slate-500 dark:text-[#8E989E]" x-text="item.no"></td>
+                                                <td class="py-2.5 px-3">
+                                                    <div class="font-semibold text-slate-900 dark:text-[#ECEEEF]" x-text="item.nama_barang"></div>
+                                                    <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+                                                        <span class="text-[10px] text-slate-500 dark:text-[#8E989E]" x-text="item.kategori"></span>
+                                                        <template x-if="item.pakai_harga_saran">
+                                                            <span class="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-500/40 text-amber-800 dark:text-amber-300 text-[9px] font-semibold">
+                                                                Saran +25%
+                                                            </span>
+                                                        </template>
+                                                    </div>
+                                                </td>
+                                                <td class="py-2.5 px-3 whitespace-nowrap">
+                                                    <span class="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-[#0B3B35] border border-emerald-200/80 dark:border-[#165E54] text-emerald-700 dark:text-emerald-300 font-semibold text-[11px]"
+                                                          x-text="'+' + item.qty_formatted + ' ' + item.satuan">
+                                                    </span>
+                                                </td>
+                                                <td class="py-2.5 px-3 text-right text-slate-700 dark:text-[#ECEEEF] whitespace-nowrap">
+                                                    <span x-text="formatRupiah(item.harga_beli_satuan)"></span>
+                                                    <span class="text-[10px] text-slate-400 dark:text-[#8E989E]" x-text="'/' + item.satuan"></span>
+                                                </td>
+                                                <td class="py-2.5 px-3 text-right font-semibold text-slate-900 dark:text-[#ECEEEF] whitespace-nowrap"
+                                                    x-text="formatRupiah(item.subtotal_modal)">
+                                                </td>
+                                                <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                                                    <div class="font-semibold text-[#0F766E] dark:text-teal-300">
+                                                        <span x-text="formatRupiah(item.harga_jual_satuan)"></span>
+                                                        <span class="text-[10px] opacity-80" x-text="'/' + item.satuan"></span>
+                                                    </div>
+                                                    <template x-if="item.satuan_eceran_rak && item.satuan_eceran_rak !== item.satuan">
+                                                        <div class="text-[10px] text-slate-500 dark:text-[#8E989E]"
+                                                             x-text="'(' + formatRupiah(item.harga_jual_eceran_rak) + '/' + item.satuan_eceran_rak + ')'">
+                                                        </div>
+                                                    </template>
+                                                </td>
+                                                <td class="py-2.5 px-3 text-right font-semibold text-[#0F766E] dark:text-teal-300 whitespace-nowrap"
+                                                    x-text="formatRupiah(item.estimasi_omzet_item)">
+                                                </td>
+                                                <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                                                    <div :class="item.estimasi_laba_kotor_item < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-300'"
+                                                         class="font-bold"
+                                                         x-text="formatSignedRupiah(item.estimasi_laba_kotor_item)">
+                                                    </div>
+                                                    <div :class="item.estimasi_laba_kotor_item < 0 ? 'text-rose-500 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'"
+                                                         class="text-[10px] font-semibold"
+                                                         x-text="formatMarginBadge(item.margin_persen_item)">
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="border-t-2 border-[#CBD5E1] dark:border-[#262D30] bg-teal-50/50 dark:bg-[#1A1F21] font-bold text-xs tabular-nums">
+                                            <td colspan="4" class="py-3 px-3 text-right text-slate-700 dark:text-[#ECEEEF]">
+                                                Total Keseluruhan Nota (<span x-text="detailData?.items?.length || 0"></span> Komoditas)
+                                            </td>
+                                            <td class="py-3 px-3 text-right text-slate-900 dark:text-[#ECEEEF]"
+                                                x-text="formatRupiah(detailData?.summary?.total_modal || 0)">
+                                            </td>
+                                            <td class="py-3 px-3"></td>
+                                            <td class="py-3 px-3 text-right text-[#0F766E] dark:text-teal-300"
+                                                x-text="formatRupiah(detailData?.summary?.estimasi_omzet || 0)">
+                                            </td>
+                                            <td class="py-3 px-3 text-right"
+                                                :class="(detailData?.summary?.estimasi_laba_kotor || 0) < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-300'"
+                                                x-text="formatSignedRupiah(detailData?.summary?.estimasi_laba_kotor || 0)">
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- FOOTER MODAL -->
+                <div class="px-4 py-3 sm:px-6 bg-white dark:bg-[#121617] border-t border-[#E2E8F0] dark:border-[#262D30] flex items-center justify-between gap-3 shrink-0 pb-safe">
+                    <span class="text-[11px] text-slate-500 dark:text-[#8E989E] truncate"
+                          x-text="detailData?.nota?.notes || 'Proyeksi dihitung berdasarkan harga jual rak terkini'">
+                    </span>
+                    <button type="button"
+                            @click="closePurchaseDetail()"
+                            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#1A1F21] dark:hover:bg-[#22282B] border border-[#E2E8F0] dark:border-[#262D30] text-xs font-semibold text-slate-700 dark:text-[#ECEEEF] cursor-pointer transition-colors shrink-0">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <script>
-        window.purchaseManager = function(initialExtracted, sampleText, ingredientsList) {
+        window.purchaseManager = function(initialExtracted, sampleText, ingredientsList, endpoints) {
             return {
                 inputTab: 'manual',
                 extractedItems: initialExtracted || [],
                 rawText: '',
                 sampleText: sampleText || '',
                 ingredients: ingredientsList || [],
+                endpoints: endpoints || {},
                 isParsing: false,
                 parseMessage: '',
                 parseSource: '',
@@ -860,6 +1411,21 @@
                 receiptModalOpen: false,
                 receiptModalUrl: '',
                 receiptModalTitle: 'Nota Belanja Pasar',
+
+                // State Modal Detail Riwayat Belanja Pasar & Proyeksi Keuangan
+                detailModalOpen: false,
+                detailLoading: false,
+                detailError: '',
+                activeDetailPurchaseId: null,
+                detailData: null,
+                detailReceiptLoadError: false,
+                costForm: {
+                    operational_cost: 0,
+                    shrinkage_percent: 0
+                },
+                isSavingCosts: false,
+                costSaveMessage: '',
+                costSaveError: false,
 
                 // State untuk Konversi Grosir ke Eceran
                 manualIngredientId: ingredientsList && ingredientsList.length > 0 ? ingredientsList[0].id : '',
@@ -878,6 +1444,129 @@
                 get recommendedSellPreview() {
                     const rawSell = this.unitCostPreview * 1.25;
                     return Math.ceil(rawSell / 500) * 500;
+                },
+
+                // Kalkulasi Real-Time Pengurang Laba Bersih di dalam Modal Detail
+                get liveNominalSusut() {
+                    const omzet = Number(this.detailData?.summary?.estimasi_omzet || 0);
+                    const pct = Math.max(0, Math.min(100, parseFloat(this.costForm.shrinkage_percent) || 0));
+                    return Math.round(omzet * (pct / 100));
+                },
+                get liveEstimasiLabaBersih() {
+                    const labaKotor = Number(this.detailData?.summary?.estimasi_laba_kotor || 0);
+                    const opsCost = Math.max(0, parseFloat(this.costForm.operational_cost) || 0);
+                    return Math.round(labaKotor - opsCost - this.liveNominalSusut);
+                },
+                get liveMarginBersihPersen() {
+                    const omzet = Number(this.detailData?.summary?.estimasi_omzet || 0);
+                    if (omzet <= 0) return 0;
+                    return Number(((this.liveEstimasiLabaBersih / omzet) * 100).toFixed(1));
+                },
+
+                formatSignedRupiah(val) {
+                    const num = Math.round(Number(val || 0));
+                    if (num < 0) {
+                        return '-Rp ' + Math.abs(num).toLocaleString('id-ID');
+                    }
+                    return 'Rp ' + num.toLocaleString('id-ID');
+                },
+
+                formatMarginBadge(pct) {
+                    const num = Number(pct || 0);
+                    const sign = num > 0 ? '+' : '';
+                    return sign + num.toFixed(1).replace('.', ',') + '% margin';
+                },
+
+                buildPurchaseEndpoint(templateKey, purchaseId) {
+                    const tpl = this.endpoints && this.endpoints[templateKey] ? String(this.endpoints[templateKey]) : '';
+                    return tpl.replace('__PURCHASE_ID__', encodeURIComponent(String(purchaseId)));
+                },
+
+                async openPurchaseDetail(purchaseId) {
+                    if (!purchaseId) return;
+                    this.activeDetailPurchaseId = purchaseId;
+                    this.detailModalOpen = true;
+                    this.detailLoading = true;
+                    this.detailError = '';
+                    this.detailReceiptLoadError = false;
+                    this.costSaveMessage = '';
+                    this.costSaveError = false;
+
+                    try {
+                        const url = this.buildPurchaseEndpoint('detailUrl', purchaseId);
+                        const res = await fetch(url, {
+                            method: 'GET',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        });
+                        if (!res.ok) {
+                            throw new Error('Gagal memuat rincian nota (HTTP ' + res.status + ').');
+                        }
+                        const payload = await res.json();
+                        if (!payload || !payload.success || !payload.data) {
+                            throw new Error(payload?.message || 'Data rincian nota tidak ditemukan.');
+                        }
+                        this.detailData = payload.data;
+                        this.costForm.operational_cost = Number(payload.data.summary?.operational_cost || 0);
+                        this.costForm.shrinkage_percent = Number(payload.data.summary?.shrinkage_percent || 0);
+                    } catch (err) {
+                        this.detailError = err?.message || 'Terjadi kesalahan saat mengambil rincian nota.';
+                    } finally {
+                        this.detailLoading = false;
+                    }
+                },
+
+                closePurchaseDetail() {
+                    this.detailModalOpen = false;
+                    this.costSaveMessage = '';
+                    this.costSaveError = false;
+                },
+
+                async savePurchaseCosts() {
+                    if (!this.activeDetailPurchaseId || this.isSavingCosts) return;
+                    this.isSavingCosts = true;
+                    this.costSaveMessage = '';
+                    this.costSaveError = false;
+
+                    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+                    const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+                    const opsCost = Math.max(0, parseFloat(this.costForm.operational_cost) || 0);
+                    const shrinkPct = Math.max(0, Math.min(100, parseFloat(this.costForm.shrinkage_percent) || 0));
+
+                    try {
+                        const url = this.buildPurchaseEndpoint('costsUrl', this.activeDetailPurchaseId);
+                        const res = await fetch(url, {
+                            method: 'PATCH',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'X-CSRF-TOKEN': csrfToken
+                            },
+                            body: JSON.stringify({
+                                operational_cost: opsCost,
+                                shrinkage_percent: shrinkPct
+                            })
+                        });
+                        const payload = await res.json();
+                        if (!res.ok || !payload || !payload.success) {
+                            throw new Error(payload?.message || 'Gagal menyimpan biaya pasar.');
+                        }
+                        if (payload.data) {
+                            this.detailData = payload.data;
+                            this.costForm.operational_cost = Number(payload.data.summary?.operational_cost ?? opsCost);
+                            this.costForm.shrinkage_percent = Number(payload.data.summary?.shrinkage_percent ?? shrinkPct);
+                        }
+                        this.costSaveError = false;
+                        this.costSaveMessage = payload.message || 'Biaya tersimpan!';
+                    } catch (err) {
+                        this.costSaveError = true;
+                        this.costSaveMessage = err?.message || 'Gagal menyimpan biaya.';
+                    } finally {
+                        this.isSavingCosts = false;
+                    }
                 },
 
                 previewManualReceipt(event) {

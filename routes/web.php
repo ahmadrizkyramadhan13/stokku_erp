@@ -57,11 +57,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/purchases/parse', [PurchaseController::class, 'parseReceipt'])->name('purchases.parse');
     Route::post('/purchases', [PurchaseController::class, 'store'])->name('purchases.store');
     Route::post('/purchases/update-price', [PurchaseController::class, 'updateRetailPrice'])->name('purchases.update_price');
+    Route::get('/purchases/{purchase}/detail', [PurchaseController::class, 'showDetail'])->name('purchases.detail');
+    Route::patch('/purchases/{purchase}/costs', [PurchaseController::class, 'updateCosts'])->name('purchases.update_costs');
 
     Route::get('/inventory/shopping', [ShoppingController::class, 'index'])->name('inventory.shopping');
     Route::post('/inventory/shopping/parse', [ShoppingController::class, 'parseReceipt'])->name('inventory.shopping.parse');
     Route::post('/inventory/shopping/store', [ShoppingController::class, 'store'])->name('inventory.shopping.store');
     Route::post('/inventory/shopping', [ShoppingController::class, 'store']);
+    Route::get('/inventory/shopping/{purchase}/detail', [ShoppingController::class, 'showDetail'])->name('inventory.shopping.detail');
+    Route::patch('/inventory/shopping/{purchase}/costs', [ShoppingController::class, 'updateCosts'])->name('inventory.shopping.update_costs');
 
     // ── Inventory ─────────────────────────────────────────────────────────
     Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
