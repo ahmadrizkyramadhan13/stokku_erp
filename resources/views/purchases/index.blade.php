@@ -21,6 +21,7 @@
         ])->values()), @js([
             'detailUrl' => route('purchases.detail', ['purchase' => '__PURCHASE_ID__']),
             'costsUrl'  => route('purchases.update_costs', ['purchase' => '__PURCHASE_ID__']),
+            'pdfUrl'    => route('purchases.pdf', ['purchase' => '__PURCHASE_ID__']),
         ]))"
          @keydown.escape.window="if (detailModalOpen) { closePurchaseDetail(); } else if (receiptModalOpen) { receiptModalOpen = false; } else if (showAddModal) { showAddModal = false; }"
          class="flex flex-col gap-5 pb-4">
@@ -1374,15 +1375,41 @@
                 </div>
 
                 <!-- FOOTER MODAL -->
-                <div class="px-4 py-3 sm:px-6 bg-white dark:bg-[#121617] border-t border-[#E2E8F0] dark:border-[#262D30] flex items-center justify-between gap-3 shrink-0 pb-safe">
-                    <span class="text-[11px] text-slate-500 dark:text-[#8E989E] truncate"
+                <div class="px-4 py-3 sm:px-6 bg-white dark:bg-[#121617] border-t border-[#E2E8F0] dark:border-[#262D30] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0 pb-safe">
+                    <span class="hidden lg:block text-[11px] text-slate-500 dark:text-[#8E989E] truncate flex-1 min-w-0"
                           x-text="detailData?.nota?.notes || 'Proyeksi dihitung berdasarkan harga jual rak terkini'">
                     </span>
-                    <button type="button"
-                            @click="closePurchaseDetail()"
-                            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#1A1F21] dark:hover:bg-[#22282B] border border-[#E2E8F0] dark:border-[#262D30] text-xs font-semibold text-slate-700 dark:text-[#ECEEEF] cursor-pointer transition-colors shrink-0">
-                        Tutup
-                    </button>
+
+                    <div class="w-full sm:w-auto sm:ml-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                        <div x-show="!detailLoading && !detailError && detailData"
+                             class="grid grid-cols-2 sm:flex items-center gap-2">
+                            <!-- Tombol 1: Cetak PDF -->
+                            <a :href="livePdfUrl"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="h-10 px-3.5 rounded-xl bg-teal-50 hover:bg-teal-100 dark:bg-[#0B3B35] dark:hover:bg-[#11584F] border border-teal-300 dark:border-[#165E54] text-[#0F766E] dark:text-teal-200 text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98] whitespace-nowrap">
+                                <span class="material-symbols-outlined text-[17px]">picture_as_pdf</span>
+                                <span>Cetak PDF</span>
+                            </a>
+
+                            <!-- Tombol 2: Kirim ke WhatsApp -->
+                            <a :href="liveWhatsappUrl"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="h-10 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 border border-emerald-600 dark:border-emerald-500 text-white text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-sm transition-colors active:scale-[0.98] whitespace-nowrap">
+                                <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M20.52 3.48A11.82 11.82 0 0 0 12.06 0C5.52 0 .2 5.32.2 11.86c0 2.09.55 4.13 1.59 5.93L0 24l6.38-1.67a11.84 11.84 0 0 0 5.68 1.45h.01c6.54 0 11.86-5.32 11.86-11.86 0-3.17-1.23-6.15-3.41-8.44ZM12.07 21.78h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.79.99 1.01-3.69-.24-.38a9.85 9.85 0 0 1-1.51-5.25c0-5.45 4.44-9.88 9.9-9.88 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.91-9.86 9.91Zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"/>
+                                </svg>
+                                <span>Kirim ke WhatsApp</span>
+                            </a>
+                        </div>
+
+                        <button type="button"
+                                @click="closePurchaseDetail()"
+                                class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#1A1F21] dark:hover:bg-[#22282B] border border-[#E2E8F0] dark:border-[#262D30] text-xs font-semibold text-slate-700 dark:text-[#ECEEEF] inline-flex items-center justify-center cursor-pointer transition-colors shrink-0">
+                            Tutup
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1482,6 +1509,72 @@
                     return tpl.replace('__PURCHASE_ID__', encodeURIComponent(String(purchaseId)));
                 },
 
+                get livePdfUrl() {
+                    if (!this.activeDetailPurchaseId) return '#';
+                    const base = this.buildPurchaseEndpoint('pdfUrl', this.activeDetailPurchaseId);
+                    if (!base) return '#';
+                    const opsCost = Math.max(0, parseFloat(this.costForm.operational_cost) || 0);
+                    const shrinkPct = Math.max(0, Math.min(100, parseFloat(this.costForm.shrinkage_percent) || 0));
+                    const sep = base.includes('?') ? '&' : '?';
+                    return base + sep
+                        + 'operational_cost=' + encodeURIComponent(String(opsCost))
+                        + '&shrinkage_percent=' + encodeURIComponent(String(shrinkPct));
+                },
+
+                buildWhatsappMessage() {
+                    if (!this.detailData || !this.detailData.nota || !this.detailData.summary) {
+                        return '';
+                    }
+                    const nota = this.detailData.nota;
+                    const sum = this.detailData.summary;
+                    const items = Array.isArray(this.detailData.items) ? this.detailData.items : [];
+
+                    const opsCost = Math.max(0, parseFloat(this.costForm.operational_cost) || 0);
+                    const shrinkPct = Math.max(0, Math.min(100, parseFloat(this.costForm.shrinkage_percent) || 0));
+                    const nominalSusut = this.liveNominalSusut;
+                    const labaBersih = this.liveEstimasiLabaBersih;
+
+                    const marginKotorNum = Number(sum.margin_kotor_persen || 0);
+                    const marginKotorStr = (marginKotorNum > 0 ? '+' : '') + marginKotorNum.toFixed(1).replace('.', ',') + '%';
+
+                    const marginBersihNum = Number(this.liveMarginBersihPersen || 0);
+                    const marginBersihStr = (marginBersihNum > 0 ? '+' : '') + marginBersihNum.toFixed(1).replace('.', ',') + '%';
+
+                    const shrinkPctStr = Number(shrinkPct.toFixed(2)).toString().replace('.', ',');
+
+                    const lines = [
+                        '*REKAP KULAKAN WARUNG ADHI JAYA*',
+                        'Nota: ' + (nota.kode_nota || '-') + (nota.purchase_time ? ' • ' + nota.purchase_time : ''),
+                        'Tanggal: ' + (nota.purchase_date || '-'),
+                        'Pedagang/Pasar: ' + (nota.supplier_name || '-'),
+                        'Total Komoditas: ' + (nota.total_komoditas || items.length) + ' Barang (' + (nota.payment_method || 'Tunai') + ')',
+                        '--------------------------------',
+                        '*RINGKASAN PROYEKSI KEUANGAN*',
+                        '• Total Modal (HPP): ' + this.formatRupiah(sum.total_modal || 0),
+                        '• Est. Omzet: ' + this.formatRupiah(sum.estimasi_omzet || 0),
+                        '• Est. Laba Kotor: ' + this.formatSignedRupiah(sum.estimasi_laba_kotor || 0) + ' (' + marginKotorStr + ')',
+                        '• Biaya Pasar: ' + this.formatRupiah(opsCost),
+                        '• Est. Susut (' + shrinkPctStr + '%): ' + this.formatRupiah(nominalSusut),
+                        '• *Est. Laba Bersih: ' + this.formatSignedRupiah(labaBersih) + ' (' + marginBersihStr + ')*',
+                        '--------------------------------',
+                        '*DAFTAR BARANG MASUK (' + items.length + '):*'
+                    ];
+
+                    items.forEach((it, idx) => {
+                        const no = it.no || (idx + 1);
+                        const qtyStr = it.qty_formatted || it.qty || 0;
+                        lines.push(no + '. ' + (it.nama_barang || '-') + ' (+' + qtyStr + ' ' + (it.satuan || '') + ') — ' + this.formatRupiah(it.subtotal_modal || 0));
+                    });
+
+                    return lines.join('\n');
+                },
+
+                get liveWhatsappUrl() {
+                    const pesan = this.buildWhatsappMessage();
+                    if (!pesan) return '#';
+                    return 'https://wa.me/?text=' + encodeURIComponent(pesan);
+                },
+
                 async openPurchaseDetail(purchaseId) {
                     if (!purchaseId) return;
                     this.activeDetailPurchaseId = purchaseId;
@@ -1494,11 +1587,14 @@
 
                     try {
                         const url = this.buildPurchaseEndpoint('detailUrl', purchaseId);
+                        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
                         const res = await fetch(url, {
                             method: 'GET',
+                            credentials: 'same-origin',
                             headers: {
                                 'Accept': 'application/json',
-                                'X-Requested-With': 'XMLHttpRequest'
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'X-CSRF-TOKEN': csrfToken
                             }
                         });
                         if (!res.ok) {
@@ -1539,6 +1635,7 @@
                         const url = this.buildPurchaseEndpoint('costsUrl', this.activeDetailPurchaseId);
                         const res = await fetch(url, {
                             method: 'PATCH',
+                            credentials: 'same-origin',
                             headers: {
                                 'Content-Type': 'application/json',
                                 'Accept': 'application/json',
@@ -1644,12 +1741,14 @@
                     if (!this.rawText || this.rawText.trim().length < 3) return;
                     this.isParsing = true;
                     try {
-                        const res = await fetch('{{ route("purchases.parse") }}', {
+                        const res = await fetch(@js(route('purchases.parse')), {
                             method: 'POST',
+                            credentials: 'same-origin',
                             headers: {
                                 'Content-Type': 'application/json',
                                 'Accept': 'application/json',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
                             },
                             body: JSON.stringify({ note_text: this.rawText })
                         });
@@ -1679,11 +1778,13 @@
                     const formData = new FormData();
                     formData.append('receipt', file);
                     try {
-                        const res = await fetch('{{ route("purchases.parse") }}', {
+                        const res = await fetch(@js(route('purchases.parse')), {
                             method: 'POST',
+                            credentials: 'same-origin',
                             headers: {
                                 'Accept': 'application/json',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
                             },
                             body: formData
                         });

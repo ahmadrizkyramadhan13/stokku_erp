@@ -63,9 +63,19 @@
             $waShoppingLines[] = "• " . $fifoItems->pluck('name')->implode(', ');
         }
         $waQuickUrl = 'https://wa.me/' . ($waCard['phone'] ?? '6281234567890') . '?text=' . rawurlencode(implode("\n", $waShoppingLines));
+
+        $materialEndpoints = [
+            'baseUrl'        => url('/'),
+            'quickStatusUrl' => route('inventory.materials.quick_status', ['ingredient' => '__ID__']),
+            'resetAmanUrl'   => route('inventory.materials.reset_aman'),
+            'purchaseUrl'    => route('inventory.purchase'),
+            'opnameUrl'      => route('inventory.opname'),
+            'updateUrl'      => route('inventory.materials.update', ['ingredient' => '__ID__']),
+            'destroyUrl'     => route('inventory.materials.destroy', ['ingredient' => '__ID__']),
+        ];
     @endphp
 
-    <div x-data="stokCepatHub(@js($initialItemsState))" class="flex flex-col gap-5 pb-4">
+    <div x-data="stokCepatHub(@js($initialItemsState), @js($materialEndpoints))" class="flex flex-col gap-5 pb-4">
 
         <!-- ===================================================================
              FLASH / TOAST NOTIFICATION
@@ -759,7 +769,7 @@
                     </button>
                 </div>
 
-                <form :action="`/inventory/materials/${editForm.id}/update`"
+                <form :action="editForm.id ? buildEndpoint('updateUrl', editForm.id) : '#'"
                       method="POST"
                       enctype="multipart/form-data"
                       @submit.prevent="submitEdit($event)"
@@ -902,9 +912,11 @@
     </div>
 
     <script>
-        window.stokCepatHub = function (initialItems) {
+        window.stokCepatHub = function (initialItems, endpointsConfig) {
+            const defaultEndpoints = @js($materialEndpoints);
             return {
                 items: initialItems || {},
+                endpoints: Object.assign({}, defaultEndpoints, endpointsConfig || {}),
                 activeTab: 'PRIORITAS',
                 searchQuery: @js($search ?? ''),
                 loadingId: null,
@@ -1038,6 +1050,18 @@
                     }, 2800);
                 },
 
+                csrfToken() {
+                    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || @js(csrf_token());
+                },
+
+                buildEndpoint(key, id = null) {
+                    const tpl = (this.endpoints && this.endpoints[key]) ? String(this.endpoints[key]) : '';
+                    if (id === null || typeof id === 'undefined' || id === '') {
+                        return tpl;
+                    }
+                    return tpl.replace('__ID__', encodeURIComponent(String(id)));
+                },
+
                 async tapStatus(id, status) {
                     if (!this.items[id]) return;
                     this.loadingId = id;
@@ -1045,18 +1069,19 @@
                     const prevStock = parseFloat(this.items[id].stock) || 0;
 
                     try {
-                        const res = await fetch(`/inventory/materials/${id}/quick-status`, {
+                        const res = await fetch(this.buildEndpoint('quickStatusUrl', id), {
                             method: 'POST',
+                            credentials: 'same-origin',
                             headers: {
                                 'Content-Type': 'application/json',
                                 'Accept': 'application/json',
                                 'X-Requested-With': 'XMLHttpRequest',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                                'X-CSRF-TOKEN': this.csrfToken()
                             },
                             body: JSON.stringify({ stock_status: status, status: status })
                         });
                         const data = await res.json();
-                        if (data && data.success) {
+                        if (res.ok && data && data.success) {
                             const newStock = parseFloat(data.current_stock) || 0;
                             const soldDiff = Math.max(0, +(prevStock - newStock).toFixed(2));
 
@@ -1088,16 +1113,17 @@
                 async setAllCategorySafe() {
                     if (this.activeTab === 'ALL') {
                         try {
-                            const res = await fetch(@js(route('inventory.materials.reset_aman')), {
+                            const res = await fetch(this.buildEndpoint('resetAmanUrl'), {
                                 method: 'POST',
+                                credentials: 'same-origin',
                                 headers: {
                                     'Accept': 'application/json',
                                     'X-Requested-With': 'XMLHttpRequest',
-                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                                    'X-CSRF-TOKEN': this.csrfToken()
                                 }
                             });
                             const data = await res.json();
-                            if (data && data.success) {
+                            if (res.ok && data && data.success) {
                                 Object.values(this.items).forEach(i => {
                                     i.status = 'aman';
                                     i.badge_text = `${i.stock} ${i.unit} (AMAN)`;
@@ -1166,13 +1192,14 @@
                     const id = this.selectedItemId;
                     if (!id) return;
                     try {
-                        const res = await fetch(@js(route('inventory.purchase')), {
+                        const res = await fetch(this.buildEndpoint('purchaseUrl'), {
                             method: 'POST',
+                            credentials: 'same-origin',
                             headers: {
                                 'Content-Type': 'application/json',
                                 'Accept': 'application/json',
                                 'X-Requested-With': 'XMLHttpRequest',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                                'X-CSRF-TOKEN': this.csrfToken()
                             },
                             body: JSON.stringify({
                                 ingredient_id: id,
@@ -1181,7 +1208,7 @@
                             })
                         });
                         const data = await res.json();
-                        if (data && data.success && this.items[id]) {
+                        if (res.ok && data && data.success && this.items[id]) {
                             this.items[id].stock = parseFloat(data.current_stock) || 0;
                             this.items[id].status = data.stock_status;
                             this.items[id].badge_text = data.badge_text;
@@ -1220,13 +1247,14 @@
                     const id = this.selectedItemId;
                     if (!id) return;
                     try {
-                        const res = await fetch(@js(route('inventory.opname')), {
+                        const res = await fetch(this.buildEndpoint('opnameUrl'), {
                             method: 'POST',
+                            credentials: 'same-origin',
                             headers: {
                                 'Content-Type': 'application/json',
                                 'Accept': 'application/json',
                                 'X-Requested-With': 'XMLHttpRequest',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                                'X-CSRF-TOKEN': this.csrfToken()
                             },
                             body: JSON.stringify({
                                 ingredient_id: id,
@@ -1235,7 +1263,7 @@
                             })
                         });
                         const data = await res.json();
-                        if (data && data.success && this.items[id]) {
+                        if (res.ok && data && data.success && this.items[id]) {
                             this.items[id].stock = parseFloat(data.current_stock) || 0;
                             this.items[id].status = data.stock_status;
                             this.items[id].badge_text = data.badge_text;
@@ -1267,12 +1295,13 @@
                     this.deletingId = id;
 
                     try {
-                        const res = await fetch(`/inventory/materials/${id}`, {
+                        const res = await fetch(this.buildEndpoint('destroyUrl', id), {
                             method: 'DELETE',
+                            credentials: 'same-origin',
                             headers: {
                                 'Accept': 'application/json',
                                 'X-Requested-With': 'XMLHttpRequest',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                                'X-CSRF-TOKEN': this.csrfToken()
                             }
                         });
                         const data = await res.json();
@@ -1336,17 +1365,18 @@
                     const formData = new FormData(formEl);
 
                     try {
-                        const res = await fetch(`/inventory/materials/${id}/update`, {
+                        const res = await fetch(this.buildEndpoint('updateUrl', id), {
                             method: 'POST',
+                            credentials: 'same-origin',
                             headers: {
                                 'Accept': 'application/json',
                                 'X-Requested-With': 'XMLHttpRequest',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                                'X-CSRF-TOKEN': this.csrfToken()
                             },
                             body: formData
                         });
                         const data = await res.json();
-                        if (data && data.success && this.items[id]) {
+                        if (res.ok && data && data.success && this.items[id]) {
                             this.items[id].name = data.name;
                             this.items[id].kategori = data.kategori;
                             this.items[id].unit = data.unit;

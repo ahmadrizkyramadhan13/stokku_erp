@@ -380,11 +380,13 @@
             async executeRequest(payload) {
                 this.isLoading = true;
                 try {
-                    const res = await fetch('{{ route('ai.chat') }}', {
+                    const res = await fetch(@js(route('ai.chat')), {
                         method: 'POST',
+                        credentials: 'same-origin',
                         headers: {
                             'Content-Type': 'application/json',
                             'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
                             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
                         },
                         body: JSON.stringify(payload)

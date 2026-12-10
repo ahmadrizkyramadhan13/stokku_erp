@@ -58,6 +58,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/purchases', [PurchaseController::class, 'store'])->name('purchases.store');
     Route::post('/purchases/update-price', [PurchaseController::class, 'updateRetailPrice'])->name('purchases.update_price');
     Route::get('/purchases/{purchase}/detail', [PurchaseController::class, 'showDetail'])->name('purchases.detail');
+    Route::get('/purchases/{purchase}/pdf', [PurchaseController::class, 'exportPdf'])->name('purchases.pdf');
     Route::patch('/purchases/{purchase}/costs', [PurchaseController::class, 'updateCosts'])->name('purchases.update_costs');
 
     Route::get('/inventory/shopping', [ShoppingController::class, 'index'])->name('inventory.shopping');
@@ -65,6 +66,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/inventory/shopping/store', [ShoppingController::class, 'store'])->name('inventory.shopping.store');
     Route::post('/inventory/shopping', [ShoppingController::class, 'store']);
     Route::get('/inventory/shopping/{purchase}/detail', [ShoppingController::class, 'showDetail'])->name('inventory.shopping.detail');
+    Route::get('/inventory/shopping/{purchase}/pdf', [ShoppingController::class, 'exportPdf'])->name('inventory.shopping.pdf');
     Route::patch('/inventory/shopping/{purchase}/costs', [ShoppingController::class, 'updateCosts'])->name('inventory.shopping.update_costs');
 
     // ── Inventory ─────────────────────────────────────────────────────────

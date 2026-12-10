@@ -864,11 +864,13 @@
                     if (this.isGeneratingRestock) return;
                     this.isGeneratingRestock = true;
                     try {
-                        const res = await fetch('{{ route('spk.ai_recommendation') }}', {
+                        const res = await fetch(@js(route('spk.ai_recommendation')), {
                             method: 'POST',
+                            credentials: 'same-origin',
                             headers: {
                                 'Content-Type': 'application/json',
                                 'Accept': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest',
                                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
                             },
                             body: JSON.stringify({ budget_modal: this.aiBudgetModal, days: {{ $days ?? 30 }} })

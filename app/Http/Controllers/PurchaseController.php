@@ -10,6 +10,7 @@ use App\Models\Purchase;
 use App\Models\PurchaseItem;
 use App\Models\Supplier;
 use App\Services\GeminiService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -240,10 +241,47 @@ class PurchaseController extends Controller
     }
 
     /**
+     * Endpoint PDF (GET): Cetak / tampilkan PDF Rincian Nota Kulakan & Proyeksi Keuangan.
+     * Mendukung query parameter opsional operational_cost & shrinkage_percent agar
+     * tetap sinkron dengan angka live di modal walau user belum menekan tombol Simpan.
+     */
+    public function exportPdf(Request $request, Purchase $purchase)
+    {
+        $overrideOps = $request->has('operational_cost') && is_numeric($request->query('operational_cost'))
+            ? max(0.0, (float) $request->query('operational_cost'))
+            : null;
+
+        $overrideShrink = $request->has('shrinkage_percent') && is_numeric($request->query('shrinkage_percent'))
+            ? min(100.0, max(0.0, (float) $request->query('shrinkage_percent')))
+            : null;
+
+        $payload = $this->buildPurchaseDetailPayload($purchase, $overrideOps, $overrideShrink);
+
+        $pdf = Pdf::loadView('purchases.pdf', [
+            'nota'      => $payload['nota'],
+            'summary'   => $payload['summary'],
+            'items'     => $payload['items'],
+            'printedAt' => Carbon::now()->translatedFormat('d F Y H:i') . ' WIB',
+        ])->setPaper('A4', 'portrait');
+
+        $cleanCode = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($payload['nota']['kode_nota'] ?? $purchase->id));
+        $filename  = 'Rincian_Nota_Kulakan_' . $cleanCode . '_' . Carbon::now()->format('Ymd_His') . '.pdf';
+
+        if ($request->boolean('download')) {
+            return $pdf->download($filename);
+        }
+
+        return $pdf->stream($filename);
+    }
+
+    /**
      * Susun rincian item komoditas & kalkulasi proyeksi keuangan untuk 1 nota kulakan.
      */
-    protected function buildPurchaseDetailPayload(Purchase $purchase): array
-    {
+    protected function buildPurchaseDetailPayload(
+        Purchase $purchase,
+        ?float $overrideOperationalCost = null,
+        ?float $overrideShrinkagePercent = null
+    ): array {
         $purchase->load([
             'supplier',
             'user',
@@ -336,10 +374,14 @@ class PurchaseController extends Controller
             ? round(($estimasiLabaKotor / $estimasiOmzet) * 100, 1)
             : 0.0;
 
-        $operationalCost    = round(max(0.0, (float) ($purchase->operational_cost ?? 0)), 2);
-        $shrinkagePercent   = round(max(0.0, (float) ($purchase->shrinkage_percent ?? 0)), 2);
-        $nominalSusut       = round($estimasiOmzet * ($shrinkagePercent / 100.0), 2);
-        $estimasiLabaBersih = round($estimasiLabaKotor - $operationalCost - $nominalSusut, 2);
+        $operationalCost    = $overrideOperationalCost !== null
+            ? round(max(0.0, $overrideOperationalCost), 2)
+            : round(max(0.0, (float) ($purchase->operational_cost ?? 0)), 2);
+        $shrinkagePercent   = $overrideShrinkagePercent !== null
+            ? round(min(100.0, max(0.0, $overrideShrinkagePercent)), 2)
+            : round(max(0.0, (float) ($purchase->shrinkage_percent ?? 0)), 2);
+        $nominalSusut       = round($estimasiOmzet * ($shrinkagePercent / 100.0), 0);
+        $estimasiLabaBersih = round($estimasiLabaKotor - $operationalCost - $nominalSusut, 0);
         $marginBersihPersen = $estimasiOmzet > 0
             ? round(($estimasiLabaBersih / $estimasiOmzet) * 100, 1)
             : 0.0;

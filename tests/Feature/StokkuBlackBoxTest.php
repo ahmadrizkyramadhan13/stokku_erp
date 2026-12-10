@@ -206,4 +206,89 @@ class StokkuBlackBoxTest extends TestCase
             ->assertOk()
             ->assertJsonPath('success', true);
     }
+
+    public function test_materials_endpoints_support_subfolder_base_url_and_ajax_actions(): void
+    {
+        $owner = User::factory()->create(['role' => 'admin', 'name' => 'Owner Subfolder']);
+        [$cabai] = $this->seedSampleCommodity();
+
+        $subfolderServer = [
+            'SCRIPT_NAME'     => '/magang1/stokku_erp/index.php',
+            'SCRIPT_FILENAME' => public_path('index.php'),
+            'PHP_SELF'        => '/magang1/stokku_erp/index.php',
+        ];
+
+        $html = $this->actingAs($owner)
+            ->withServerVariables($subfolderServer)
+            ->get('http://localhost/magang1/stokku_erp/inventory/materials')
+            ->assertOk()
+            ->getContent();
+
+        $normalizedHtml = str_replace('\/', '/', stripslashes($html));
+        $this->assertStringContainsString('/magang1/stokku_erp/inventory/materials/__ID__/quick-status', $normalizedHtml);
+        $this->assertStringContainsString('/magang1/stokku_erp/inventory/materials/reset-aman', $normalizedHtml);
+        $this->assertStringContainsString('/magang1/stokku_erp/inventory/purchase', $normalizedHtml);
+        $this->assertStringContainsString('/magang1/stokku_erp/inventory/opname', $normalizedHtml);
+        $this->assertStringContainsString('/magang1/stokku_erp/inventory/materials/__ID__/update', $normalizedHtml);
+        $this->assertStringContainsString('/magang1/stokku_erp/inventory/materials/__ID__', $normalizedHtml);
+        $this->assertStringContainsString("credentials: 'same-origin'", $html);
+        $this->assertStringContainsString("'X-CSRF-TOKEN'", $html);
+        $this->assertStringNotContainsString('`/inventory/materials/', $html);
+
+        // Uji seluruh endpoint aksi halaman Cek & Update Stok pada subfolder /magang1/stokku_erp
+        $this->actingAs($owner)
+            ->withServerVariables($subfolderServer)
+            ->postJson("http://localhost/magang1/stokku_erp/inventory/materials/{$cabai->id}/quick-status", ['stock_status' => 'menipis'])
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('stock_status', 'menipis');
+
+        $this->actingAs($owner)
+            ->withServerVariables($subfolderServer)
+            ->postJson('http://localhost/magang1/stokku_erp/inventory/materials/reset-aman')
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        $this->actingAs($owner)
+            ->withServerVariables($subfolderServer)
+            ->postJson('http://localhost/magang1/stokku_erp/inventory/purchase', [
+                'ingredient_id' => $cabai->id,
+                'quantity'      => 4,
+                'total_price'   => 160000,
+            ])
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        $this->actingAs($owner)
+            ->withServerVariables($subfolderServer)
+            ->postJson('http://localhost/magang1/stokku_erp/inventory/opname', [
+                'ingredient_id' => $cabai->id,
+                'actual_stock'  => 6,
+                'reason'        => 'Penyesuaian stok fisik di rak',
+            ])
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        $this->actingAs($owner)
+            ->withServerVariables($subfolderServer)
+            ->postJson("http://localhost/magang1/stokku_erp/inventory/materials/{$cabai->id}/update", [
+                'name'            => 'Cabai Keriting Merah Super',
+                'kategori'        => 'Bumbu Dapur & Rempah',
+                'unit'            => 'kg',
+                'current_stock'   => 6,
+                'min_stock'       => 3,
+                'cost_per_unit'   => 40000,
+                'price_eceran'    => 6500,
+                'shelf_life_days' => 2,
+            ])
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('name', 'Cabai Keriting Merah Super');
+
+        $this->actingAs($owner)
+            ->withServerVariables($subfolderServer)
+            ->deleteJson("http://localhost/magang1/stokku_erp/inventory/materials/{$cabai->id}")
+            ->assertOk()
+            ->assertJsonPath('success', true);
+    }
 }
