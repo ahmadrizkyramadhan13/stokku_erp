@@ -9,7 +9,7 @@
                     <span class="material-symbols-outlined">arrow_back</span>
                 </a>
                 <div>
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-50 text-[#0D9488] border border-slate-200 text-[11px] font-bold mb-1">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#eaf7f3] text-[#0b7a5c] border border-slate-200 text-[11px] font-bold mb-1">
                         Matriks BCG (Boston Consulting Group) • Confidence Score {{ $dataScore['score_percent'] ?? 80 }}%
                     </div>
                     <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-[#0F172A] dark:text-slate-100">Klasifikasi Portofolio Barang (Matriks BCG)</h1>
@@ -20,7 +20,7 @@
             </div>
             <div class="flex items-center gap-2 shrink-0">
                 <a href="{{ route('spk.index') }}"
-                    class="px-3.5 py-2.5 rounded-xl bg-[#0D9488] text-white font-extrabold text-xs shadow-xs hover:bg-[#0F766E] inline-flex items-center gap-1.5">
+                    class="px-3.5 py-2.5 rounded-xl bg-[#0f8a6c] text-white font-extrabold text-xs shadow-xs hover:bg-[#0c725a] inline-flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[16px]">calculate</span>
                     Ke Prioritas Belanja
                 </a>
@@ -38,7 +38,7 @@
         <div class="rounded-2xl border p-4 sm:p-5 {{ $confStyles['bg'] }} flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div class="flex items-start gap-3">
                 <div class="w-11 h-11 rounded-2xl bg-white/80 flex items-center justify-center shrink-0 shadow-sm">
-                    <span class="material-symbols-outlined text-[#0D9488]">verified</span>
+                    <span class="material-symbols-outlined text-[#0b7a5c]">verified</span>
                 </div>
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
@@ -97,10 +97,10 @@
         </div>
 
         {{-- Panel AI Strategic Insight (BCG) --}}
-        <section class="bg-gradient-to-br from-white via-teal-50/20 to-white dark:from-slate-900 dark:via-teal-950/20 dark:to-slate-900 rounded-3xl p-6 shadow-md dark:shadow-lg dark:shadow-teal-950/40 border border-teal-200/80 dark:border-teal-500/30 flex flex-col gap-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-teal-100 dark:border-teal-900/50">
+        <section class="bg-gradient-to-br from-white via-[#eaf7f3]/20 to-white dark:from-slate-900 dark:via-[#07382d]/20 dark:to-slate-900 rounded-3xl p-6 shadow-md dark:shadow-lg dark:shadow-[#07382d]/40 border border-[#bfe6da]/80 dark:border-[#14977a]/30 flex flex-col gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#d5efe7] dark:border-[#0a4c3d]/50">
                 <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#0D9488] to-emerald-500 text-white shadow-md shadow-teal-500/20 flex items-center justify-center shrink-0">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#14977a] to-emerald-500 text-white shadow-md shadow-[#14977a]/20 flex items-center justify-center shrink-0">
                         <span class="material-symbols-outlined text-[22px]">psychology</span>
                     </div>
                     <div>
@@ -117,7 +117,7 @@
                 <button type="button"
                         @click="generateBcgInsight()"
                         :disabled="isGeneratingBcg"
-                        class="py-2.5 px-5 rounded-2xl bg-gradient-to-r from-[#0D9488] to-[#0F766E] hover:opacity-95 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-teal-500/30 flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer disabled:opacity-50 shrink-0">
+                        class="py-2.5 px-5 rounded-2xl bg-gradient-to-br from-[#14977a] to-[#0c725a] hover:opacity-95 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-[#14977a]/30 flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer disabled:opacity-50 shrink-0">
                     <template x-if="isGeneratingBcg">
                         <span class="flex items-center gap-2">
                             <svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
@@ -137,15 +137,15 @@
             </div>
 
             <!-- Kontainer Hasil Analisis AI BCG -->
-            <div x-show="bcgInsight" x-cloak class="p-5 rounded-2xl bg-white dark:bg-slate-950 border border-teal-200 dark:border-teal-900/60 shadow-inner">
+            <div x-show="bcgInsight" x-cloak class="p-5 rounded-2xl bg-white dark:bg-slate-950 border border-[#bfe6da] dark:border-[#0a4c3d]/60 shadow-inner">
                 <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
                     <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-[18px] text-teal-600">verified</span>
+                        <span class="material-symbols-outlined text-[18px] text-[#0b7a5c]">verified</span>
                         <span class="text-xs font-extrabold text-slate-900 dark:text-slate-100">Arahan Bisnis Owner: Jam Sibuk &amp; Bundling Anti-Waste</span>
                     </div>
                     <button type="button"
                             @click="navigator.clipboard.writeText(bcgInsight); alert('Analisis BCG berhasil disalin!')"
-                            class="text-[11px] font-bold text-teal-600 dark:text-teal-400 hover:underline flex items-center gap-1 cursor-pointer">
+                            class="text-[11px] font-bold text-[#0b7a5c] dark:text-[#3fd0a6] hover:underline flex items-center gap-1 cursor-pointer">
                         <span class="material-symbols-outlined text-[15px]">content_copy</span>
                         <span>Salin Teks</span>
                     </button>
@@ -196,7 +196,7 @@
                                     <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5 dark:text-slate-100">{{ $item['name'] }}</h3>
                                 </div>
 
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-teal-50 text-[#0D9488] border border-slate-200 shrink-0">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#eaf7f3] text-[#0b7a5c] border border-slate-200 shrink-0">
                                     Confidence: {{ $item['confidence_score'] }}%
                                 </span>
                             </div>
@@ -206,7 +206,7 @@
                                     <p class="text-[11px] text-slate-400 font-semibold">Total Terjual (Menu Mix)</p>
                                     <p class="text-base font-extrabold text-slate-900 mt-0.5 dark:text-slate-100">
                                         {{ number_format($item['total_qty'], 0, ',', '.') }} {{ $item['unit'] }}
-                                        <span class="text-xs font-bold text-[#0D9488]">({{ number_format($item['mm_percent'], 1) }}%)</span>
+                                        <span class="text-xs font-bold text-[#0b7a5c]">({{ number_format($item['mm_percent'], 1) }}%)</span>
                                     </p>
                                 </div>
                                 <div class="border-l border-slate-200 pl-3">
@@ -247,8 +247,8 @@
                         .replace(/&/g, '&amp;')
                         .replace(/</g, '&lt;')
                         .replace(/>/g, '&gt;');
-                    escaped = escaped.replace(/^#### (.*$)/gim, '<h5 class="text-xs font-black text-teal-800 dark:text-teal-300 mt-2 mb-1">$1</h5>');
-                    escaped = escaped.replace(/^### (.*$)/gim, '<h4 class="text-sm font-black text-teal-700 dark:text-teal-300 mt-2.5 mb-1">$1</h4>');
+                    escaped = escaped.replace(/^#### (.*$)/gim, '<h5 class="text-xs font-black text-[#0b7a5c] dark:text-[#3fd0a6] mt-2 mb-1">$1</h5>');
+                    escaped = escaped.replace(/^### (.*$)/gim, '<h4 class="text-sm font-black text-[#0b7a5c] dark:text-[#3fd0a6] mt-2.5 mb-1">$1</h4>');
                     escaped = escaped.replace(/^## (.*$)/gim, '<h3 class="text-base font-black text-slate-900 dark:text-slate-100 mt-3 mb-1.5">$1</h3>');
                     escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900 dark:text-slate-100">$1</strong>');
                     escaped = escaped.replace(/\*(.*?)\*/g, '<em class="italic text-slate-600 dark:text-slate-400">$1</em>');

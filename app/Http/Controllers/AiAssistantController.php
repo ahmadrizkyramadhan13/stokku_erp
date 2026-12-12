@@ -48,7 +48,7 @@ class AiAssistantController extends Controller
                 . "Mohon sampaikan konfirmasi pembaruan stok di atas kepada user dengan gaya ramah dan ceria khas Falah.";
         }
 
-        // 2. Kumpulkan Konteks Real-Time Database Warung Adijaya (dengan proteksi RBAC Owner vs Staf Gudang)
+        // 2. Kumpulkan Konteks Real-Time Database Warung Adijaya (dengan proteksi RBAC Owner vs Karyawan)
         $isOwner = (bool) $request->user()?->isOwner();
         $today = Carbon::today();
         $startOfMonth = Carbon::today()->startOfMonth();
@@ -136,7 +136,7 @@ class AiAssistantController extends Controller
 
         $context = [
             'is_owner'           => $isOwner,
-            'user_role_label'    => $isOwner ? 'Owner Warung' : 'Staf Gudang',
+            'user_role_label'    => $isOwner ? 'Owner Warung' : 'Karyawan',
             'habis_items'        => $habisItems,
             'menipis_items'      => $menipisItems,
             'fifo_batches'       => $fifoBatches,

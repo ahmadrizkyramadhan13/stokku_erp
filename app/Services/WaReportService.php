@@ -7,6 +7,7 @@ use App\Models\DailySale;
 use App\Models\Expense;
 use App\Models\Ingredient;
 use App\Models\Purchase;
+use App\Models\Setting;
 use App\Models\User;
 use App\Models\WaReportLog;
 use Carbon\Carbon;
@@ -23,20 +24,15 @@ use Illuminate\Support\Collection;
  */
 class WaReportService
 {
-    public const DEFAULT_OWNER_PHONE = '6281234567890';
     public const SAW_DAYS = 30;
     public const TOP_LIMIT = 5;
 
     /**
-     * Nomor WA Owner default: nomor terakhir yang dipakai -> config/.env -> 6281234567890.
+     * Nomor WA Owner tersimpan di database (tabel settings). Kosong bila belum diatur.
      */
     public function defaultOwnerPhone(): string
     {
-        $last = WaReportLog::latest('id')->value('target_phone');
-
-        return $this->normalizePhone(
-            $last ?: (string) config('services.stokku.owner_wa', self::DEFAULT_OWNER_PHONE)
-        ) ?: self::DEFAULT_OWNER_PHONE;
+        return $this->normalizePhone(Setting::ownerWhatsapp());
     }
 
     /**

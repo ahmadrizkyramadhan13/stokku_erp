@@ -36,6 +36,7 @@ Route::middleware('auth')->group(function () {
 
     // ── Laporan Tutup Warung via WhatsApp (wa.me direct link) ─────────────
     Route::get('/wa-report/preview', [WaReportController::class, 'preview'])->name('wa_report.preview');
+    Route::post('/settings/owner-whatsapp', [\App\Http\Controllers\SettingController::class, 'updateOwnerWhatsapp'])->name('settings.owner_whatsapp');
     Route::post('/wa-report/send', [WaReportController::class, 'send'])->name('wa_report.send');
 
     // ── Asisten Virtual Interaktif "Tanya Stokku" (Contextual AI Chatbot) ──

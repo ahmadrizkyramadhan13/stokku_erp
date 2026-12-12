@@ -46,31 +46,31 @@ class StokkuSeeder extends Seeder
             $today = Carbon::today();
 
             /* ------------------------------------------------------------
-             | 1. AKUN PENGGUNA (OWNER & KARYAWAN GUDANG)
+             | 1. AKUN PENGGUNA (OWNER & KARYAWAN)
              * ------------------------------------------------------------ */
             $owner = User::updateOrCreate(
                 ['email' => 'owner@adhijaya.com'],
-                ['name' => 'Owner Warung Adhi Jaya', 'password' => Hash::make('password'), 'role' => 'admin', 'email_verified_at' => now()]
+                ['name' => 'Owner Warung Adhi Jaya', 'password' => Hash::make('AdhiJaya#Owner2026'), 'role' => 'admin', 'email_verified_at' => now()]
             );
 
             $karyawan = User::updateOrCreate(
                 ['email' => 'staf@adhijaya.com'],
-                ['name' => 'Staf Gudang Adhi Jaya', 'password' => Hash::make('password'), 'role' => 'gudang', 'email_verified_at' => now()]
+                ['name' => 'Karyawan Adhi Jaya', 'password' => Hash::make('AdhiJaya#Karyawan2026'), 'role' => 'gudang', 'email_verified_at' => now()]
             );
 
             User::updateOrCreate(
                 ['email' => 'gudang@adhijaya.com'],
-                ['name' => 'Staf Gudang Adhi Jaya', 'password' => Hash::make('password'), 'role' => 'gudang', 'email_verified_at' => now()]
+                ['name' => 'Karyawan Adhi Jaya', 'password' => Hash::make('AdhiJaya#Karyawan2026'), 'role' => 'gudang', 'email_verified_at' => now()]
             );
 
             User::updateOrCreate(
                 ['email' => 'owner@stokku.com'],
-                ['name' => 'Owner Warung Adhi Jaya', 'password' => Hash::make('password'), 'role' => 'admin', 'email_verified_at' => now()]
+                ['name' => 'Owner Warung Adhi Jaya', 'password' => Hash::make('AdhiJaya#Owner2026'), 'role' => 'admin', 'email_verified_at' => now()]
             );
 
             User::updateOrCreate(
                 ['email' => 'karyawan@stokku.com'],
-                ['name' => 'Staf Gudang Adhi Jaya', 'password' => Hash::make('password'), 'role' => 'gudang', 'email_verified_at' => now()]
+                ['name' => 'Karyawan Adhi Jaya', 'password' => Hash::make('AdhiJaya#Karyawan2026'), 'role' => 'gudang', 'email_verified_at' => now()]
             );
 
             /* ------------------------------------------------------------

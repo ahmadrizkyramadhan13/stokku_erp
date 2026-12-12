@@ -42,9 +42,9 @@
              FLASH MESSAGE
              =================================================================== -->
         @if(session('success'))
-            <div class="bg-teal-50 dark:bg-[#121617] border border-teal-200/80 dark:border-[#165E54] text-slate-900 dark:text-[#ECEEEF] px-4 py-3 rounded-2xl flex items-center justify-between">
+            <div class="bg-[#eaf7f3] dark:bg-[#101d1a] border border-[#bfe6da]/80 dark:border-[#27403a] text-slate-900 dark:text-[#e9f3f0] px-4 py-3 rounded-2xl flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <span class="material-symbols-outlined text-[18px] text-[#0F766E] dark:text-teal-400">check_circle</span>
+                    <span class="material-symbols-outlined text-[18px] text-[#0b7a5c] dark:text-[#3fd0a6]">check_circle</span>
                     <span class="text-xs font-semibold">{{ session('success') }}</span>
                 </div>
             </div>
@@ -53,7 +53,7 @@
         <!-- ===================================================================
              1. HERO BANNER HIJAU STOKKU + 3 KOTAK KPI DI DALAMNYA
              =================================================================== -->
-        <section class="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-b from-[#0D9488] to-[#0F766E] dark:from-[#0D463F] dark:to-[#0B3B35] text-white border border-[#0F766E]/25 dark:border-[#165E54] shadow-[0_2px_8px_rgba(15,23,42,0.05)] dark:shadow-none">
+        <section class="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-[#14977a] to-[#0c725a] dark:from-[#0b5946] dark:to-[#0a4c3d] text-white border border-[#0f8a6c]/25 dark:border-[#27403a] shadow-[0_2px_8px_rgba(15,23,42,0.05)] dark:shadow-none">
             <div class="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                 <div class="flex items-start gap-3.5 min-w-0">
                     <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-white shrink-0">
@@ -64,7 +64,7 @@
                             <span class="px-2.5 py-0.5 rounded-full bg-white/16 border border-white/25 text-white text-[10px] font-semibold uppercase tracking-wider">
                                 Laporan Usaha Warung Adhi Jaya
                             </span>
-                            <span class="px-2.5 py-0.5 rounded-full bg-white/95 text-[#0F766E] dark:bg-[#121617] dark:text-teal-300 border border-white dark:border-[#262D30] text-[10px] font-semibold tabular-nums">
+                            <span class="px-2.5 py-0.5 rounded-full bg-white/95 text-[#0b7a5c] dark:bg-[#101d1a] dark:text-[#3fd0a6] border border-white dark:border-[#27403a] text-[10px] font-semibold tabular-nums">
                                 Margin Rata-rata {{ $avgMarginPct }}%
                             </span>
                         </div>
@@ -79,12 +79,12 @@
 
                 <!-- Kontrol Periode & Unduh PDF -->
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    <div class="inline-flex items-center p-1 rounded-xl bg-black/15 dark:bg-[#0B0E0F]/55 border border-white/20 dark:border-[#165E54]" role="group" aria-label="Pilih periode laporan">
+                    <div class="inline-flex items-center p-1 rounded-xl bg-black/15 dark:bg-[#0a1412]/55 border border-white/20 dark:border-[#27403a]" role="group" aria-label="Pilih periode laporan">
                         <button type="button"
                                 @click="activeTab = 'today'"
                                 :aria-pressed="activeTab === 'today'"
                                 :class="activeTab === 'today'
-                                    ? 'bg-white text-[#0F766E] dark:bg-[#121617] dark:text-[#ECEEEF] border border-white dark:border-[#262D30] font-semibold shadow-2xs'
+                                    ? 'bg-white text-[#0b7a5c] dark:bg-[#101d1a] dark:text-[#e9f3f0] border border-white dark:border-[#27403a] font-semibold shadow-2xs'
                                     : 'text-white/90 hover:text-white hover:bg-white/10 border border-transparent font-medium'"
                                 class="px-3.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer whitespace-nowrap">
                             Hari Ini
@@ -93,7 +93,7 @@
                                 @click="activeTab = 'this_month'"
                                 :aria-pressed="activeTab === 'this_month'"
                                 :class="activeTab === 'this_month'
-                                    ? 'bg-white text-[#0F766E] dark:bg-[#121617] dark:text-[#ECEEEF] border border-white dark:border-[#262D30] font-semibold shadow-2xs'
+                                    ? 'bg-white text-[#0b7a5c] dark:bg-[#101d1a] dark:text-[#e9f3f0] border border-white dark:border-[#27403a] font-semibold shadow-2xs'
                                     : 'text-white/90 hover:text-white hover:bg-white/10 border border-transparent font-medium'"
                                 class="px-3.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer whitespace-nowrap">
                             Bulan Ini ({{ now()->translatedFormat('M Y') }})
@@ -101,8 +101,8 @@
                     </div>
 
                     <a :href="'{{ route('reports.finance') }}?period=' + activeTab"
-                       class="h-9 px-3.5 rounded-xl bg-white hover:bg-teal-50 dark:bg-[#121617] dark:hover:bg-[#1A1F21] text-[#0F766E] dark:text-[#ECEEEF] border border-white dark:border-[#262D30] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap">
-                        <span class="material-symbols-outlined text-[16px] text-[#0F766E] dark:text-teal-400">download</span>
+                       class="h-9 px-3.5 rounded-xl bg-white hover:bg-[#eaf7f3] dark:bg-[#101d1a] dark:hover:bg-[#16251f] text-[#0b7a5c] dark:text-[#e9f3f0] border border-white dark:border-[#27403a] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[16px] text-[#0b7a5c] dark:text-[#3fd0a6]">download</span>
                         <span>Unduh PDF Keuangan</span>
                     </a>
 
@@ -116,89 +116,89 @@
 
             <!-- 3 KOTAK KPI DI DALAM HERO BANNER (HARI INI) -->
             <div x-show="activeTab === 'today'" aria-label="Ringkasan KPI Hari Ini" class="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-5">
-                <div class="p-4 rounded-2xl bg-white/16 dark:bg-[#121617] border border-white/25 dark:border-[#262D30] flex flex-col justify-between gap-2 transition-colors">
+                <div class="p-4 rounded-2xl bg-white/16 dark:bg-[#101d1a] border border-white/25 dark:border-[#27403a] flex flex-col justify-between gap-2 transition-colors">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-semibold text-white/95 dark:text-[#8E989E]">Omzet Kotor (Hari Ini)</span>
-                        <span class="w-8 h-8 rounded-lg bg-white/18 dark:bg-[#1A1F21] border border-white/25 dark:border-[#262D30] text-white dark:text-teal-300 flex items-center justify-center shrink-0">
+                        <span class="text-xs font-semibold text-white/95 dark:text-[#9fb3ad]">Omzet Kotor (Hari Ini)</span>
+                        <span class="w-8 h-8 rounded-lg bg-white/18 dark:bg-[#16251f] border border-white/25 dark:border-[#27403a] text-white dark:text-[#3fd0a6] flex items-center justify-center shrink-0">
                             <span class="material-symbols-outlined text-[17px]">payments</span>
                         </span>
                     </div>
-                    <p class="text-xl sm:text-2xl font-bold text-white dark:text-[#ECEEEF] tabular-nums tracking-tight leading-none">
+                    <p class="text-xl sm:text-2xl font-bold text-white dark:text-[#e9f3f0] tabular-nums tracking-tight leading-none">
                         Rp {{ number_format($todayRevenue, 0, ',', '.') }}
                     </p>
-                    <span class="text-[11px] text-white/85 dark:text-[#8E989E]">Total penjualan kotor dari barang terjual</span>
+                    <span class="text-[11px] text-white/85 dark:text-[#9fb3ad]">Total penjualan kotor dari barang terjual</span>
                 </div>
 
-                <div class="p-4 rounded-2xl bg-white/16 dark:bg-[#121617] border border-white/25 dark:border-[#262D30] flex flex-col justify-between gap-2 transition-colors">
+                <div class="p-4 rounded-2xl bg-white/16 dark:bg-[#101d1a] border border-white/25 dark:border-[#27403a] flex flex-col justify-between gap-2 transition-colors">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-semibold text-white/95 dark:text-[#8E989E]">Modal Belanja Pasar (Hari Ini)</span>
-                        <span class="w-8 h-8 rounded-lg bg-white/18 dark:bg-[#1A1F21] border border-white/25 dark:border-[#262D30] text-white dark:text-amber-400 flex items-center justify-center shrink-0">
+                        <span class="text-xs font-semibold text-white/95 dark:text-[#9fb3ad]">Modal Belanja Pasar (Hari Ini)</span>
+                        <span class="w-8 h-8 rounded-lg bg-white/18 dark:bg-[#16251f] border border-white/25 dark:border-[#27403a] text-white dark:text-amber-400 flex items-center justify-center shrink-0">
                             <span class="material-symbols-outlined text-[17px]">shopping_bag</span>
                         </span>
                     </div>
-                    <p class="text-xl sm:text-2xl font-bold text-white dark:text-[#ECEEEF] tabular-nums tracking-tight leading-none">
+                    <p class="text-xl sm:text-2xl font-bold text-white dark:text-[#e9f3f0] tabular-nums tracking-tight leading-none">
                         Rp {{ number_format($todayPurchases, 0, ',', '.') }}
                     </p>
-                    <span class="text-[11px] text-white/85 dark:text-[#8E989E] tabular-nums">
+                    <span class="text-[11px] text-white/85 dark:text-[#9fb3ad] tabular-nums">
                         Beban ops &amp; susut: Rp {{ number_format($todayOperationalExpenses + $todaySpoilage, 0, ',', '.') }}
                     </span>
                 </div>
 
-                <div class="p-4 rounded-2xl bg-white/20 dark:bg-[#121617] border border-white/35 dark:border-[#165E54] flex flex-col justify-between gap-2 transition-colors">
+                <div class="p-4 rounded-2xl bg-white/20 dark:bg-[#101d1a] border border-white/35 dark:border-[#27403a] flex flex-col justify-between gap-2 transition-colors">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-semibold text-white dark:text-[#8E989E]">Laba Bersih (Hari Ini)</span>
-                        <span class="w-8 h-8 rounded-lg bg-white/20 dark:bg-[#0B3B35] border border-white/30 dark:border-[#165E54] text-white dark:text-emerald-300 flex items-center justify-center shrink-0">
+                        <span class="text-xs font-semibold text-white dark:text-[#9fb3ad]">Laba Bersih (Hari Ini)</span>
+                        <span class="w-8 h-8 rounded-lg bg-white/20 dark:bg-[#0a4c3d] border border-white/30 dark:border-[#27403a] text-white dark:text-emerald-300 flex items-center justify-center shrink-0">
                             <span class="material-symbols-outlined text-[17px]">trending_up</span>
                         </span>
                     </div>
                     <p class="text-xl sm:text-2xl font-bold text-white dark:text-emerald-400 tabular-nums tracking-tight leading-none">
                         Rp {{ number_format($todayNetProfit, 0, ',', '.') }}
                     </p>
-                    <span class="text-[11px] text-white/90 dark:text-[#8E989E]">Omzet kotor dikurangi belanja pasar &amp; beban</span>
+                    <span class="text-[11px] text-white/90 dark:text-[#9fb3ad]">Omzet kotor dikurangi belanja pasar &amp; beban</span>
                 </div>
             </div>
 
             <!-- 3 KOTAK KPI DI DALAM HERO BANNER (BULAN INI) -->
             <div x-show="activeTab === 'this_month'" style="display: none;" aria-label="Ringkasan KPI Bulan Ini" class="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-5">
-                <div class="p-4 rounded-2xl bg-white/16 dark:bg-[#121617] border border-white/25 dark:border-[#262D30] flex flex-col justify-between gap-2 transition-colors">
+                <div class="p-4 rounded-2xl bg-white/16 dark:bg-[#101d1a] border border-white/25 dark:border-[#27403a] flex flex-col justify-between gap-2 transition-colors">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-semibold text-white/95 dark:text-[#8E989E]">Omzet Kotor (Bulan Ini)</span>
-                        <span class="w-8 h-8 rounded-lg bg-white/18 dark:bg-[#1A1F21] border border-white/25 dark:border-[#262D30] text-white dark:text-teal-300 flex items-center justify-center shrink-0">
+                        <span class="text-xs font-semibold text-white/95 dark:text-[#9fb3ad]">Omzet Kotor (Bulan Ini)</span>
+                        <span class="w-8 h-8 rounded-lg bg-white/18 dark:bg-[#16251f] border border-white/25 dark:border-[#27403a] text-white dark:text-[#3fd0a6] flex items-center justify-center shrink-0">
                             <span class="material-symbols-outlined text-[17px]">payments</span>
                         </span>
                     </div>
-                    <p class="text-xl sm:text-2xl font-bold text-white dark:text-[#ECEEEF] tabular-nums tracking-tight leading-none">
+                    <p class="text-xl sm:text-2xl font-bold text-white dark:text-[#e9f3f0] tabular-nums tracking-tight leading-none">
                         Rp {{ number_format($monthRevenue, 0, ',', '.') }}
                     </p>
-                    <span class="text-[11px] text-white/85 dark:text-[#8E989E]">Akumulasi omzet kotor {{ now()->translatedFormat('F Y') }}</span>
+                    <span class="text-[11px] text-white/85 dark:text-[#9fb3ad]">Akumulasi omzet kotor {{ now()->translatedFormat('F Y') }}</span>
                 </div>
 
-                <div class="p-4 rounded-2xl bg-white/16 dark:bg-[#121617] border border-white/25 dark:border-[#262D30] flex flex-col justify-between gap-2 transition-colors">
+                <div class="p-4 rounded-2xl bg-white/16 dark:bg-[#101d1a] border border-white/25 dark:border-[#27403a] flex flex-col justify-between gap-2 transition-colors">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-semibold text-white/95 dark:text-[#8E989E]">Modal Belanja Pasar (Bulan Ini)</span>
-                        <span class="w-8 h-8 rounded-lg bg-white/18 dark:bg-[#1A1F21] border border-white/25 dark:border-[#262D30] text-white dark:text-amber-400 flex items-center justify-center shrink-0">
+                        <span class="text-xs font-semibold text-white/95 dark:text-[#9fb3ad]">Modal Belanja Pasar (Bulan Ini)</span>
+                        <span class="w-8 h-8 rounded-lg bg-white/18 dark:bg-[#16251f] border border-white/25 dark:border-[#27403a] text-white dark:text-amber-400 flex items-center justify-center shrink-0">
                             <span class="material-symbols-outlined text-[17px]">shopping_bag</span>
                         </span>
                     </div>
-                    <p class="text-xl sm:text-2xl font-bold text-white dark:text-[#ECEEEF] tabular-nums tracking-tight leading-none">
+                    <p class="text-xl sm:text-2xl font-bold text-white dark:text-[#e9f3f0] tabular-nums tracking-tight leading-none">
                         Rp {{ number_format($monthPurchases, 0, ',', '.') }}
                     </p>
-                    <span class="text-[11px] text-white/85 dark:text-[#8E989E] tabular-nums">
+                    <span class="text-[11px] text-white/85 dark:text-[#9fb3ad] tabular-nums">
                         Beban ops &amp; susut: Rp {{ number_format($monthExpenses, 0, ',', '.') }}
                     </span>
                 </div>
 
-                <div class="p-4 rounded-2xl bg-white/20 dark:bg-[#121617] border border-white/35 dark:border-[#165E54] flex flex-col justify-between gap-2 transition-colors">
+                <div class="p-4 rounded-2xl bg-white/20 dark:bg-[#101d1a] border border-white/35 dark:border-[#27403a] flex flex-col justify-between gap-2 transition-colors">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-semibold text-white dark:text-[#8E989E]">Laba Bersih (Bulan Ini)</span>
-                        <span class="w-8 h-8 rounded-lg bg-white/20 dark:bg-[#0B3B35] border border-white/30 dark:border-[#165E54] text-white dark:text-emerald-300 flex items-center justify-center shrink-0">
+                        <span class="text-xs font-semibold text-white dark:text-[#9fb3ad]">Laba Bersih (Bulan Ini)</span>
+                        <span class="w-8 h-8 rounded-lg bg-white/20 dark:bg-[#0a4c3d] border border-white/30 dark:border-[#27403a] text-white dark:text-emerald-300 flex items-center justify-center shrink-0">
                             <span class="material-symbols-outlined text-[17px]">trending_up</span>
                         </span>
                     </div>
                     <p class="text-xl sm:text-2xl font-bold text-white dark:text-emerald-400 tabular-nums tracking-tight leading-none">
                         Rp {{ number_format($monthNetProfit, 0, ',', '.') }}
                     </p>
-                    <span class="text-[11px] text-white/90 dark:text-[#8E989E] tabular-nums">
+                    <span class="text-[11px] text-white/90 dark:text-[#9fb3ad] tabular-nums">
                         Nilai stok rak saat ini: Rp {{ number_format($totalAssetValue, 0, ',', '.') }}
                     </span>
                 </div>
@@ -210,20 +210,20 @@
              =================================================================== -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
             <!-- Kartu Kiri: Grafik Pendapatan vs Pengeluaran -->
-            <section class="lg:col-span-7 bg-white dark:bg-[#121617] rounded-2xl p-5 border border-[#E2E8F0] dark:border-[#262D30] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none flex flex-col justify-between gap-4">
+            <section class="lg:col-span-7 bg-white dark:bg-[#101d1a] rounded-2xl p-5 border border-[#d7e0df] dark:border-[#27403a] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none flex flex-col justify-between gap-4">
                 <div class="flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-teal-50 dark:bg-[#0B3B35] border border-teal-200/70 dark:border-[#165E54] text-[#0F766E] dark:text-teal-300 flex items-center justify-center shrink-0">
+                        <div class="w-9 h-9 rounded-xl bg-[#eaf7f3] dark:bg-[#0a4c3d] border border-[#bfe6da]/70 dark:border-[#27403a] text-[#0b7a5c] dark:text-[#3fd0a6] flex items-center justify-center shrink-0">
                             <span class="material-symbols-outlined text-[19px]">analytics</span>
                         </div>
                         <div>
-                            <h2 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-[#ECEEEF]">
+                            <h2 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-[#e9f3f0]">
                                 Grafik Pendapatan vs Pengeluaran
                             </h2>
-                            <p class="text-xs text-slate-500 dark:text-[#8E989E]" x-text="activeTab === 'today' ? 'Perbandingan arus kas masuk dan belanja hari ini' : 'Perbandingan akumulasi kas bulan berjalan'"></p>
+                            <p class="text-xs text-slate-500 dark:text-[#9fb3ad]" x-text="activeTab === 'today' ? 'Perbandingan arus kas masuk dan belanja hari ini' : 'Perbandingan akumulasi kas bulan berjalan'"></p>
                         </div>
                     </div>
-                    <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] text-slate-600 dark:text-[#8E989E] text-[11px] font-semibold shrink-0"
+                    <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] text-slate-600 dark:text-[#9fb3ad] text-[11px] font-semibold shrink-0"
                           x-text="activeTab === 'today' ? 'Hari Ini' : 'Bulan Ini'"></span>
                 </div>
 
@@ -231,31 +231,31 @@
                 <div x-show="activeTab === 'today'" class="space-y-4">
                     <div>
                         <div class="flex items-center justify-between text-xs mb-1.5">
-                            <span class="font-medium text-slate-700 dark:text-[#ECEEEF] flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-xs bg-[#0F766E] dark:bg-teal-500"></span>
+                            <span class="font-medium text-slate-700 dark:text-[#e9f3f0] flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-xs bg-[#0f8a6c] dark:bg-[#14977a]"></span>
                                 <span>Pemasukan Kotor</span>
                             </span>
-                            <strong class="font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums">
+                            <strong class="font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums">
                                 Rp {{ number_format($todayRevenue, 0, ',', '.') }}
                             </strong>
                         </div>
-                        <div class="w-full h-3 rounded-md bg-slate-100 dark:bg-[#1A1F21] border border-[#E2E8F0]/60 dark:border-[#262D30] overflow-hidden">
-                            <div class="h-full rounded-md bg-[#0F766E] dark:bg-teal-500"
+                        <div class="w-full h-3 rounded-md bg-slate-100 dark:bg-[#16251f] border border-[#d7e0df]/60 dark:border-[#27403a] overflow-hidden">
+                            <div class="h-full rounded-md bg-[#0f8a6c] dark:bg-[#14977a]"
                                  style="width: {{ $todayRevPct }}%"></div>
                         </div>
                     </div>
 
                     <div>
                         <div class="flex items-center justify-between text-xs mb-1.5">
-                            <span class="font-medium text-slate-700 dark:text-[#ECEEEF] flex items-center gap-2">
+                            <span class="font-medium text-slate-700 dark:text-[#e9f3f0] flex items-center gap-2">
                                 <span class="w-2.5 h-2.5 rounded-xs bg-amber-500"></span>
                                 <span>Total Pengeluaran &amp; Modal Belanja</span>
                             </span>
-                            <strong class="font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums">
+                            <strong class="font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums">
                                 Rp {{ number_format($todayOutflow, 0, ',', '.') }}
                             </strong>
                         </div>
-                        <div class="w-full h-3 rounded-md bg-slate-100 dark:bg-[#1A1F21] border border-[#E2E8F0]/60 dark:border-[#262D30] overflow-hidden">
+                        <div class="w-full h-3 rounded-md bg-slate-100 dark:bg-[#16251f] border border-[#d7e0df]/60 dark:border-[#27403a] overflow-hidden">
                             <div class="h-full rounded-md bg-amber-500"
                                  style="width: {{ $todayOutPct }}%"></div>
                         </div>
@@ -263,17 +263,17 @@
 
                     <!-- Ringkasan Proporsional 3 Metrik Bawah Grafik -->
                     <div class="grid grid-cols-3 gap-2.5 pt-2">
-                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30]">
-                            <span class="text-[11px] text-slate-500 dark:text-[#8E989E] block truncate">Rasio Belanja</span>
-                            <strong class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums mt-0.5 block">{{ $todayOutRatioPct }}%</strong>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a]">
+                            <span class="text-[11px] text-slate-500 dark:text-[#9fb3ad] block truncate">Rasio Belanja</span>
+                            <strong class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums mt-0.5 block">{{ $todayOutRatioPct }}%</strong>
                         </div>
-                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30]">
-                            <span class="text-[11px] text-slate-500 dark:text-[#8E989E] block truncate">Nilai Stok Rak</span>
-                            <strong class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums mt-0.5 block">Rp {{ number_format($totalAssetValue, 0, ',', '.') }}</strong>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a]">
+                            <span class="text-[11px] text-slate-500 dark:text-[#9fb3ad] block truncate">Nilai Stok Rak</span>
+                            <strong class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums mt-0.5 block">Rp {{ number_format($totalAssetValue, 0, ',', '.') }}</strong>
                         </div>
-                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30]">
-                            <span class="text-[11px] text-slate-500 dark:text-[#8E989E] block truncate">Nilai Sisa Kemarin</span>
-                            <strong class="text-xs sm:text-sm font-semibold text-[#0F766E] dark:text-teal-300 tabular-nums mt-0.5 block">Rp {{ number_format($fifoAssetValue, 0, ',', '.') }}</strong>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a]">
+                            <span class="text-[11px] text-slate-500 dark:text-[#9fb3ad] block truncate">Nilai Sisa Kemarin</span>
+                            <strong class="text-xs sm:text-sm font-semibold text-[#0b7a5c] dark:text-[#3fd0a6] tabular-nums mt-0.5 block">Rp {{ number_format($fifoAssetValue, 0, ',', '.') }}</strong>
                         </div>
                     </div>
                 </div>
@@ -282,84 +282,84 @@
                 <div x-show="activeTab === 'this_month'" style="display: none;" class="space-y-4">
                     <div>
                         <div class="flex items-center justify-between text-xs mb-1.5">
-                            <span class="font-medium text-slate-700 dark:text-[#ECEEEF] flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-xs bg-[#0F766E] dark:bg-teal-500"></span>
+                            <span class="font-medium text-slate-700 dark:text-[#e9f3f0] flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-xs bg-[#0f8a6c] dark:bg-[#14977a]"></span>
                                 <span>Pemasukan Kotor Bulan Ini</span>
                             </span>
-                            <strong class="font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums">
+                            <strong class="font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums">
                                 Rp {{ number_format($monthRevenue, 0, ',', '.') }}
                             </strong>
                         </div>
-                        <div class="w-full h-3 rounded-md bg-slate-100 dark:bg-[#1A1F21] border border-[#E2E8F0]/60 dark:border-[#262D30] overflow-hidden">
-                            <div class="h-full rounded-md bg-[#0F766E] dark:bg-teal-500"
+                        <div class="w-full h-3 rounded-md bg-slate-100 dark:bg-[#16251f] border border-[#d7e0df]/60 dark:border-[#27403a] overflow-hidden">
+                            <div class="h-full rounded-md bg-[#0f8a6c] dark:bg-[#14977a]"
                                  style="width: {{ $monthRevPct }}%"></div>
                         </div>
                     </div>
 
                     <div>
                         <div class="flex items-center justify-between text-xs mb-1.5">
-                            <span class="font-medium text-slate-700 dark:text-[#ECEEEF] flex items-center gap-2">
+                            <span class="font-medium text-slate-700 dark:text-[#e9f3f0] flex items-center gap-2">
                                 <span class="w-2.5 h-2.5 rounded-xs bg-amber-500"></span>
                                 <span>Total Pengeluaran &amp; Modal Belanja</span>
                             </span>
-                            <strong class="font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums">
+                            <strong class="font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums">
                                 Rp {{ number_format($monthOutflow, 0, ',', '.') }}
                             </strong>
                         </div>
-                        <div class="w-full h-3 rounded-md bg-slate-100 dark:bg-[#1A1F21] border border-[#E2E8F0]/60 dark:border-[#262D30] overflow-hidden">
+                        <div class="w-full h-3 rounded-md bg-slate-100 dark:bg-[#16251f] border border-[#d7e0df]/60 dark:border-[#27403a] overflow-hidden">
                             <div class="h-full rounded-md bg-amber-500"
                                  style="width: {{ $monthOutPct }}%"></div>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-3 gap-2.5 pt-2">
-                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30]">
-                            <span class="text-[11px] text-slate-500 dark:text-[#8E989E] block truncate">Rasio Belanja</span>
-                            <strong class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums mt-0.5 block">{{ $monthOutRatioPct }}%</strong>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a]">
+                            <span class="text-[11px] text-slate-500 dark:text-[#9fb3ad] block truncate">Rasio Belanja</span>
+                            <strong class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums mt-0.5 block">{{ $monthOutRatioPct }}%</strong>
                         </div>
-                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30]">
-                            <span class="text-[11px] text-slate-500 dark:text-[#8E989E] block truncate">Nilai Stok Rak</span>
-                            <strong class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums mt-0.5 block">Rp {{ number_format($totalAssetValue, 0, ',', '.') }}</strong>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a]">
+                            <span class="text-[11px] text-slate-500 dark:text-[#9fb3ad] block truncate">Nilai Stok Rak</span>
+                            <strong class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums mt-0.5 block">Rp {{ number_format($totalAssetValue, 0, ',', '.') }}</strong>
                         </div>
-                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30]">
-                            <span class="text-[11px] text-slate-500 dark:text-[#8E989E] block truncate">Nilai Sisa Kemarin</span>
-                            <strong class="text-xs sm:text-sm font-semibold text-[#0F766E] dark:text-teal-300 tabular-nums mt-0.5 block">Rp {{ number_format($fifoAssetValue, 0, ',', '.') }}</strong>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a]">
+                            <span class="text-[11px] text-slate-500 dark:text-[#9fb3ad] block truncate">Nilai Sisa Kemarin</span>
+                            <strong class="text-xs sm:text-sm font-semibold text-[#0b7a5c] dark:text-[#3fd0a6] tabular-nums mt-0.5 block">Rp {{ number_format($fifoAssetValue, 0, ',', '.') }}</strong>
                         </div>
                     </div>
                 </div>
             </section>
 
             <!-- Kartu Kanan: Rincian Perhitungan Laba Warung & Catat Pengeluaran (Tanpa '+' Ganda) -->
-            <section class="lg:col-span-5 bg-white dark:bg-[#121617] rounded-2xl p-5 border border-[#E2E8F0] dark:border-[#262D30] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none flex flex-col justify-between gap-4">
+            <section class="lg:col-span-5 bg-white dark:bg-[#101d1a] rounded-2xl p-5 border border-[#d7e0df] dark:border-[#27403a] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none flex flex-col justify-between gap-4">
                 <div>
                     <div class="flex items-center justify-between gap-2 mb-3.5">
-                        <h3 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-[#ECEEEF]">
+                        <h3 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-[#e9f3f0]">
                             Rincian Perhitungan Laba Warung
                         </h3>
-                        <span class="px-2.5 py-1 rounded-md bg-teal-50 dark:bg-[#0B3B35] border border-teal-200/80 dark:border-[#165E54] text-[#0F766E] dark:text-teal-300 text-[11px] font-semibold"
+                        <span class="px-2.5 py-1 rounded-md bg-[#eaf7f3] dark:bg-[#0a4c3d] border border-[#bfe6da]/80 dark:border-[#27403a] text-[#0b7a5c] dark:text-[#3fd0a6] text-[11px] font-semibold"
                               x-text="activeTab === 'today' ? 'Hari Ini' : 'Bulan Ini'"></span>
                     </div>
 
                     <!-- Rincian Hari Ini -->
-                    <div x-show="activeTab === 'today'" class="bg-slate-50/80 dark:bg-[#1A1F21] rounded-xl p-4 border border-[#E2E8F0] dark:border-[#262D30] space-y-2.5 text-xs">
+                    <div x-show="activeTab === 'today'" class="bg-slate-50/80 dark:bg-[#16251f] rounded-xl p-4 border border-[#d7e0df] dark:border-[#27403a] space-y-2.5 text-xs">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-slate-600 dark:text-[#8E989E]">Pemasukan kotor penjualan</span>
-                            <strong class="font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums">Rp {{ number_format($todayRevenue, 0, ',', '.') }}</strong>
+                            <span class="text-slate-600 dark:text-[#9fb3ad]">Pemasukan kotor penjualan</span>
+                            <strong class="font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums">Rp {{ number_format($todayRevenue, 0, ',', '.') }}</strong>
                         </div>
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-slate-600 dark:text-[#8E989E]">Modal belanja pasar</span>
+                            <span class="text-slate-600 dark:text-[#9fb3ad]">Modal belanja pasar</span>
                             <strong class="font-medium text-rose-600 dark:text-rose-400 tabular-nums">- Rp {{ number_format($todayPurchases, 0, ',', '.') }}</strong>
                         </div>
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-slate-600 dark:text-[#8E989E]">Biaya operasional (plastik, es, listrik)</span>
+                            <span class="text-slate-600 dark:text-[#9fb3ad]">Biaya operasional (plastik, es, listrik)</span>
                             <strong class="font-medium text-rose-600 dark:text-rose-400 tabular-nums">- Rp {{ number_format($todayOperationalExpenses, 0, ',', '.') }}</strong>
                         </div>
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-slate-600 dark:text-[#8E989E]">Susut barang layu / rusak</span>
+                            <span class="text-slate-600 dark:text-[#9fb3ad]">Susut barang layu / rusak</span>
                             <strong class="font-medium text-rose-600 dark:text-rose-400 tabular-nums">- Rp {{ number_format($todaySpoilage, 0, ',', '.') }}</strong>
                         </div>
-                        <div class="pt-3 border-t border-[#E2E8F0] dark:border-[#262D30] flex items-center justify-between gap-2">
-                            <span class="font-semibold text-slate-900 dark:text-[#ECEEEF]">Keuntungan Bersih Hari Ini</span>
+                        <div class="pt-3 border-t border-[#d7e0df] dark:border-[#27403a] flex items-center justify-between gap-2">
+                            <span class="font-semibold text-slate-900 dark:text-[#e9f3f0]">Keuntungan Bersih Hari Ini</span>
                             <strong class="text-sm font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                                 Rp {{ number_format($todayNetProfit, 0, ',', '.') }}
                             </strong>
@@ -367,21 +367,21 @@
                     </div>
 
                     <!-- Rincian Bulan Ini -->
-                    <div x-show="activeTab === 'this_month'" style="display: none;" class="bg-slate-50/80 dark:bg-[#1A1F21] rounded-xl p-4 border border-[#E2E8F0] dark:border-[#262D30] space-y-2.5 text-xs">
+                    <div x-show="activeTab === 'this_month'" style="display: none;" class="bg-slate-50/80 dark:bg-[#16251f] rounded-xl p-4 border border-[#d7e0df] dark:border-[#27403a] space-y-2.5 text-xs">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-slate-600 dark:text-[#8E989E]">Pemasukan kotor bulan ini</span>
-                            <strong class="font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums">Rp {{ number_format($monthRevenue, 0, ',', '.') }}</strong>
+                            <span class="text-slate-600 dark:text-[#9fb3ad]">Pemasukan kotor bulan ini</span>
+                            <strong class="font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums">Rp {{ number_format($monthRevenue, 0, ',', '.') }}</strong>
                         </div>
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-slate-600 dark:text-[#8E989E]">Modal belanja pasar bulan ini</span>
+                            <span class="text-slate-600 dark:text-[#9fb3ad]">Modal belanja pasar bulan ini</span>
                             <strong class="font-medium text-rose-600 dark:text-rose-400 tabular-nums">- Rp {{ number_format($monthPurchases, 0, ',', '.') }}</strong>
                         </div>
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-slate-600 dark:text-[#8E989E]">Total biaya operasional &amp; susut</span>
+                            <span class="text-slate-600 dark:text-[#9fb3ad]">Total biaya operasional &amp; susut</span>
                             <strong class="font-medium text-rose-600 dark:text-rose-400 tabular-nums">- Rp {{ number_format($monthExpenses, 0, ',', '.') }}</strong>
                         </div>
-                        <div class="pt-3 border-t border-[#E2E8F0] dark:border-[#262D30] flex items-center justify-between gap-2">
-                            <span class="font-semibold text-slate-900 dark:text-[#ECEEEF]">Keuntungan Bersih Bulan Ini</span>
+                        <div class="pt-3 border-t border-[#d7e0df] dark:border-[#27403a] flex items-center justify-between gap-2">
+                            <span class="font-semibold text-slate-900 dark:text-[#e9f3f0]">Keuntungan Bersih Bulan Ini</span>
                             <strong class="text-sm font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                                 Rp {{ number_format($monthNetProfit, 0, ',', '.') }}
                             </strong>
@@ -392,7 +392,7 @@
                 <!-- Tombol Catat Pengeluaran Tanpa Tanda '+' Ganda -->
                 <button type="button"
                         @click="showExpenseModal = true"
-                        class="w-full h-10 px-4 rounded-xl bg-slate-50 dark:bg-[#1A1F21] hover:bg-teal-50/70 dark:hover:bg-[#22282B] text-[#0F766E] dark:text-teal-300 border border-[#CBD5E1] dark:border-[#262D30] hover:border-[#0F766E] dark:hover:border-[#165E54] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+                        class="w-full h-10 px-4 rounded-xl bg-slate-50 dark:bg-[#16251f] hover:bg-[#eaf7f3]/70 dark:hover:bg-[#1d302a] text-[#0b7a5c] dark:text-[#3fd0a6] border border-[#CBD5E1] dark:border-[#27403a] hover:border-[#0f8a6c] dark:hover:border-[#27403a] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
                     <span class="material-symbols-outlined text-[18px]">add_circle</span>
                     <span>Catat Pengeluaran Operasional Warung</span>
                 </button>
@@ -402,24 +402,24 @@
         <!-- ===================================================================
              3. DAFTAR URUTAN PRIORITAS BELANJA PASAR (DESKTOP TABLE + MOBILE CARD LIST)
              =================================================================== -->
-        <section class="bg-white dark:bg-[#121617] rounded-2xl p-5 border border-[#E2E8F0] dark:border-[#262D30] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none flex flex-col gap-4">
+        <section class="bg-white dark:bg-[#101d1a] rounded-2xl p-5 border border-[#d7e0df] dark:border-[#27403a] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none flex flex-col gap-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-teal-50 dark:bg-[#0B3B35] border border-teal-200/70 dark:border-[#165E54] text-[#0F766E] dark:text-teal-300 flex items-center justify-center shrink-0">
+                    <div class="w-9 h-9 rounded-xl bg-[#eaf7f3] dark:bg-[#0a4c3d] border border-[#bfe6da]/70 dark:border-[#27403a] text-[#0b7a5c] dark:text-[#3fd0a6] flex items-center justify-center shrink-0">
                         <span class="material-symbols-outlined text-[19px]">checklist</span>
                     </div>
                     <div>
-                        <h2 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-[#ECEEEF]">
+                        <h2 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-[#e9f3f0]">
                             Urutan Prioritas Belanja Pasar Besok Pagi
                         </h2>
-                        <p class="text-xs text-slate-500 dark:text-[#8E989E]">
+                        <p class="text-xs text-slate-500 dark:text-[#9fb3ad]">
                             Daftar barang prioritas tertinggi berdasarkan kondisi stok, kecepatan laku, tingkat prioritas, dan saran jumlah beli
                         </p>
                     </div>
                 </div>
 
                 <a href="{{ route('spk.index') }}"
-                   class="h-9 px-3.5 rounded-xl bg-[#0F766E] hover:bg-[#0D9488] dark:bg-[#0D463F] dark:hover:bg-[#11584F] border border-[#0F766E] dark:border-[#165E54] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors self-start sm:self-center shrink-0">
+                   class="h-9 px-3.5 rounded-xl bg-[#0f8a6c] hover:bg-[#0c725a] dark:bg-[#0b5946] dark:hover:bg-[#0b5946] border border-[#0f8a6c] dark:border-[#27403a] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors self-start sm:self-center shrink-0">
                     <span>Lihat Semua Prioritas</span>
                     <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
                 </a>
@@ -443,20 +443,20 @@
                         $dailySpeed = (float) ($item->avg_daily_demand ?? (($item->sold_qty ?? 0) > 0 ? round(($item->sold_qty ?? 0) / 30, 1) : ($item->popularity_score ?? 3)));
                         $viScore = (float) ($item->saw_score_exact ?? $item->saw_score ?? 0);
                     @endphp
-                    <div class="p-3.5 rounded-xl bg-slate-50/80 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] flex flex-col gap-2.5">
+                    <div class="p-3.5 rounded-xl bg-slate-50/80 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] flex flex-col gap-2.5">
                         <div class="flex items-start justify-between gap-2.5">
                             <div class="flex items-center gap-3 min-w-0">
-                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-[#0F766E] dark:bg-[#0D463F] border border-[#0F766E] dark:border-[#165E54] text-white font-semibold text-xs tabular-nums shrink-0">
+                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-[#0f8a6c] dark:bg-[#0b5946] border border-[#0f8a6c] dark:border-[#27403a] text-white font-semibold text-xs tabular-nums shrink-0">
                                     #{{ $itemRank }}
                                 </span>
                                 <img src="{{ $itemImgUrl }}"
                                      alt="{{ $itemName }}"
                                      loading="lazy"
                                      onerror="this.onerror=null;this.src='{{ asset('images/commodities/default-commodity.svg') }}';"
-                                     class="w-11 h-11 shrink-0 rounded-lg object-cover border border-[#E2E8F0] dark:border-[#262D30] bg-white dark:bg-[#121617]" />
+                                     class="w-11 h-11 shrink-0 rounded-lg object-cover border border-[#d7e0df] dark:border-[#27403a] bg-white dark:bg-[#101d1a]" />
                                 <div class="min-w-0">
-                                    <h3 class="text-sm font-semibold text-slate-900 dark:text-[#ECEEEF] leading-snug break-words">{{ $itemName }}</h3>
-                                    <span class="text-[11px] text-slate-500 dark:text-[#8E989E] block truncate">{{ $itemKategori }}</span>
+                                    <h3 class="text-sm font-semibold text-slate-900 dark:text-[#e9f3f0] leading-snug break-words">{{ $itemName }}</h3>
+                                    <span class="text-[11px] text-slate-500 dark:text-[#9fb3ad] block truncate">{{ $itemKategori }}</span>
                                 </div>
                             </div>
                         </div>
@@ -473,7 +473,7 @@
                                     <span>Menipis ({{ number_format($itemCurrentStock, $itemCurrentStock == (int) $itemCurrentStock ? 0 : 1, ',', '.') }} {{ $itemUnit }})</span>
                                 </span>
                             @else
-                                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-[#0B3B35] text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-[#165E54] text-[11px] font-semibold">
+                                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-[#0a4c3d] text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-[#27403a] text-[11px] font-semibold">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                     <span>Aman ({{ number_format($itemCurrentStock, $itemCurrentStock == (int) $itemCurrentStock ? 0 : 1, ',', '.') }} {{ $itemUnit }})</span>
                                 </span>
@@ -486,13 +486,13 @@
                             @endif
                         </div>
 
-                        <div class="pt-2 border-t border-[#E2E8F0] dark:border-[#262D30] flex items-center justify-between gap-2 text-xs">
-                            <div class="flex flex-col gap-0.5 text-[11px] text-slate-600 dark:text-[#8E989E]">
-                                <span>Laku: <strong class="font-semibold text-slate-800 dark:text-[#ECEEEF] tabular-nums">&plusmn; {{ number_format(max(1, $dailySpeed), 0, ',', '.') }} {{ $itemUnit }}/hari</strong></span>
-                                <span>Tingkat Prioritas: <strong class="font-semibold text-[#0F766E] dark:text-teal-300 tabular-nums">{{ round($viScore * 100) }} / 100</strong></span>
+                        <div class="pt-2 border-t border-[#d7e0df] dark:border-[#27403a] flex items-center justify-between gap-2 text-xs">
+                            <div class="flex flex-col gap-0.5 text-[11px] text-slate-600 dark:text-[#9fb3ad]">
+                                <span>Laku: <strong class="font-semibold text-slate-800 dark:text-[#e9f3f0] tabular-nums">&plusmn; {{ number_format(max(1, $dailySpeed), 0, ',', '.') }} {{ $itemUnit }}/hari</strong></span>
+                                <span>Tingkat Prioritas: <strong class="font-semibold text-[#0b7a5c] dark:text-[#3fd0a6] tabular-nums">{{ round($viScore * 100) }} / 100</strong></span>
                             </div>
 
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#0F766E] dark:bg-[#0D463F] border border-[#0F766E] dark:border-[#165E54] text-white font-semibold text-xs tabular-nums shrink-0">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#0f8a6c] dark:bg-[#0b5946] border border-[#0f8a6c] dark:border-[#27403a] text-white font-semibold text-xs tabular-nums shrink-0">
                                 Beli +{{ number_format($itemRestockQty, 0, ',', '.') }} {{ $itemUnit }}
                             </span>
                         </div>
@@ -501,10 +501,10 @@
             </div>
 
             <!-- Desktop Table -->
-            <div class="hidden md:block overflow-x-auto rounded-xl border border-[#E2E8F0] dark:border-[#262D30]">
+            <div class="hidden md:block overflow-x-auto rounded-xl border border-[#d7e0df] dark:border-[#27403a]">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="border-b border-[#E2E8F0] dark:border-[#262D30] text-xs font-semibold text-slate-600 dark:text-[#8E989E] bg-slate-50 dark:bg-[#1A1F21]">
+                        <tr class="border-b border-[#d7e0df] dark:border-[#27403a] text-xs font-semibold text-slate-600 dark:text-[#9fb3ad] bg-slate-50 dark:bg-[#16251f]">
                             <th class="px-4 py-3 w-16 align-middle">Urutan</th>
                             <th class="px-4 py-3 align-middle">Nama Barang</th>
                             <th class="px-4 py-3 align-middle">Status Stok</th>
@@ -513,7 +513,7 @@
                             <th class="px-4 py-3 text-right align-middle">Saran Beli</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#E2E8F0] dark:divide-[#262D30] text-xs">
+                    <tbody class="divide-y divide-[#d7e0df] dark:divide-[#27403a] text-xs">
                         @foreach($topSawItems as $item)
                             @php
                                 $itemName = $item->name ?? $item->nama_barang ?? '-';
@@ -530,9 +530,9 @@
                                 $dailySpeed = (float) ($item->avg_daily_demand ?? (($item->sold_qty ?? 0) > 0 ? round(($item->sold_qty ?? 0) / 30, 1) : ($item->popularity_score ?? 3)));
                                 $viScore = (float) ($item->saw_score_exact ?? $item->saw_score ?? 0);
                             @endphp
-                            <tr class="hover:bg-slate-50/80 dark:hover:bg-[#1A1F21]/65 transition-colors">
+                            <tr class="hover:bg-slate-50/80 dark:hover:bg-[#16251f]/65 transition-colors">
                                 <td class="px-4 py-3 align-middle whitespace-nowrap">
-                                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-[#0F766E] dark:bg-[#0D463F] border border-[#0F766E] dark:border-[#165E54] text-white font-semibold text-xs tabular-nums">
+                                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-[#0f8a6c] dark:bg-[#0b5946] border border-[#0f8a6c] dark:border-[#27403a] text-white font-semibold text-xs tabular-nums">
                                         #{{ $itemRank }}
                                     </span>
                                 </td>
@@ -542,10 +542,10 @@
                                              alt="{{ $itemName }}"
                                              loading="lazy"
                                              onerror="this.onerror=null;this.src='{{ asset('images/commodities/default-commodity.svg') }}';"
-                                             class="w-10 h-10 shrink-0 rounded-lg overflow-hidden object-cover object-center border border-[#E2E8F0] dark:border-[#262D30] bg-slate-100 dark:bg-[#1A1F21] block" />
+                                             class="w-10 h-10 shrink-0 rounded-lg overflow-hidden object-cover object-center border border-[#d7e0df] dark:border-[#27403a] bg-slate-100 dark:bg-[#16251f] block" />
                                         <div class="flex flex-col min-w-0">
-                                            <span class="font-semibold text-sm text-slate-900 dark:text-[#ECEEEF] leading-snug break-words">{{ $itemName }}</span>
-                                            <span class="text-[11px] text-slate-500 dark:text-[#8E989E]">{{ $itemKategori }}</span>
+                                            <span class="font-semibold text-sm text-slate-900 dark:text-[#e9f3f0] leading-snug break-words">{{ $itemName }}</span>
+                                            <span class="text-[11px] text-slate-500 dark:text-[#9fb3ad]">{{ $itemKategori }}</span>
                                         </div>
                                     </div>
                                 </td>
@@ -562,7 +562,7 @@
                                                 <span>Menipis ({{ number_format($itemCurrentStock, $itemCurrentStock == (int) $itemCurrentStock ? 0 : 1, ',', '.') }} {{ $itemUnit }})</span>
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-[#0B3B35] text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-[#165E54] text-[11px] font-semibold whitespace-nowrap">
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-[#0a4c3d] text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-[#27403a] text-[11px] font-semibold whitespace-nowrap">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
                                                 <span>Aman ({{ number_format($itemCurrentStock, $itemCurrentStock == (int) $itemCurrentStock ? 0 : 1, ',', '.') }} {{ $itemUnit }})</span>
                                             </span>
@@ -575,14 +575,14 @@
                                         @endif
                                     </div>
                                 </td>
-                                <td class="px-4 py-3 align-middle whitespace-nowrap font-medium text-slate-700 dark:text-[#ECEEEF] tabular-nums">
+                                <td class="px-4 py-3 align-middle whitespace-nowrap font-medium text-slate-700 dark:text-[#e9f3f0] tabular-nums">
                                     &plusmn; {{ number_format(max(1, $dailySpeed), 0, ',', '.') }} {{ $itemUnit }} / hari
                                 </td>
-                                <td class="px-4 py-3 text-right align-middle whitespace-nowrap font-semibold text-[#0F766E] dark:text-teal-300 tabular-nums">
+                                <td class="px-4 py-3 text-right align-middle whitespace-nowrap font-semibold text-[#0b7a5c] dark:text-[#3fd0a6] tabular-nums">
                                     {{ round($viScore * 100) }} / 100
                                 </td>
                                 <td class="px-4 py-3 text-right align-middle whitespace-nowrap">
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-teal-50 dark:bg-[#0B3B35] border border-teal-200/80 dark:border-[#165E54] text-[#0F766E] dark:text-teal-300 font-semibold text-xs tabular-nums">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-[#eaf7f3] dark:bg-[#0a4c3d] border border-[#bfe6da]/80 dark:border-[#27403a] text-[#0b7a5c] dark:text-[#3fd0a6] font-semibold text-xs tabular-nums">
                                         Beli +{{ number_format($itemRestockQty, 0, ',', '.') }} {{ $itemUnit }}
                                     </span>
                                 </td>
@@ -596,17 +596,17 @@
         <!-- ===================================================================
              4. RIWAYAT PENGELUARAN OPERASIONAL WARUNG
              =================================================================== -->
-        <section class="bg-white dark:bg-[#121617] rounded-2xl p-5 border border-[#E2E8F0] dark:border-[#262D30] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none flex flex-col gap-4">
+        <section class="bg-white dark:bg-[#101d1a] rounded-2xl p-5 border border-[#d7e0df] dark:border-[#27403a] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none flex flex-col gap-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] text-slate-600 dark:text-[#ECEEEF] flex items-center justify-center shrink-0">
+                    <div class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] text-slate-600 dark:text-[#e9f3f0] flex items-center justify-center shrink-0">
                         <span class="material-symbols-outlined text-[19px]">receipt_long</span>
                     </div>
                     <div>
-                        <h2 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-[#ECEEEF]">
+                        <h2 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-[#e9f3f0]">
                             Catatan Biaya Operasional &amp; Susut Barang
                         </h2>
-                        <p class="text-xs text-slate-500 dark:text-[#8E989E]">
+                        <p class="text-xs text-slate-500 dark:text-[#9fb3ad]">
                             Pengeluaran plastik kresek, es batu, listrik, bensin pasar, dan susut barang
                         </p>
                     </div>
@@ -616,13 +616,13 @@
             <!-- Mobile Card List -->
             <div class="block md:hidden space-y-2.5">
                 @forelse($recentExpenses as $exp)
-                    <div class="p-3.5 rounded-xl bg-slate-50/80 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] flex flex-col gap-1.5">
+                    <div class="p-3.5 rounded-xl bg-slate-50/80 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] flex flex-col gap-1.5">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 flex-wrap min-w-0">
-                                <span class="text-[11px] font-medium text-slate-500 dark:text-[#8E989E] tabular-nums whitespace-nowrap">
+                                <span class="text-[11px] font-medium text-slate-500 dark:text-[#9fb3ad] tabular-nums whitespace-nowrap">
                                     {{ Carbon\Carbon::parse($exp->expense_date ?? $exp->created_at ?? now())->translatedFormat('d M Y') }}
                                 </span>
-                                <span class="px-2 py-0.5 rounded-md bg-white dark:bg-[#121617] border border-[#E2E8F0] dark:border-[#262D30] text-slate-700 dark:text-[#ECEEEF] text-[10px] font-medium">
+                                <span class="px-2 py-0.5 rounded-md bg-white dark:bg-[#101d1a] border border-[#d7e0df] dark:border-[#27403a] text-slate-700 dark:text-[#e9f3f0] text-[10px] font-medium">
                                     {{ $exp->category ?? 'Operasional' }}
                                 </span>
                             </div>
@@ -630,47 +630,47 @@
                                 Rp {{ number_format((float) ($exp->amount ?? 0), 0, ',', '.') }}
                             </span>
                         </div>
-                        <p class="text-xs text-slate-800 dark:text-[#ECEEEF] leading-snug">
+                        <p class="text-xs text-slate-800 dark:text-[#e9f3f0] leading-snug">
                             {{ $exp->description ?? '-' }}
                         </p>
                     </div>
                 @empty
-                    <div class="py-6 text-center text-xs text-slate-500 dark:text-[#8E989E]">
+                    <div class="py-6 text-center text-xs text-slate-500 dark:text-[#9fb3ad]">
                         Belum ada catatan biaya operasional.
                     </div>
                 @endforelse
             </div>
 
             <!-- Desktop Table -->
-            <div class="hidden md:block overflow-x-auto rounded-xl border border-[#E2E8F0] dark:border-[#262D30]">
+            <div class="hidden md:block overflow-x-auto rounded-xl border border-[#d7e0df] dark:border-[#27403a]">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="border-b border-[#E2E8F0] dark:border-[#262D30] bg-slate-50 dark:bg-[#1A1F21] text-xs font-semibold text-slate-600 dark:text-[#8E989E]">
+                        <tr class="border-b border-[#d7e0df] dark:border-[#27403a] bg-slate-50 dark:bg-[#16251f] text-xs font-semibold text-slate-600 dark:text-[#9fb3ad]">
                             <th class="py-3 px-4 w-36">Tanggal</th>
                             <th class="py-3 px-4 w-48">Kategori</th>
                             <th class="py-3 px-4">Keterangan</th>
                             <th class="py-3 px-4 text-right w-40">Nominal</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#E2E8F0] dark:divide-[#262D30] text-xs">
+                    <tbody class="divide-y divide-[#d7e0df] dark:divide-[#27403a] text-xs">
                         @forelse($recentExpenses as $exp)
-                            <tr class="hover:bg-slate-50/80 dark:hover:bg-[#1A1F21]/65 transition-colors">
-                                <td class="py-3 px-4 font-medium text-slate-600 dark:text-[#8E989E] whitespace-nowrap tabular-nums">
+                            <tr class="hover:bg-slate-50/80 dark:hover:bg-[#16251f]/65 transition-colors">
+                                <td class="py-3 px-4 font-medium text-slate-600 dark:text-[#9fb3ad] whitespace-nowrap tabular-nums">
                                     {{ Carbon\Carbon::parse($exp->expense_date ?? $exp->created_at ?? now())->translatedFormat('d M Y') }}
                                 </td>
                                 <td class="py-3 px-4">
-                                    <span class="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] text-slate-700 dark:text-[#ECEEEF] text-[11px] font-medium">
+                                    <span class="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] text-slate-700 dark:text-[#e9f3f0] text-[11px] font-medium">
                                         {{ $exp->category ?? 'Operasional' }}
                                     </span>
                                 </td>
-                                <td class="py-3 px-4 text-slate-900 dark:text-[#ECEEEF] font-medium">{{ $exp->description ?? '-' }}</td>
+                                <td class="py-3 px-4 text-slate-900 dark:text-[#e9f3f0] font-medium">{{ $exp->description ?? '-' }}</td>
                                 <td class="py-3 px-4 text-right font-semibold text-rose-600 dark:text-rose-400 tabular-nums whitespace-nowrap">
                                     Rp {{ number_format((float) ($exp->amount ?? 0), 0, ',', '.') }}
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="py-8 text-center text-xs text-slate-500 dark:text-[#8E989E]">
+                                <td colspan="4" class="py-8 text-center text-xs text-slate-500 dark:text-[#9fb3ad]">
                                     Belum ada catatan biaya operasional.
                                 </td>
                             </tr>
@@ -693,13 +693,13 @@
              style="display: none;"
              class="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
             <div @click.away="showExpenseModal = false"
-                 class="bg-white dark:bg-[#121617] rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.75)] border border-[#E2E8F0] dark:border-[#262D30]">
-                <div class="flex items-center justify-between pb-3 border-b border-[#E2E8F0] dark:border-[#262D30]">
+                 class="bg-white dark:bg-[#101d1a] rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.75)] border border-[#d7e0df] dark:border-[#27403a]">
+                <div class="flex items-center justify-between pb-3 border-b border-[#d7e0df] dark:border-[#27403a]">
                     <div>
-                        <span class="text-xs font-medium text-[#0F766E] dark:text-teal-400">Biaya Operasional Warung</span>
-                        <h3 class="text-base font-semibold text-slate-900 dark:text-[#ECEEEF]">Catat Pengeluaran Baru</h3>
+                        <span class="text-xs font-medium text-[#0b7a5c] dark:text-[#3fd0a6]">Biaya Operasional Warung</span>
+                        <h3 class="text-base font-semibold text-slate-900 dark:text-[#e9f3f0]">Catat Pengeluaran Baru</h3>
                     </div>
-                    <button type="button" @click="showExpenseModal = false" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#1A1F21] border border-transparent dark:border-[#262D30] flex items-center justify-center text-slate-500 dark:text-[#8E989E] hover:text-slate-800 dark:hover:text-[#ECEEEF] cursor-pointer transition-colors">
+                    <button type="button" @click="showExpenseModal = false" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#16251f] border border-transparent dark:border-[#27403a] flex items-center justify-center text-slate-500 dark:text-[#9fb3ad] hover:text-slate-800 dark:hover:text-[#e9f3f0] cursor-pointer transition-colors">
                         <span class="material-symbols-outlined text-[18px]">close</span>
                     </button>
                 </div>
@@ -708,9 +708,9 @@
                     @csrf
                     <input type="hidden" name="expense_date" value="{{ now()->toDateString() }}">
                     <div>
-                        <label class="block text-xs font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">Kategori Pengeluaran</label>
+                        <label class="block text-xs font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">Kategori Pengeluaran</label>
                         <select name="category" required
-                                class="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3 text-xs font-medium text-slate-900 dark:text-[#ECEEEF] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/35 focus:border-[#0F766E]">
+                                class="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3 text-xs font-medium text-slate-900 dark:text-[#e9f3f0] focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]">
                             <option value="Plastik & Kemasan">Plastik Kresek &amp; Kemasan</option>
                             <option value="Es Batu & Pendingin">Es Batu &amp; Pendingin</option>
                             <option value="Transportasi Pasar">Bensin / Ongkos Angkut Pasar</option>
@@ -720,25 +720,25 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">Nominal Biaya</label>
+                        <label class="block text-xs font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">Nominal Biaya</label>
                         <div class="relative flex items-center">
-                            <span class="pointer-events-none absolute left-3 text-xs font-semibold text-slate-400 dark:text-[#8E989E] select-none">Rp</span>
+                            <span class="pointer-events-none absolute left-3 text-xs font-semibold text-slate-400 dark:text-[#9fb3ad] select-none">Rp</span>
                             <input type="number" name="amount" min="500" step="500" placeholder="25000" required
-                                   class="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] pl-10 pr-3.5 text-sm font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums placeholder:text-slate-400 dark:placeholder:text-[#8E989E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/35 focus:border-[#0F766E]" />
+                                   class="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] pl-10 pr-3.5 text-sm font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums placeholder:text-slate-400 dark:placeholder:text-[#9fb3ad] focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]" />
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">Keterangan Singkat</label>
+                        <label class="block text-xs font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">Keterangan Singkat</label>
                         <input type="text" name="description" placeholder="Contoh: Beli 3 pak plastik kresek & es batu" required
-                               class="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3.5 text-xs font-medium text-slate-900 dark:text-[#ECEEEF] placeholder:text-slate-400 dark:placeholder:text-[#8E989E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/35 focus:border-[#0F766E]" />
+                               class="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3.5 text-xs font-medium text-slate-900 dark:text-[#e9f3f0] placeholder:text-slate-400 dark:placeholder:text-[#9fb3ad] focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]" />
                     </div>
 
                     <div class="flex items-center justify-end gap-2 pt-2">
-                        <button type="button" @click="showExpenseModal = false" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] hover:bg-slate-200 dark:hover:bg-[#22282B] text-xs font-medium text-slate-700 dark:text-[#8E989E] hover:text-slate-900 dark:hover:text-[#ECEEEF] cursor-pointer transition-colors">
+                        <button type="button" @click="showExpenseModal = false" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] hover:bg-slate-200 dark:hover:bg-[#1d302a] text-xs font-medium text-slate-700 dark:text-[#9fb3ad] hover:text-slate-900 dark:hover:text-[#e9f3f0] cursor-pointer transition-colors">
                             Batal
                         </button>
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D9488] dark:bg-[#0D463F] dark:hover:bg-[#11584F] border border-[#0F766E] dark:border-[#165E54] text-white text-xs font-semibold cursor-pointer transition-colors">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-[#0f8a6c] hover:bg-[#0c725a] dark:bg-[#0b5946] dark:hover:bg-[#0b5946] border border-[#0f8a6c] dark:border-[#27403a] text-white text-xs font-semibold cursor-pointer transition-colors">
                             Simpan Pengeluaran
                         </button>
                     </div>

@@ -354,7 +354,7 @@ class GeminiService
     public function chatAssistant(string $userMessage, array $context): string
     {
         $isOwner = (bool) ($context['is_owner'] ?? true);
-        $roleLabel = (string) ($context['user_role_label'] ?? ($isOwner ? 'Owner Warung' : 'Staf Gudang'));
+        $roleLabel = (string) ($context['user_role_label'] ?? ($isOwner ? 'Owner Warung' : 'Karyawan'));
 
         $habisList = !empty($context['habis_items'])
             ? implode(', ', $context['habis_items'])
@@ -390,10 +390,10 @@ class GeminiService
                 . "- Estimasi Laba Bersih Hari Ini: Rp {$untungFormatted}\n\n";
             $rbacGuide = "- Pengguna saat ini adalah **{$roleLabel}**, sehingga kamu boleh membahas omzet, laba bersih, dan strategi keuangan warung secara lengkap.\n";
         } else {
-            $financeSection = "1. HAK AKSES PENGGUNA SAAT INI: STAF GUDANG (NON-OWNER)\n"
+            $financeSection = "1. HAK AKSES PENGGUNA SAAT INI: KARYAWAN (NON-OWNER)\n"
                 . "- Data omzet penjualan, pengeluaran operasional, harga modal rahasia (HPP), dan laba/untung bersih warung TIDAK DISERTAKAN karena bersifat rahasia khusus Owner.\n\n";
             $rbacGuide = "- ATURAN KEAMANAN ROLE (WAJIB DIPATUHI): Pengguna saat ini adalah **{$roleLabel}** (bukan Owner). Jika pengguna menanyakan omzet, total pendapatan, harga modal rahasia (HPP), biaya operasional, atau laba/untung bersih warung, TOLAK DENGAN SOPAN dan jelaskan bahwa informasi keuangan tersebut khusus untuk Owner Warung, lalu tawarkan bantuan seputar cek stok rak, barang sisa kemarin, atau urutan barang yang perlu dibeli.\n"
-                . "- DILARANG menebak, mengarang, atau menyebutkan angka Rupiah omzet maupun laba bersih kepada Staf Gudang.\n";
+                . "- DILARANG menebak, mengarang, atau menyebutkan angka Rupiah omzet maupun laba bersih kepada Karyawan.\n";
         }
 
         $systemInstruction = "Kamu adalah Falah (Tanya Stokku AI), asisten AI pintar berbasis Google Gemini untuk Warung Sembako & Sayur Adijaya (STOKKU ERP).\n"

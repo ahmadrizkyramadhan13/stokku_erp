@@ -29,7 +29,7 @@
                 <input type="text"
                        x-model="searchQuery"
                        placeholder="Cari barang etalase..."
-                       class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:bg-white dark:text-slate-100">
+                       class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0f8a6c] focus:bg-white dark:text-slate-100">
             </div>
         </section>
 
@@ -95,7 +95,7 @@
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                 <button type="button"
                         @click="selectedCategory = 'ALL'"
-                        :class="selectedCategory === 'ALL' ? 'bg-[#0D9488] text-white shadow-xs' : 'bg-[#F1F5F9] text-[#475569] hover:text-[#0F172A]'"
+                        :class="selectedCategory === 'ALL' ? 'bg-[#0f8a6c] text-white shadow-xs' : 'bg-[#F1F5F9] text-[#475569] hover:text-[#0F172A]'"
                         class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer">
                     Semua ({{ $menus->count() }})
                 </button>
@@ -112,7 +112,7 @@
                     @endphp
                     <button type="button"
                             @click="selectedCategory = @js($catKey)"
-                            :class="selectedCategory === @js($catKey) ? 'bg-[#0D9488] text-white shadow-xs' : 'bg-[#F1F5F9] text-[#475569] hover:text-[#0F172A]'"
+                            :class="selectedCategory === @js($catKey) ? 'bg-[#0f8a6c] text-white shadow-xs' : 'bg-[#F1F5F9] text-[#475569] hover:text-[#0F172A]'"
                             class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer">
                         {{ $meta['tab'] }} ({{ $catCount }})
                     </button>
@@ -151,7 +151,7 @@
                                 @click="toggleSection(@js($catKey))"
                                 class="w-full p-4 sm:px-5 bg-[#F8FAFC] hover:bg-slate-100/80 flex items-center justify-between gap-3 text-left transition cursor-pointer border-b border-slate-200/70">
                             <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-10 h-10 rounded-xl bg-[#0D9488]/10 text-[#0D9488] flex items-center justify-center shrink-0 font-extrabold text-xs">
+                                <div class="w-10 h-10 rounded-xl bg-[#0f8a6c]/10 text-[#0b7a5c] flex items-center justify-center shrink-0 font-extrabold text-xs">
                                     {{ $meta['code'] }}
                                 </div>
                                 <div class="min-w-0">
@@ -166,7 +166,7 @@
                             </div>
 
                             <span class="material-symbols-outlined text-[22px] text-[#64748B] transition-transform duration-200 shrink-0"
-                                  :class="isSectionOpen(@js($catKey)) ? 'rotate-180 text-[#0D9488]' : ''">
+                                  :class="isSectionOpen(@js($catKey)) ? 'rotate-180 text-[#0b7a5c]' : ''">
                                 expand_more
                             </span>
                         </button>
@@ -209,7 +209,7 @@
                                         <div class="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-100 text-xs">
                                             <div>
                                                 <span class="text-[10px] font-semibold text-[#64748B] block">Stok Etalase Siap Jual:</span>
-                                                <span class="font-extrabold {{ $menu->current_stock > 0 ? 'text-[#0D9488]' : 'text-[#0F172A]' }} text-sm tabular-nums">
+                                                <span class="font-extrabold {{ $menu->current_stock > 0 ? 'text-[#0b7a5c]' : 'text-[#0F172A]' }} text-sm tabular-nums">
                                                     {{ $menu->current_stock }} {{ $saleUnit }}
                                                 </span>
                                             </div>
@@ -234,7 +234,7 @@
                                         <button type="button"
                                             @click="openProduction({{ $menu->id }}, @js($menu->name), {{ $capacity }}, @js($saleUnit))"
                                             {{ $capacity == 0 ? 'disabled' : '' }}
-                                            class="flex-1 {{ $capacity > 0 ? 'bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-xs cursor-pointer' : 'bg-slate-200 text-slate-400 cursor-not-allowed' }} py-2 px-2.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition-colors">
+                                            class="flex-1 {{ $capacity > 0 ? 'bg-[#0f8a6c] hover:bg-[#0c725a] text-white shadow-xs cursor-pointer' : 'bg-slate-200 text-slate-400 cursor-not-allowed' }} py-2 px-2.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition-colors">
                                             <span class="material-symbols-outlined text-[15px]">add_circle</span>
                                             <span>Tambah Stok</span>
                                         </button>
@@ -267,7 +267,7 @@
                 </button>
 
                 <h3 class="text-lg font-extrabold text-[#0F172A] mb-0.5 dark:text-slate-100">Kemas Ulang ke Etalase</h3>
-                <p class="text-xs text-[#0D9488] font-bold mb-4" x-text="selectedMenuName"></p>
+                <p class="text-xs text-[#0b7a5c] font-bold mb-4" x-text="selectedMenuName"></p>
 
                 <form action="{{ route('inventory.produce') }}" method="POST">
                     @csrf
@@ -292,12 +292,12 @@
                                 min="1"
                                 :max="maxCapacity"
                                 required
-                                class="w-full text-lg border border-slate-200 bg-[#F8FAFC] rounded-xl focus:ring-2 focus:ring-[#0D9488] font-black p-3 text-center text-[#0D9488]"
+                                class="w-full text-lg border border-slate-200 bg-[#F8FAFC] rounded-xl focus:ring-2 focus:ring-[#0f8a6c] font-black p-3 text-center text-[#0b7a5c]"
                                 placeholder="0">
                         </div>
                         <div class="pt-1">
                             <button type="submit"
-                                class="w-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-bold py-3 rounded-xl shadow-md shadow-teal-600/20 active:scale-95 transition-transform cursor-pointer">
+                                class="w-full bg-[#0f8a6c] hover:bg-[#0c725a] text-white font-bold py-3 rounded-xl shadow-md shadow-[#0f8a6c]/20 active:scale-95 transition-transform cursor-pointer">
                                 Simpan &amp; Potong Stok Gudang
                             </button>
                         </div>
@@ -345,7 +345,7 @@
                                 min="0"
                                 name="actual_stock"
                                 required
-                                class="w-full text-sm border border-slate-200 bg-[#F8FAFC] rounded-xl focus:ring-2 focus:ring-[#0D9488] font-bold p-2.5 text-[#DC2626]"
+                                class="w-full text-sm border border-slate-200 bg-[#F8FAFC] rounded-xl focus:ring-2 focus:ring-[#0f8a6c] font-bold p-2.5 text-[#DC2626]"
                                 placeholder="Masukkan jumlah fisik layak jual">
                             <p class="text-[10px] text-slate-500 mt-1 leading-tight dark:text-slate-400">
                                 Jika terdapat barang busuk/rusak di etalase, sistem otomatis mencatat selisihnya sebagai kerugian susut.
@@ -359,7 +359,7 @@
                                 type="text"
                                 name="reason"
                                 required
-                                class="w-full text-sm border border-slate-200 bg-[#F8FAFC] rounded-xl focus:ring-2 focus:ring-[#0D9488] font-medium p-2.5"
+                                class="w-full text-sm border border-slate-200 bg-[#F8FAFC] rounded-xl focus:ring-2 focus:ring-[#0f8a6c] font-medium p-2.5"
                                 placeholder="Contoh: Layu sore hari, kemasan bocor, susut timbangan">
                         </div>
                         <div class="pt-1">

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" id="theme-color-meta" content="#0D9488">
+    <meta name="theme-color" id="theme-color-meta" content="#14977a">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -17,7 +17,7 @@
         (function () {
             var updateGuestThemeColor = function () {
                 var isDark = document.documentElement.classList.contains('dark');
-                var color = isDark ? '#0D463F' : '#0D9488';
+                var color = isDark ? '#0b5946' : '#14977a';
                 var meta = document.getElementById('theme-color-meta');
                 if (meta) meta.setAttribute('content', color);
                 document.documentElement.style.backgroundColor = color;
@@ -56,7 +56,8 @@
 
     <!-- PWA Configuration -->
     <link rel="manifest" href="{{ asset('manifest.json') }}">
-    <link rel="apple-touch-icon" href="{{ asset('logo-192.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-stokku-icon.png') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo-stokku-icon.png') }}?v=2">
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
@@ -65,7 +66,7 @@
       }
     </script>
 </head>
-<body class="bg-[#EEF2F6] dark:bg-[#0B0E0F] font-sans text-slate-900 dark:text-slate-100 antialiased selection:bg-[#0D9488] selection:text-white min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 transition-colors duration-200">
+<body class="bg-[#f4f8f8] dark:bg-[#0a1412] font-sans text-slate-900 dark:text-slate-100 antialiased selection:bg-[#0f8a6c] selection:text-white min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 transition-colors duration-200">
     {{ $slot }}
 </body>
 </html>

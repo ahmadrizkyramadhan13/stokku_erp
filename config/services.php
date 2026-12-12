@@ -37,7 +37,7 @@ return [
 
     // STOKKU ERP: nomor WA Owner default untuk laporan tutup warung (wa.me direct link)
     'stokku' => [
-        'owner_wa' => env('OWNER_WA_NUMBER', '6281234567890'),
+        'owner_wa' => env('OWNER_WA_NUMBER', ''),
     ],
 
     // Google Gemini 2.5 Flash AI Service

@@ -9,7 +9,7 @@
                     <span class="material-symbols-outlined">arrow_back</span>
                 </a>
                 <div>
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-50 text-[#0D9488] border border-slate-200 text-[11px] font-bold mb-1">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#eaf7f3] text-[#0b7a5c] border border-slate-200 text-[11px] font-bold mb-1">
                         Regresi Linier Permintaan • Confidence Score {{ $dataScore['score_percent'] ?? 80 }}%
                     </div>
                     <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-[#0F172A] dark:text-slate-100">Prediksi Permintaan Komoditas Warung</h1>
@@ -20,7 +20,7 @@
             </div>
             <div class="flex items-center gap-2 shrink-0">
                 <a href="{{ route('spk.index') }}"
-                    class="px-3.5 py-2.5 rounded-xl bg-[#0D9488] text-white font-extrabold text-xs shadow-xs hover:bg-[#0F766E] inline-flex items-center gap-1.5">
+                    class="px-3.5 py-2.5 rounded-xl bg-[#0f8a6c] text-white font-extrabold text-xs shadow-xs hover:bg-[#0c725a] inline-flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[16px]">calculate</span>
                     Ke Prioritas Belanja
                 </a>
@@ -29,7 +29,7 @@
 
         {{-- Status Confidence Score --}}
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex items-start gap-3">
-            <div class="w-10 h-10 rounded-2xl bg-teal-50 text-[#0D9488] flex items-center justify-center shrink-0">
+            <div class="w-10 h-10 rounded-2xl bg-[#eaf7f3] text-[#0b7a5c] flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined">insights</span>
             </div>
             <div>
@@ -61,7 +61,7 @@
                 <button type="button"
                         @click="generatePrediksiInsight()"
                         :disabled="isGeneratingPrediksi"
-                        class="py-2.5 px-5 rounded-2xl bg-gradient-to-r from-[#0D9488] to-[#0F766E] hover:opacity-95 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-teal-500/30 flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer disabled:opacity-50 shrink-0">
+                        class="py-2.5 px-5 rounded-2xl bg-gradient-to-br from-[#14977a] to-[#0c725a] hover:opacity-95 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-[#14977a]/30 flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer disabled:opacity-50 shrink-0">
                     <template x-if="isGeneratingPrediksi">
                         <span class="flex items-center gap-2">
                             <svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
@@ -81,15 +81,15 @@
             </div>
 
             <!-- Kontainer Hasil Interpretasi AI Regresi -->
-            <div x-show="prediksiInsight" x-cloak class="p-5 rounded-2xl bg-white dark:bg-slate-950 border border-teal-200 dark:border-teal-900/60 shadow-inner">
+            <div x-show="prediksiInsight" x-cloak class="p-5 rounded-2xl bg-white dark:bg-slate-950 border border-[#bfe6da] dark:border-[#0a4c3d]/60 shadow-inner">
                 <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
                     <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-[18px] text-teal-600">verified</span>
+                        <span class="material-symbols-outlined text-[18px] text-[#0b7a5c]">verified</span>
                         <span class="text-xs font-extrabold text-slate-900 dark:text-slate-100">Interpretasi Matematis Regresi Linier (Bahasa Warung &amp; Aksi Kulakan)</span>
                     </div>
                     <button type="button"
                             @click="navigator.clipboard.writeText(prediksiInsight); alert('Interpretasi tren AI berhasil disalin!')"
-                            class="text-[11px] font-bold text-teal-600 dark:text-teal-400 hover:underline flex items-center gap-1 cursor-pointer">
+                            class="text-[11px] font-bold text-[#0b7a5c] dark:text-[#3fd0a6] hover:underline flex items-center gap-1 cursor-pointer">
                         <span class="material-symbols-outlined text-[15px]">content_copy</span>
                         <span>Salin Teks</span>
                     </button>
@@ -124,7 +124,7 @@
                             <div class="grid grid-cols-3 gap-3 mt-3">
                                 @foreach($pred['predictions'] as $p)
                                     <div class="bg-slate-50 rounded-xl p-3 text-center border border-slate-200">
-                                        <p class="text-[11px] text-[#0D9488] font-bold mb-1">{{ $p['day_label'] }}</p>
+                                        <p class="text-[11px] text-[#0b7a5c] font-bold mb-1">{{ $p['day_label'] }}</p>
                                         <div class="text-lg font-extrabold text-slate-900 dark:text-slate-100">{{ $p['predicted_qty'] }}</div>
                                         <p class="text-[10px] text-slate-500 font-semibold mt-0.5 dark:text-slate-400">{{ $pred['unit'] ?? 'unit' }}</p>
                                     </div>
@@ -134,7 +134,7 @@
 
                         <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
                             <span class="text-slate-500 dark:text-slate-400">Confidence Score Prediksi:</span>
-                            <span class="font-extrabold text-[#0D9488]">{{ $pred['confidence'] }}</span>
+                            <span class="font-extrabold text-[#0b7a5c]">{{ $pred['confidence'] }}</span>
                         </div>
                     </div>
                 @endforeach
@@ -153,8 +153,8 @@
                         .replace(/&/g, '&amp;')
                         .replace(/</g, '&lt;')
                         .replace(/>/g, '&gt;');
-                    escaped = escaped.replace(/^#### (.*$)/gim, '<h5 class="text-xs font-black text-teal-800 dark:text-teal-300 mt-2 mb-1">$1</h5>');
-                    escaped = escaped.replace(/^### (.*$)/gim, '<h4 class="text-sm font-black text-teal-700 dark:text-teal-300 mt-2.5 mb-1">$1</h4>');
+                    escaped = escaped.replace(/^#### (.*$)/gim, '<h5 class="text-xs font-black text-[#0b7a5c] dark:text-[#3fd0a6] mt-2 mb-1">$1</h5>');
+                    escaped = escaped.replace(/^### (.*$)/gim, '<h4 class="text-sm font-black text-[#0b7a5c] dark:text-[#3fd0a6] mt-2.5 mb-1">$1</h4>');
                     escaped = escaped.replace(/^## (.*$)/gim, '<h3 class="text-base font-black text-slate-900 dark:text-slate-100 mt-3 mb-1.5">$1</h3>');
                     escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900 dark:text-slate-100">$1</strong>');
                     escaped = escaped.replace(/\*(.*?)\*/g, '<em class="italic text-slate-600 dark:text-slate-400">$1</em>');

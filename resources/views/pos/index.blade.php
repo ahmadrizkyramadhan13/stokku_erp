@@ -59,7 +59,7 @@
         <section class="relative overflow-hidden rounded-2xl bg-white p-4 sm:p-5 text-[#0F172A] shadow-xs border border-slate-200/80 dark:text-slate-100">
             <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div class="flex items-start gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-[#0D9488]/10 text-[#0D9488] flex items-center justify-center shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-[#0f8a6c]/10 text-[#0b7a5c] flex items-center justify-center shrink-0">
                         <span class="material-symbols-outlined text-[22px]">outbox</span>
                     </div>
                     <div>
@@ -81,9 +81,9 @@
                         <span class="text-[10px] font-bold uppercase tracking-wider text-[#64748B] block">Rekap Hari Ini</span>
                         <span class="text-sm sm:text-base font-extrabold text-[#0F172A] tabular-nums dark:text-slate-100">{{ $todaySalesCount }} Catatan</span>
                     </div>
-                    <div class="bg-[#F0FDFA] border border-slate-200 rounded-xl px-3.5 py-2">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#0F766E] block">Total Fisik Keluar</span>
-                        <span class="text-sm sm:text-base font-extrabold tabular-nums text-[#0D9488]">{{ $todayOutQty ?? 0 }} Satuan</span>
+                    <div class="bg-[#eaf7f3] border border-slate-200 rounded-xl px-3.5 py-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#0b7a5c] block">Total Fisik Keluar</span>
+                        <span class="text-sm sm:text-base font-extrabold tabular-nums text-[#0b7a5c]">{{ $todayOutQty ?? 0 }} Satuan</span>
                     </div>
                 </div>
             </div>
@@ -135,7 +135,7 @@
                             <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#64748B]">Kategori Saluran Barang Keluar</span>
                             <p class="text-[11px] text-[#64748B]">Pilih jenis pengeluaran barang untuk sinkronisasi otomatis volume kelarisan harian &amp; laporan warung</p>
                         </div>
-                        <span class="text-xs font-extrabold text-[#0D9488]" x-text="buyerLabel()"></span>
+                        <span class="text-xs font-extrabold text-[#0b7a5c]" x-text="buyerLabel()"></span>
                     </div>
 
                     <div class="grid grid-cols-3 gap-3">
@@ -143,7 +143,7 @@
                         <button type="button"
                                 @click="setBuyerType('Eceran')"
                                 :class="buyerType === 'Eceran'
-                                    ? 'border-2 border-[#0D9488] bg-[#0D9488]/10 text-[#0D9488] shadow-xs'
+                                    ? 'border-2 border-[#0f8a6c] bg-[#0f8a6c]/10 text-[#0b7a5c] shadow-xs'
                                     : 'border border-slate-200 bg-[#F8FAFC] text-[#475569] hover:border-slate-300'"
                                 class="flex flex-col items-center justify-center py-2.5 px-2 rounded-xl transition active:scale-95 cursor-pointer">
                             <span class="material-symbols-outlined text-[20px]">shopping_bag</span>
@@ -155,7 +155,7 @@
                         <button type="button"
                                 @click="setBuyerType('Reseller')"
                                 :class="buyerType === 'Reseller'
-                                    ? 'border-2 border-[#0D9488] bg-[#0D9488]/10 text-[#0D9488] shadow-xs'
+                                    ? 'border-2 border-[#0f8a6c] bg-[#0f8a6c]/10 text-[#0b7a5c] shadow-xs'
                                     : 'border border-slate-200 bg-[#F8FAFC] text-[#475569] hover:border-slate-300'"
                                 class="flex flex-col items-center justify-center py-2.5 px-2 rounded-xl transition active:scale-95 cursor-pointer">
                             <span class="material-symbols-outlined text-[20px]">store</span>
@@ -167,7 +167,7 @@
                         <button type="button"
                                 @click="setBuyerType('Agen')"
                                 :class="buyerType === 'Agen'
-                                    ? 'border-2 border-[#0D9488] bg-[#0D9488]/10 text-[#0D9488] shadow-xs'
+                                    ? 'border-2 border-[#0f8a6c] bg-[#0f8a6c]/10 text-[#0b7a5c] shadow-xs'
                                     : 'border border-slate-200 bg-[#F8FAFC] text-[#475569] hover:border-slate-300'"
                                 class="flex flex-col items-center justify-center py-2.5 px-2 rounded-xl transition active:scale-95 cursor-pointer">
                             <span class="material-symbols-outlined text-[20px]">local_shipping</span>
@@ -184,7 +184,7 @@
                         <input type="text"
                                x-model="searchQuery"
                                placeholder="Cari komoditas warung (Cabai, Jagung Manis, Daun Jeruk, Bawang, Beras, Minyak)..."
-                               class="w-full bg-[#F8FAFC] border border-slate-200/90 rounded-xl pl-10 pr-9 py-2.5 text-xs font-medium text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:bg-white transition dark:text-slate-100">
+                               class="w-full bg-[#F8FAFC] border border-slate-200/90 rounded-xl pl-10 pr-9 py-2.5 text-xs font-medium text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0f8a6c] focus:bg-white transition dark:text-slate-100">
                         <button type="button"
                                 x-show="searchQuery.length > 0"
                                 @click="searchQuery = ''"
@@ -196,7 +196,7 @@
                     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                         <button type="button"
                                 @click="selectedCategory = 'ALL'"
-                                :class="selectedCategory === 'ALL' ? 'bg-[#0D9488] text-white font-bold shadow-xs' : 'bg-slate-100 text-[#475569] font-semibold hover:bg-slate-200'"
+                                :class="selectedCategory === 'ALL' ? 'bg-[#0f8a6c] text-white font-bold shadow-xs' : 'bg-slate-100 text-[#475569] font-semibold hover:bg-slate-200'"
                                 class="px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition cursor-pointer">
                             Semua (<span x-text="items.length"></span>)
                         </button>
@@ -209,31 +209,31 @@
                         </button>
                         <button type="button"
                                 @click="selectedCategory = 'Sayur & Buah Segar'"
-                                :class="selectedCategory === 'Sayur & Buah Segar' ? 'bg-[#0D9488] text-white font-bold shadow-xs' : 'bg-slate-100 text-[#475569] font-semibold hover:bg-slate-200'"
+                                :class="selectedCategory === 'Sayur & Buah Segar' ? 'bg-[#0f8a6c] text-white font-bold shadow-xs' : 'bg-slate-100 text-[#475569] font-semibold hover:bg-slate-200'"
                                 class="px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition cursor-pointer">
                             A. Sayur &amp; Buah
                         </button>
                         <button type="button"
                                 @click="selectedCategory = 'Bumbu Dapur & Rempah'"
-                                :class="selectedCategory === 'Bumbu Dapur & Rempah' ? 'bg-[#0D9488] text-white font-bold shadow-xs' : 'bg-slate-100 text-[#475569] font-semibold hover:bg-slate-200'"
+                                :class="selectedCategory === 'Bumbu Dapur & Rempah' ? 'bg-[#0f8a6c] text-white font-bold shadow-xs' : 'bg-slate-100 text-[#475569] font-semibold hover:bg-slate-200'"
                                 class="px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition cursor-pointer">
                             B. Bumbu Dapur
                         </button>
                         <button type="button"
                                 @click="selectedCategory = 'Minyak, Saus & Kecap'"
-                                :class="selectedCategory === 'Minyak, Saus & Kecap' ? 'bg-[#0D9488] text-white font-bold shadow-xs' : 'bg-slate-100 text-[#475569] font-semibold hover:bg-slate-200'"
+                                :class="selectedCategory === 'Minyak, Saus & Kecap' ? 'bg-[#0f8a6c] text-white font-bold shadow-xs' : 'bg-slate-100 text-[#475569] font-semibold hover:bg-slate-200'"
                                 class="px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition cursor-pointer">
                             C. Minyak &amp; Kecap
                         </button>
                         <button type="button"
                                 @click="selectedCategory = 'Sembako & Bahan Pokok'"
-                                :class="selectedCategory === 'Sembako & Bahan Pokok' ? 'bg-[#0D9488] text-white font-bold shadow-xs' : 'bg-slate-100 text-[#475569] font-semibold hover:bg-slate-200'"
+                                :class="selectedCategory === 'Sembako & Bahan Pokok' ? 'bg-[#0f8a6c] text-white font-bold shadow-xs' : 'bg-slate-100 text-[#475569] font-semibold hover:bg-slate-200'"
                                 class="px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition cursor-pointer">
                             D-E. Sembako &amp; Mie
                         </button>
                         <button type="button"
                                 @click="selectedCategory = 'Lauk, Minuman & Rumah Tangga'"
-                                :class="selectedCategory === 'Lauk, Minuman & Rumah Tangga' ? 'bg-[#0D9488] text-white font-bold shadow-xs' : 'bg-slate-100 text-[#475569] font-semibold hover:bg-slate-200'"
+                                :class="selectedCategory === 'Lauk, Minuman & Rumah Tangga' ? 'bg-[#0f8a6c] text-white font-bold shadow-xs' : 'bg-slate-100 text-[#475569] font-semibold hover:bg-slate-200'"
                                 class="px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition cursor-pointer">
                             F-I. Lainnya
                         </button>
@@ -253,9 +253,9 @@
                         <template x-for="item in filteredItems()" :key="item.id">
                             <article
                                 :class="[
-                                    item.stock <= 0 ? 'opacity-65 bg-slate-50 border-slate-200' : 'bg-white hover:border-[#0D9488]/50',
+                                    item.stock <= 0 ? 'opacity-65 bg-slate-50 border-slate-200' : 'bg-white hover:border-[#0f8a6c]/50',
                                     item.is_fifo && item.stock > 0 ? 'border-2 border-[#F59E0B] ring-2 ring-[#FEF3C7]' : 'border border-slate-200/80',
-                                    getQty(item.id) > 0 ? 'ring-2 ring-[#0D9488] border-[#0D9488]' : ''
+                                    getQty(item.id) > 0 ? 'ring-2 ring-[#0f8a6c] border-[#0f8a6c]' : ''
                                 ]"
                                 class="rounded-2xl p-4 shadow-xs transition-all flex flex-col justify-between gap-3">
 
@@ -298,7 +298,7 @@
 
                                         <!-- Selected Qty Badge -->
                                         <template x-if="getQty(item.id) > 0">
-                                            <span class="px-2.5 py-1 rounded-full bg-[#0D9488] text-white text-[10px] font-extrabold shrink-0">
+                                            <span class="px-2.5 py-1 rounded-full bg-[#0f8a6c] text-white text-[10px] font-extrabold shrink-0">
                                                 <span x-text="'Keluar: ' + getQty(item.id) + ' ' + item.sale_unit"></span>
                                             </span>
                                         </template>
@@ -311,10 +311,10 @@
                                         <span class="text-[10px] font-bold uppercase tracking-wider text-[#64748B] block" x-text="'Satuan Keluar (' + buyerType + ')'"></span>
                                         <div class="flex items-baseline gap-1 mt-0.5">
                                             <template x-if="isOwner">
-                                                <span class="text-sm font-extrabold text-[#0D9488] tabular-nums" x-text="'Per ' + item.sale_unit + ' • ' + formatRupiah(getPrice(item))"></span>
+                                                <span class="text-sm font-extrabold text-[#0b7a5c] tabular-nums" x-text="'Per ' + item.sale_unit + ' • ' + formatRupiah(getPrice(item))"></span>
                                             </template>
                                             <template x-if="!isOwner">
-                                                <span class="text-sm font-extrabold text-[#0D9488]" x-text="'Per ' + item.sale_unit + ' (Gudang: ' + item.ingredient_stock + ' ' + item.ingredient_unit + ')'"></span>
+                                                <span class="text-sm font-extrabold text-[#0b7a5c]" x-text="'Per ' + item.sale_unit + ' (Gudang: ' + item.ingredient_stock + ' ' + item.ingredient_unit + ')'"></span>
                                             </template>
                                         </div>
                                     </div>
@@ -341,7 +341,7 @@
                                                     <span class="w-8 text-center text-xs font-extrabold text-[#0F172A] tabular-nums dark:text-slate-100" x-text="getQty(item.id)"></span>
                                                     <button type="button"
                                                             @click="incrementItem(item)"
-                                                            class="w-7 h-7 rounded-lg bg-[#0D9488]/10 text-[#0D9488] flex items-center justify-center hover:bg-[#0D9488] hover:text-white active:scale-90 transition cursor-pointer">
+                                                            class="w-7 h-7 rounded-lg bg-[#0f8a6c]/10 text-[#0b7a5c] flex items-center justify-center hover:bg-[#0c725a] hover:text-white active:scale-90 transition cursor-pointer">
                                                         <span class="material-symbols-outlined text-[16px]">add</span>
                                                     </button>
                                                 </div>
@@ -349,7 +349,7 @@
                                                 <!-- + Catat Quick Button -->
                                                 <button type="button"
                                                         @click="incrementItem(item)"
-                                                        class="bg-[#0D9488] hover:bg-[#0F766E] text-white font-bold text-xs px-3 py-2 rounded-xl shadow-xs transition active:scale-95 flex items-center gap-1 cursor-pointer">
+                                                        class="bg-[#0f8a6c] hover:bg-[#0c725a] text-white font-bold text-xs px-3 py-2 rounded-xl shadow-xs transition active:scale-95 flex items-center gap-1 cursor-pointer">
                                                     <span class="material-symbols-outlined text-[15px]">outbox</span>
                                                     <span>Catat</span>
                                                 </button>
@@ -368,13 +368,13 @@
                 <section class="bg-white rounded-3xl p-6 shadow-md border border-slate-200/90 flex flex-col gap-4">
                     <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-2xl bg-[#0D9488]/10 text-[#0D9488] flex items-center justify-center">
+                            <div class="w-10 h-10 rounded-2xl bg-[#0f8a6c]/10 text-[#0b7a5c] flex items-center justify-center">
                                 <span class="material-symbols-outlined text-[22px]">fact_check</span>
                             </div>
                             <div>
                                 <h2 class="text-sm font-extrabold text-[#0F172A] dark:text-slate-100">Daftar Rekap Barang Keluar</h2>
                                 <p class="text-[11px] text-[#64748B]">
-                                    Saluran: <span class="font-bold text-[#0D9488]" x-text="buyerLabel()"></span>
+                                    Saluran: <span class="font-bold text-[#0b7a5c]" x-text="buyerLabel()"></span>
                                 </p>
                             </div>
                         </div>
@@ -415,7 +415,7 @@
                                 </div>
 
                                 <div class="flex items-center gap-2 shrink-0">
-                                    <span class="px-2.5 py-1 rounded-lg bg-[#0D9488]/10 text-[#0D9488] text-xs font-extrabold tabular-nums" x-text="c.qty + ' ' + c.sale_unit"></span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-[#0f8a6c]/10 text-[#0b7a5c] text-xs font-extrabold tabular-nums" x-text="c.qty + ' ' + c.sale_unit"></span>
                                     <button type="button"
                                             @click="removeFromCart(c.id)"
                                             class="w-7 h-7 rounded-lg bg-[#FEE2E2] text-[#991B1B] flex items-center justify-center hover:bg-[#EF4444] hover:text-white transition cursor-pointer">
@@ -435,14 +435,14 @@
                         <div class="rounded-2xl bg-[#0F172A] text-white p-4 flex flex-col gap-2">
                             <div class="flex items-center justify-between text-xs text-slate-300">
                                 <span>Jenis Komoditas Tercatat</span>
-                                <span class="font-bold text-[#5EEAD4]" x-text="cart.length + ' Komoditas (' + buyerType + ')'"></span>
+                                <span class="font-bold text-[#3fd0a6]" x-text="cart.length + ' Komoditas (' + buyerType + ')'"></span>
                             </div>
                             <div class="flex items-baseline justify-between pt-1.5 border-t border-white/10">
                                 <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Total Fisik Keluar</span>
                                 <span class="text-xl font-extrabold text-white tabular-nums" x-text="totalItems() + ' Satuan'"></span>
                             </div>
                             <template x-if="isOwner">
-                                <div class="flex items-center justify-between pt-1 border-t border-white/10 text-[11px] text-teal-200">
+                                <div class="flex items-center justify-between pt-1 border-t border-white/10 text-[11px] text-[#9be8cd]">
                                     <span>Estimasi Omzet (Khusus Owner)</span>
                                     <span class="font-extrabold tabular-nums" x-text="formatRupiah(totalPrice())"></span>
                                 </div>
@@ -451,7 +451,7 @@
 
                         <button type="submit"
                                 :disabled="cart.length === 0 || isSubmitting"
-                                :class="cart.length === 0 ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-md shadow-teal-600/20 cursor-pointer active:scale-[0.99]'"
+                                :class="cart.length === 0 ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-[#0f8a6c] hover:bg-[#0c725a] text-white shadow-md shadow-[#0f8a6c]/20 cursor-pointer active:scale-[0.99]'"
                                 class="w-full py-3.5 px-5 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2 transition">
                             <span class="material-symbols-outlined text-[20px]">check_circle</span>
                             <span x-text="isSubmitting ? 'Menyimpan Catatan...' : 'Simpan Catatan Barang Keluar'"></span>

@@ -62,7 +62,7 @@
             $waShoppingLines[] = "*SISA KEMARIN - JUAL DULUAN (TARUH DI DEPAN RAK):*";
             $waShoppingLines[] = "• " . $fifoItems->pluck('name')->implode(', ');
         }
-        $waQuickUrl = 'https://wa.me/' . ($waCard['phone'] ?? '6281234567890') . '?text=' . rawurlencode(implode("\n", $waShoppingLines));
+        $waQuickUrl = 'https://wa.me/' . ($waCard['phone'] ?? \App\Models\Setting::ownerWhatsapp()) . '?text=' . rawurlencode(implode("\n", $waShoppingLines));
 
         $materialEndpoints = [
             'baseUrl'        => url('/'),
@@ -81,9 +81,9 @@
              FLASH / TOAST NOTIFICATION
              =================================================================== -->
         @if(session('success'))
-            <div class="bg-teal-50 dark:bg-[#121617] border border-teal-200/80 dark:border-[#165E54] text-slate-900 dark:text-[#ECEEEF] px-4 py-3 rounded-2xl flex items-center justify-between">
+            <div class="bg-[#eaf7f3] dark:bg-[#101d1a] border border-[#bfe6da]/80 dark:border-[#27403a] text-slate-900 dark:text-[#e9f3f0] px-4 py-3 rounded-2xl flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <span class="material-symbols-outlined text-[#0F766E] dark:text-teal-400">check_circle</span>
+                    <span class="material-symbols-outlined text-[#0b7a5c] dark:text-[#3fd0a6]">check_circle</span>
                     <span class="text-xs font-semibold">{{ session('success') }}</span>
                 </div>
             </div>
@@ -102,18 +102,18 @@
         <div x-show="toastVisible"
              x-transition
              style="display: none;"
-             class="fixed bottom-24 right-4 z-50 max-w-sm bg-[#0F766E] dark:bg-[#121617] text-white dark:text-[#ECEEEF] px-4 py-3 rounded-2xl shadow-xl dark:shadow-[0_16px_40px_rgba(0,0,0,0.7)] border border-[#0F766E] dark:border-[#165E54] flex items-center gap-3">
-            <span class="material-symbols-outlined text-white dark:text-teal-400 text-[20px]">bolt</span>
+             class="fixed bottom-24 right-4 z-50 max-w-sm bg-[#0f8a6c] dark:bg-[#101d1a] text-white dark:text-[#e9f3f0] px-4 py-3 rounded-2xl shadow-xl dark:shadow-[0_16px_40px_rgba(0,0,0,0.7)] border border-[#0f8a6c] dark:border-[#27403a] flex items-center gap-3">
+            <span class="material-symbols-outlined text-white dark:text-[#3fd0a6] text-[20px]">bolt</span>
             <div class="text-xs">
-                <p class="font-semibold text-white dark:text-[#ECEEEF]" x-text="toastTitle"></p>
-                <p class="text-white/90 dark:text-[#8E989E] text-[11px] tabular-nums" x-text="toastMessage"></p>
+                <p class="font-semibold text-white dark:text-[#e9f3f0]" x-text="toastTitle"></p>
+                <p class="text-white/90 dark:text-[#9fb3ad] text-[11px] tabular-nums" x-text="toastMessage"></p>
             </div>
         </div>
 
         <!-- ===================================================================
              1. HEADER HALAMAN CEK STOK & UPDATE STATUS RAK
              =================================================================== -->
-        <section class="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-b from-[#0D9488] to-[#0F766E] dark:from-[#0D463F] dark:to-[#0B3B35] text-white shadow-[0_2px_8px_rgba(15,23,42,0.05)] dark:shadow-none border border-[#0F766E]/25 dark:border-[#165E54]">
+        <section class="relative overflow-hidden rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-[#14977a] to-[#0c725a] dark:from-[#0b5946] dark:to-[#0a4c3d] text-white shadow-[0_2px_8px_rgba(15,23,42,0.05)] dark:shadow-none border border-[#0f8a6c]/25 dark:border-[#27403a]">
             <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div class="flex items-start gap-3.5">
                     <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-white shrink-0">
@@ -124,7 +124,7 @@
                             <span class="px-2.5 py-0.5 rounded-full bg-white/16 border border-white/25 text-white text-[10px] font-semibold uppercase tracking-wider">
                                 Cek Rak Harian Warung
                             </span>
-                            <span class="px-2.5 py-0.5 rounded-full bg-white/95 text-[#0F766E] dark:bg-[#121617]/90 dark:text-amber-300 border border-white/80 dark:border-[#262D30] text-[10px] font-semibold tabular-nums">
+                            <span class="px-2.5 py-0.5 rounded-full bg-white/95 text-[#0b7a5c] dark:bg-[#101d1a]/90 dark:text-amber-300 border border-white/80 dark:border-[#27403a] text-[10px] font-semibold tabular-nums">
                                 <span x-text="criticalTotal"></span> Barang Habis / Menipis
                             </span>
                         </div>
@@ -150,8 +150,8 @@
                     @if($isOwner)
                         <button type="button"
                                 @click="showAddModal = true"
-                                class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-teal-50 dark:bg-[#121617] dark:hover:bg-[#1A1F21] text-[#0F766E] dark:text-[#ECEEEF] border border-white dark:border-[#262D30] text-xs font-semibold shadow-2xs dark:shadow-none transition-colors active:scale-95 cursor-pointer">
-                            <span class="material-symbols-outlined text-[18px] text-[#0F766E] dark:text-teal-400">add_circle</span>
+                                class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-[#eaf7f3] dark:bg-[#101d1a] dark:hover:bg-[#16251f] text-[#0b7a5c] dark:text-[#e9f3f0] border border-white dark:border-[#27403a] text-xs font-semibold shadow-2xs dark:shadow-none transition-colors active:scale-95 cursor-pointer">
+                            <span class="material-symbols-outlined text-[18px] text-[#0b7a5c] dark:text-[#3fd0a6]">add_circle</span>
                             <span>Barang Baru</span>
                         </button>
                     @endif
@@ -162,19 +162,19 @@
         <!-- ===================================================================
              2. FITUR FILTER KATEGORI KAPSUL + SEARCH BAR CEPAT
              =================================================================== -->
-        <div class="relative bg-white dark:bg-[#121617] rounded-2xl p-4 shadow-sm dark:shadow-none border border-slate-200/80 dark:border-[#262D30] flex flex-col gap-3">
+        <div class="relative bg-white dark:bg-[#101d1a] rounded-2xl p-4 shadow-sm dark:shadow-none border border-slate-200/80 dark:border-[#27403a] flex flex-col gap-3">
             <!-- Baris Search Cepat + Statistik Ringkas -->
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                 <div class="relative flex-1">
-                    <span class="material-symbols-outlined text-slate-400 dark:text-[#8E989E] absolute left-3.5 top-1/2 -translate-y-1/2 text-[19px]">search</span>
+                    <span class="material-symbols-outlined text-slate-400 dark:text-[#9fb3ad] absolute left-3.5 top-1/2 -translate-y-1/2 text-[19px]">search</span>
                     <input type="text"
                            x-model="searchQuery"
                            placeholder="Ketik nama barang (contoh: Cabai, Bawang, Telur, Minyak, Beras)..."
-                           class="w-full bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] rounded-xl pl-10 pr-9 py-2.5 text-xs sm:text-sm font-medium text-slate-900 dark:text-[#ECEEEF] placeholder:text-slate-400 dark:placeholder:text-[#8E989E] focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35 focus:border-[#0D9488] transition-colors" />
+                           class="w-full bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] rounded-xl pl-10 pr-9 py-2.5 text-xs sm:text-sm font-medium text-slate-900 dark:text-[#e9f3f0] placeholder:text-slate-400 dark:placeholder:text-[#9fb3ad] focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c] transition-colors" />
                     <button type="button"
                             x-show="searchQuery.length > 0"
                             @click="searchQuery = ''"
-                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#8E989E] hover:text-slate-600 dark:hover:text-[#ECEEEF] cursor-pointer">
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#9fb3ad] hover:text-slate-600 dark:hover:text-[#e9f3f0] cursor-pointer">
                         <span class="material-symbols-outlined text-[18px]">close</span>
                     </button>
                 </div>
@@ -183,17 +183,17 @@
                 <div class="flex items-center gap-2 shrink-0 overflow-x-auto no-scrollbar">
                     <button type="button"
                             @click="activeTab = 'KRITIS'"
-                            class="px-3 py-2 rounded-xl bg-rose-50/80 dark:bg-[#1A1F21] border border-rose-200/80 dark:border-rose-500/35 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer hover:bg-rose-100/80 dark:hover:bg-[#22282B] transition-colors tabular-nums">
+                            class="px-3 py-2 rounded-xl bg-rose-50/80 dark:bg-[#16251f] border border-rose-200/80 dark:border-rose-500/35 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer hover:bg-rose-100/80 dark:hover:bg-[#1d302a] transition-colors tabular-nums">
                         <span class="w-2 h-2 rounded-full bg-rose-600"></span>
                         <span>Habis: <strong x-text="habisTotal"></strong></span>
                     </button>
                     <button type="button"
                             @click="activeTab = 'KRITIS'"
-                            class="px-3 py-2 rounded-xl bg-amber-50/80 dark:bg-[#1A1F21] border border-amber-200/80 dark:border-amber-500/35 text-amber-800 dark:text-amber-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer hover:bg-amber-100/80 dark:hover:bg-[#22282B] transition-colors tabular-nums">
+                            class="px-3 py-2 rounded-xl bg-amber-50/80 dark:bg-[#16251f] border border-amber-200/80 dark:border-amber-500/35 text-amber-800 dark:text-amber-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer hover:bg-amber-100/80 dark:hover:bg-[#1d302a] transition-colors tabular-nums">
                         <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                         <span>Menipis: <strong x-text="menipisTotal"></strong></span>
                     </button>
-                    <span class="px-3 py-2 rounded-xl bg-emerald-50/80 dark:bg-[#1A1F21] border border-emerald-200/80 dark:border-[#165E54] text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-1.5 tabular-nums">
+                    <span class="px-3 py-2 rounded-xl bg-emerald-50/80 dark:bg-[#16251f] border border-emerald-200/80 dark:border-[#27403a] text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-1.5 tabular-nums">
                         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                         <span>Aman: <strong x-text="amanTotal"></strong></span>
                     </span>
@@ -205,17 +205,17 @@
                 <!-- Tab 1 (Default): Prioritas Harian / Cepat Habis -->
                 <button type="button"
                         @click="activeTab = 'PRIORITAS'"
-                        :class="activeTab === 'PRIORITAS' ? 'bg-[#0F766E] dark:bg-[#0D463F] text-white dark:text-[#ECEEEF] border border-[#0F766E] dark:border-[#165E54] font-semibold' : 'bg-slate-50 dark:bg-[#1A1F21] text-slate-700 dark:text-[#8E989E] hover:text-slate-900 dark:hover:text-[#ECEEEF] border border-[#E2E8F0] dark:border-[#262D30] font-medium hover:bg-slate-100 dark:hover:bg-[#22282B]'"
+                        :class="activeTab === 'PRIORITAS' ? 'bg-[#0f8a6c] dark:bg-[#0b5946] text-white dark:text-[#e9f3f0] border border-[#0f8a6c] dark:border-[#27403a] font-semibold' : 'bg-slate-50 dark:bg-[#16251f] text-slate-700 dark:text-[#9fb3ad] hover:text-slate-900 dark:hover:text-[#e9f3f0] border border-[#d7e0df] dark:border-[#27403a] font-medium hover:bg-slate-100 dark:hover:bg-[#1d302a]'"
                         class="px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer inline-flex items-center gap-1.5 tabular-nums">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
                     <span>Prioritas Harian / Cepat Habis</span>
-                    <span :class="activeTab === 'PRIORITAS' ? 'bg-white/20 text-white' : 'bg-slate-200/70 dark:bg-[#121617] text-slate-700 dark:text-[#8E989E]'" class="px-1.5 py-0.5 rounded-full text-[10px] leading-none font-semibold" x-text="countByTab('PRIORITAS')"></span>
+                    <span :class="activeTab === 'PRIORITAS' ? 'bg-white/20 text-white' : 'bg-slate-200/70 dark:bg-[#101d1a] text-slate-700 dark:text-[#9fb3ad]'" class="px-1.5 py-0.5 rounded-full text-[10px] leading-none font-semibold" x-text="countByTab('PRIORITAS')"></span>
                 </button>
 
                 <!-- Tab 2: Sayur & Buah -->
                 <button type="button"
                         @click="activeTab = 'Sayur & Buah Segar'"
-                        :class="activeTab === 'Sayur & Buah Segar' ? 'bg-[#0F766E] dark:bg-[#0D463F] text-white dark:text-[#ECEEEF] border border-[#0F766E] dark:border-[#165E54] font-semibold' : 'bg-slate-50 dark:bg-[#1A1F21] text-slate-700 dark:text-[#8E989E] hover:text-slate-900 dark:hover:text-[#ECEEEF] border border-[#E2E8F0] dark:border-[#262D30] font-medium hover:bg-slate-100 dark:hover:bg-[#22282B]'"
+                        :class="activeTab === 'Sayur & Buah Segar' ? 'bg-[#0f8a6c] dark:bg-[#0b5946] text-white dark:text-[#e9f3f0] border border-[#0f8a6c] dark:border-[#27403a] font-semibold' : 'bg-slate-50 dark:bg-[#16251f] text-slate-700 dark:text-[#9fb3ad] hover:text-slate-900 dark:hover:text-[#e9f3f0] border border-[#d7e0df] dark:border-[#27403a] font-medium hover:bg-slate-100 dark:hover:bg-[#1d302a]'"
                         class="px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer inline-flex items-center gap-1.5 tabular-nums">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
                     <span>Sayur &amp; Buah (<span x-text="countByTab('Sayur & Buah Segar')"></span>)</span>
@@ -224,7 +224,7 @@
                 <!-- Tab 3: Bumbu Dapur -->
                 <button type="button"
                         @click="activeTab = 'Bumbu Dapur & Rempah'"
-                        :class="activeTab === 'Bumbu Dapur & Rempah' ? 'bg-[#0F766E] dark:bg-[#0D463F] text-white dark:text-[#ECEEEF] border border-[#0F766E] dark:border-[#165E54] font-semibold' : 'bg-slate-50 dark:bg-[#1A1F21] text-slate-700 dark:text-[#8E989E] hover:text-slate-900 dark:hover:text-[#ECEEEF] border border-[#E2E8F0] dark:border-[#262D30] font-medium hover:bg-slate-100 dark:hover:bg-[#22282B]'"
+                        :class="activeTab === 'Bumbu Dapur & Rempah' ? 'bg-[#0f8a6c] dark:bg-[#0b5946] text-white dark:text-[#e9f3f0] border border-[#0f8a6c] dark:border-[#27403a] font-semibold' : 'bg-slate-50 dark:bg-[#16251f] text-slate-700 dark:text-[#9fb3ad] hover:text-slate-900 dark:hover:text-[#e9f3f0] border border-[#d7e0df] dark:border-[#27403a] font-medium hover:bg-slate-100 dark:hover:bg-[#1d302a]'"
                         class="px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer inline-flex items-center gap-1.5 tabular-nums">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h10"/><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M11.38 12a2.4 2.4 0 0 1-.4-4.77 2.4 2.4 0 0 1 3.2-2.77 2.4 2.4 0 0 1 3.47-.63 2.4 2.4 0 0 1 3.37 3.37 2.4 2.4 0 0 1-1.1 3.7 2.51 2.51 0 0 1 .03 1.1"/></svg>
                     <span>Bumbu Dapur (<span x-text="countByTab('Bumbu Dapur & Rempah')"></span>)</span>
@@ -233,7 +233,7 @@
                 <!-- Tab 4: Minyak & Kecap -->
                 <button type="button"
                         @click="activeTab = 'Minyak, Saus & Kecap'"
-                        :class="activeTab === 'Minyak, Saus & Kecap' ? 'bg-[#0F766E] dark:bg-[#0D463F] text-white dark:text-[#ECEEEF] border border-[#0F766E] dark:border-[#165E54] font-semibold' : 'bg-slate-50 dark:bg-[#1A1F21] text-slate-700 dark:text-[#8E989E] hover:text-slate-900 dark:hover:text-[#ECEEEF] border border-[#E2E8F0] dark:border-[#262D30] font-medium hover:bg-slate-100 dark:hover:bg-[#22282B]'"
+                        :class="activeTab === 'Minyak, Saus & Kecap' ? 'bg-[#0f8a6c] dark:bg-[#0b5946] text-white dark:text-[#e9f3f0] border border-[#0f8a6c] dark:border-[#27403a] font-semibold' : 'bg-slate-50 dark:bg-[#16251f] text-slate-700 dark:text-[#9fb3ad] hover:text-slate-900 dark:hover:text-[#e9f3f0] border border-[#d7e0df] dark:border-[#27403a] font-medium hover:bg-slate-100 dark:hover:bg-[#1d302a]'"
                         class="px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer inline-flex items-center gap-1.5 tabular-nums">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>
                     <span>Minyak &amp; Kecap (<span x-text="countByTab('Minyak, Saus & Kecap')"></span>)</span>
@@ -242,7 +242,7 @@
                 <!-- Tab 5: Sembako & Mie -->
                 <button type="button"
                         @click="activeTab = 'Sembako & Bahan Pokok'"
-                        :class="activeTab === 'Sembako & Bahan Pokok' ? 'bg-[#0F766E] dark:bg-[#0D463F] text-white dark:text-[#ECEEEF] border border-[#0F766E] dark:border-[#165E54] font-semibold' : 'bg-slate-50 dark:bg-[#1A1F21] text-slate-700 dark:text-[#8E989E] hover:text-slate-900 dark:hover:text-[#ECEEEF] border border-[#E2E8F0] dark:border-[#262D30] font-medium hover:bg-slate-100 dark:hover:bg-[#22282B]'"
+                        :class="activeTab === 'Sembako & Bahan Pokok' ? 'bg-[#0f8a6c] dark:bg-[#0b5946] text-white dark:text-[#e9f3f0] border border-[#0f8a6c] dark:border-[#27403a] font-semibold' : 'bg-slate-50 dark:bg-[#16251f] text-slate-700 dark:text-[#9fb3ad] hover:text-slate-900 dark:hover:text-[#e9f3f0] border border-[#d7e0df] dark:border-[#27403a] font-medium hover:bg-slate-100 dark:hover:bg-[#1d302a]'"
                         class="px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer inline-flex items-center gap-1.5 tabular-nums">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"/></svg>
                     <span>Sembako &amp; Mie (<span x-text="countByTab('Sembako & Bahan Pokok')"></span>)</span>
@@ -251,7 +251,7 @@
                 <!-- Tab 6: Lainnya -->
                 <button type="button"
                         @click="activeTab = 'Lauk, Minuman & Rumah Tangga'"
-                        :class="activeTab === 'Lauk, Minuman & Rumah Tangga' ? 'bg-[#0F766E] dark:bg-[#0D463F] text-white dark:text-[#ECEEEF] border border-[#0F766E] dark:border-[#165E54] font-semibold' : 'bg-slate-50 dark:bg-[#1A1F21] text-slate-700 dark:text-[#8E989E] hover:text-slate-900 dark:hover:text-[#ECEEEF] border border-[#E2E8F0] dark:border-[#262D30] font-medium hover:bg-slate-100 dark:hover:bg-[#22282B]'"
+                        :class="activeTab === 'Lauk, Minuman & Rumah Tangga' ? 'bg-[#0f8a6c] dark:bg-[#0b5946] text-white dark:text-[#e9f3f0] border border-[#0f8a6c] dark:border-[#27403a] font-semibold' : 'bg-slate-50 dark:bg-[#16251f] text-slate-700 dark:text-[#9fb3ad] hover:text-slate-900 dark:hover:text-[#e9f3f0] border border-[#d7e0df] dark:border-[#27403a] font-medium hover:bg-slate-100 dark:hover:bg-[#1d302a]'"
                         class="px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer inline-flex items-center gap-1.5 tabular-nums">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
                     <span>Lainnya (<span x-text="countByTab('Lauk, Minuman & Rumah Tangga')"></span>)</span>
@@ -260,7 +260,7 @@
                 <!-- Tab 7: Semua -->
                 <button type="button"
                         @click="activeTab = 'ALL'"
-                        :class="activeTab === 'ALL' ? 'bg-[#0F766E] dark:bg-[#0D463F] text-white dark:text-[#ECEEEF] border border-[#0F766E] dark:border-[#165E54] font-semibold' : 'bg-slate-50 dark:bg-[#1A1F21] text-slate-700 dark:text-[#8E989E] hover:text-slate-900 dark:hover:text-[#ECEEEF] border border-[#E2E8F0] dark:border-[#262D30] font-medium hover:bg-slate-100 dark:hover:bg-[#22282B]'"
+                        :class="activeTab === 'ALL' ? 'bg-[#0f8a6c] dark:bg-[#0b5946] text-white dark:text-[#e9f3f0] border border-[#0f8a6c] dark:border-[#27403a] font-semibold' : 'bg-slate-50 dark:bg-[#16251f] text-slate-700 dark:text-[#9fb3ad] hover:text-slate-900 dark:hover:text-[#e9f3f0] border border-[#d7e0df] dark:border-[#27403a] font-medium hover:bg-slate-100 dark:hover:bg-[#1d302a]'"
                         class="px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer tabular-nums">
                     Semua (<span x-text="countByTab('ALL')">{{ $totalCount }}</span>)
                 </button>
@@ -271,14 +271,14 @@
              3. BANNER PENGINGAT SISA KEMARIN - JUAL DULUAN (BAHASA WARUNG)
              =================================================================== -->
         @if($fifoItems->isNotEmpty())
-            <div class="bg-amber-50/80 dark:bg-[#121617] border border-amber-200/90 dark:border-amber-500/35 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="bg-amber-50/80 dark:bg-[#101d1a] border border-amber-200/90 dark:border-amber-500/35 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-start sm:items-center gap-3">
                     <span class="w-8 h-8 rounded-xl bg-amber-500/15 dark:bg-amber-500/20 border border-amber-300/60 dark:border-amber-500/30 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
                         <span class="material-symbols-outlined text-[18px]">priority_high</span>
                     </span>
                     <div class="text-xs leading-relaxed">
-                        <span class="font-semibold text-amber-950 dark:text-[#ECEEEF] tabular-nums">Pengingat Sisa Kemarin - Jual Duluan ({{ $fifoItems->count() }} Barang Segar):</span>
-                        <span class="text-amber-900 dark:text-[#8E989E]">
+                        <span class="font-semibold text-amber-950 dark:text-[#e9f3f0] tabular-nums">Pengingat Sisa Kemarin - Jual Duluan ({{ $fifoItems->count() }} Barang Segar):</span>
+                        <span class="text-amber-900 dark:text-[#9fb3ad]">
                             {{ $fifoItems->pluck('name')->implode(', ') }} — letakkan di rak paling depan agar terjual habis lebih dulu sebelum membuka stok baru.
                         </span>
                     </div>
@@ -304,9 +304,9 @@
 
                 <div x-show="isVisible({{ $item->id }})"
                      :class="{
-                        'border-rose-300 dark:border-rose-500/45 bg-white dark:bg-[#121617]': itemStatus({{ $item->id }}) === 'habis',
-                        'border-amber-300 dark:border-amber-500/45 bg-white dark:bg-[#121617]': itemStatus({{ $item->id }}) === 'menipis',
-                        'border-slate-200/80 dark:border-[#262D30] bg-white dark:bg-[#121617]': itemStatus({{ $item->id }}) === 'aman'
+                        'border-rose-300 dark:border-rose-500/45 bg-white dark:bg-[#101d1a]': itemStatus({{ $item->id }}) === 'habis',
+                        'border-amber-300 dark:border-amber-500/45 bg-white dark:bg-[#101d1a]': itemStatus({{ $item->id }}) === 'menipis',
+                        'border-slate-200/80 dark:border-[#27403a] bg-white dark:bg-[#101d1a]': itemStatus({{ $item->id }}) === 'aman'
                      }"
                      class="h-full rounded-2xl p-4 shadow-sm dark:shadow-none border transition-colors flex flex-col">
 
@@ -314,7 +314,7 @@
                     <div class="flex flex-col gap-3">
                         <!-- Baris 1 (Top Bar): Label Kategori (kiri) + Badge Status Stok (pojok kanan atas) -->
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-[11px] font-semibold text-[#0F766E] dark:text-teal-400 min-w-0 truncate"
+                            <span class="text-[11px] font-semibold text-[#0b7a5c] dark:text-[#3fd0a6] min-w-0 truncate"
                                   x-text="items[{{ $item->id }}] ? items[{{ $item->id }}].kategori : @js($itemKategori)">
                                 {{ $itemKategori }}
                             </span>
@@ -327,7 +327,7 @@
                         <!-- Baris 2 (Info Utama): Thumbnail (kiri) + Nama, Batas Aman, Badge FIFO (kanan) -->
                         <div class="flex items-start gap-3">
                             <div class="relative shrink-0">
-                                <div class="w-14 h-14 rounded-xl overflow-hidden shrink-0 border border-[#E2E8F0] dark:border-[#262D30] bg-slate-100 dark:bg-[#1A1F21] relative">
+                                <div class="w-14 h-14 rounded-xl overflow-hidden shrink-0 border border-[#d7e0df] dark:border-[#27403a] bg-slate-100 dark:bg-[#16251f] relative">
                                     <img :src="itemImage({{ $item->id }})"
                                          src="{{ $item->image_url }}"
                                          alt="{{ $itemName }}"
@@ -342,20 +342,20 @@
                                         'bg-amber-500': itemStatus({{ $item->id }}) === 'menipis',
                                         'bg-emerald-500': itemStatus({{ $item->id }}) === 'aman'
                                      }"
-                                     class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white dark:border-[#121617]"></span>
+                                     class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white dark:border-[#101d1a]"></span>
                             </div>
 
                             <div class="flex-1 min-w-0">
-                                <h3 class="text-[15px] font-semibold text-slate-900 dark:text-[#ECEEEF] leading-snug break-words"
+                                <h3 class="text-[15px] font-semibold text-slate-900 dark:text-[#e9f3f0] leading-snug break-words"
                                     x-text="items[{{ $item->id }}] ? items[{{ $item->id }}].name : @js($itemName)">
                                     {{ $itemName }}
                                 </h3>
 
-                                <div class="text-xs text-slate-500 dark:text-[#8E989E] mt-1 tabular-nums flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-relaxed">
-                                    <span>Batas Aman: <strong class="font-semibold text-slate-700 dark:text-[#ECEEEF]"><span x-text="items[{{ $item->id }}] ? items[{{ $item->id }}].min_stock : {{ $itemMinStock }}">{{ number_format($itemMinStock, 0, ',', '.') }}</span> {{ $itemUnit }}</strong></span>
+                                <div class="text-xs text-slate-500 dark:text-[#9fb3ad] mt-1 tabular-nums flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-relaxed">
+                                    <span>Batas Aman: <strong class="font-semibold text-slate-700 dark:text-[#e9f3f0]"><span x-text="items[{{ $item->id }}] ? items[{{ $item->id }}].min_stock : {{ $itemMinStock }}">{{ number_format($itemMinStock, 0, ',', '.') }}</span> {{ $itemUnit }}</strong></span>
                                     @if($isOwner)
                                         <span class="text-slate-300 dark:text-slate-600">&bull;</span>
-                                        <span>Modal: <strong class="font-semibold text-slate-800 dark:text-[#ECEEEF] tabular-nums">Rp {{ number_format($itemCost, 0, ',', '.') }}/{{ $itemUnit }}</strong></span>
+                                        <span>Modal: <strong class="font-semibold text-slate-800 dark:text-[#e9f3f0] tabular-nums">Rp {{ number_format($itemCost, 0, ',', '.') }}/{{ $itemUnit }}</strong></span>
                                     @endif
                                 </div>
 
@@ -380,12 +380,12 @@
                         <div x-show="estSold({{ $item->id }}) > 0"
                              x-transition
                              style="display: none;"
-                             class="px-3 py-2 rounded-xl bg-teal-50/70 dark:bg-[#1A1F21] border border-teal-200/70 dark:border-[#262D30] text-[11px] text-slate-800 dark:text-[#ECEEEF] flex items-center justify-between tabular-nums">
+                             class="px-3 py-2 rounded-xl bg-[#eaf7f3]/70 dark:bg-[#16251f] border border-[#bfe6da]/70 dark:border-[#27403a] text-[11px] text-slate-800 dark:text-[#e9f3f0] flex items-center justify-between tabular-nums">
                             <span class="flex items-center gap-1 font-medium">
-                                <span class="material-symbols-outlined text-[15px] text-[#0F766E] dark:text-teal-400">trending_up</span>
+                                <span class="material-symbols-outlined text-[15px] text-[#0b7a5c] dark:text-[#3fd0a6]">trending_up</span>
                                 <span>Otomatis tercatat laku hari ini:</span>
                             </span>
-                            <strong class="font-semibold text-[#0F766E] dark:text-teal-300 tabular-nums">
+                            <strong class="font-semibold text-[#0b7a5c] dark:text-[#3fd0a6] tabular-nums">
                                 +<span x-text="estSold({{ $item->id }})"></span> {{ $itemUnit }}
                             </strong>
                         </div>
@@ -400,8 +400,8 @@
                                     :disabled="loadingId === {{ $item->id }}"
                                     @click.stop="tapStatus({{ $item->id }}, 'aman')"
                                     :class="itemStatus({{ $item->id }}) === 'aman'
-                                        ? 'bg-emerald-600 dark:bg-[#0D463F] text-white dark:text-[#ECEEEF] border border-emerald-600 dark:border-[#165E54] font-semibold'
-                                        : 'bg-slate-50 text-slate-700 border border-[#E2E8F0] hover:bg-slate-100 dark:bg-[#1A1F21] dark:text-[#8E989E] dark:border-[#262D30] dark:hover:bg-[#22282B] dark:hover:text-[#ECEEEF] font-medium'"
+                                        ? 'bg-emerald-600 dark:bg-[#0b5946] text-white dark:text-[#e9f3f0] border border-emerald-600 dark:border-[#27403a] font-semibold'
+                                        : 'bg-slate-50 text-slate-700 border border-[#d7e0df] hover:bg-slate-100 dark:bg-[#16251f] dark:text-[#9fb3ad] dark:border-[#27403a] dark:hover:bg-[#1d302a] dark:hover:text-[#e9f3f0] font-medium'"
                                     class="py-2 px-1.5 rounded-xl text-[11px] flex flex-col items-center justify-center gap-0.5 transition-colors active:scale-95 cursor-pointer tabular-nums">
                                 <span class="inline-flex items-center gap-1">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
@@ -416,7 +416,7 @@
                                     @click.stop="tapStatus({{ $item->id }}, 'menipis')"
                                     :class="itemStatus({{ $item->id }}) === 'menipis'
                                         ? 'bg-amber-500 dark:bg-amber-600 text-white border border-amber-500 dark:border-amber-500/60 font-semibold'
-                                        : 'bg-slate-50 text-slate-700 border border-[#E2E8F0] hover:bg-slate-100 dark:bg-[#1A1F21] dark:text-[#8E989E] dark:border-[#262D30] dark:hover:bg-[#22282B] dark:hover:text-[#ECEEEF] font-medium'"
+                                        : 'bg-slate-50 text-slate-700 border border-[#d7e0df] hover:bg-slate-100 dark:bg-[#16251f] dark:text-[#9fb3ad] dark:border-[#27403a] dark:hover:bg-[#1d302a] dark:hover:text-[#e9f3f0] font-medium'"
                                     class="py-2 px-1.5 rounded-xl text-[11px] flex flex-col items-center justify-center gap-0.5 transition-colors active:scale-95 cursor-pointer tabular-nums">
                                 <span class="inline-flex items-center gap-1">
                                     <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
@@ -431,7 +431,7 @@
                                     @click.stop="tapStatus({{ $item->id }}, 'habis')"
                                     :class="itemStatus({{ $item->id }}) === 'habis'
                                         ? 'bg-rose-600 dark:bg-rose-600 text-white border border-rose-600 dark:border-rose-500/60 font-semibold'
-                                        : 'bg-slate-50 text-slate-700 border border-[#E2E8F0] hover:bg-slate-100 dark:bg-[#1A1F21] dark:text-[#8E989E] dark:border-[#262D30] dark:hover:bg-[#22282B] dark:hover:text-[#ECEEEF] font-medium'"
+                                        : 'bg-slate-50 text-slate-700 border border-[#d7e0df] hover:bg-slate-100 dark:bg-[#16251f] dark:text-[#9fb3ad] dark:border-[#27403a] dark:hover:bg-[#1d302a] dark:hover:text-[#e9f3f0] font-medium'"
                                     class="py-2 px-1.5 rounded-xl text-[11px] flex flex-col items-center justify-center gap-0.5 transition-colors active:scale-95 cursor-pointer tabular-nums">
                                 <span class="inline-flex items-center gap-1">
                                     <span class="w-1.5 h-1.5 rounded-full bg-rose-300"></span>
@@ -442,18 +442,18 @@
                         </div>
 
                         <!-- Footer Aksi Tambahan: 1 Baris Rapi di Desktop (Koreksi Angka, Edit / Foto, Hapus, Kulakan Cepat) -->
-                        <div class="pt-2.5 border-t border-[#E2E8F0] dark:border-[#262D30] flex items-center justify-between gap-1 text-[10.5px] xl:text-[11px] flex-wrap sm:flex-nowrap">
+                        <div class="pt-2.5 border-t border-[#d7e0df] dark:border-[#27403a] flex items-center justify-between gap-1 text-[10.5px] xl:text-[11px] flex-wrap sm:flex-nowrap">
                             <div class="flex items-center gap-2 xl:gap-2.5 min-w-0">
                                 <button type="button"
                                         @click.stop="openOpname({{ $item->id }})"
-                                        class="text-slate-600 dark:text-[#8E989E] hover:text-[#0F766E] dark:hover:text-[#ECEEEF] font-medium inline-flex items-center gap-0.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer">
+                                        class="text-slate-600 dark:text-[#9fb3ad] hover:text-[#0b7a5c] dark:hover:text-[#e9f3f0] font-medium inline-flex items-center gap-0.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer">
                                     <span class="material-symbols-outlined text-[13.5px]">tune</span>
                                     <span>Koreksi Angka</span>
                                 </button>
 
                                 <button type="button"
                                         @click.stop="openEditModal({{ $item->id }})"
-                                        class="text-slate-600 dark:text-[#8E989E] hover:text-[#0F766E] dark:hover:text-[#ECEEEF] font-medium inline-flex items-center gap-0.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer">
+                                        class="text-slate-600 dark:text-[#9fb3ad] hover:text-[#0b7a5c] dark:hover:text-[#e9f3f0] font-medium inline-flex items-center gap-0.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer">
                                     <span class="material-symbols-outlined text-[13.5px]">photo_camera</span>
                                     <span>Edit / Foto</span>
                                 </button>
@@ -469,12 +469,12 @@
                             @if($isOwner)
                                 <button type="button"
                                         @click.stop="openPurchase({{ $item->id }})"
-                                        class="text-[#0F766E] dark:text-teal-300 hover:underline font-semibold inline-flex items-center gap-0.5 whitespace-nowrap shrink-0 cursor-pointer">
+                                        class="text-[#0b7a5c] dark:text-[#3fd0a6] hover:underline font-semibold inline-flex items-center gap-0.5 whitespace-nowrap shrink-0 cursor-pointer">
                                     <span class="material-symbols-outlined text-[14px]">add_shopping_cart</span>
                                     <span>Kulakan Cepat</span>
                                 </button>
                             @else
-                                <span class="text-[10.5px] font-semibold text-[#0F766E] dark:text-teal-300 whitespace-nowrap shrink-0 tabular-nums">
+                                <span class="text-[10.5px] font-semibold text-[#0b7a5c] dark:text-[#3fd0a6] whitespace-nowrap shrink-0 tabular-nums">
                                     Saran Beli: +{{ $itemRecQty }} {{ $itemUnit }}
                                 </span>
                             @endif
@@ -488,22 +488,23 @@
              5. BAGIAN BAWAH HALAMAN: TOMBOL PENGIRIMAN LAPORAN WHATSAPP
              Diletakkan rapi di bagian paling bawah halaman (bukan popup mengambang)
              =================================================================== -->
-        <section class="bg-white dark:bg-[#121617] rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none border border-[#E2E8F0] dark:border-[#262D30] flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <section class="bg-white dark:bg-[#101d1a] rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-none border border-[#d7e0df] dark:border-[#27403a] flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="flex items-start gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-[#0F766E] dark:bg-[#0D463F] border border-[#0F766E] dark:border-[#165E54] text-white flex items-center justify-center shrink-0">
+                <div class="w-11 h-11 rounded-2xl bg-[#0f8a6c] dark:bg-[#0b5946] border border-[#0f8a6c] dark:border-[#27403a] text-white flex items-center justify-center shrink-0">
                     <span class="material-symbols-outlined text-[22px]">fact_check</span>
                 </div>
                 <div>
-                    <h2 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-[#ECEEEF]">
+                    <h2 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-[#e9f3f0]">
                         Selesai Cek Rak Malam Ini? Kirim Laporan ke WhatsApp Owner
                     </h2>
-                    <p class="text-xs text-slate-600 dark:text-[#8E989E] mt-0.5 tabular-nums">
+                    <p class="text-xs text-slate-600 dark:text-[#9fb3ad] mt-0.5 tabular-nums">
                         Saat ini tercatat <strong class="font-semibold text-rose-600 dark:text-rose-400" x-text="habisTotal"></strong> barang habis dan <strong class="font-semibold text-amber-600 dark:text-amber-400" x-text="menipisTotal"></strong> barang menipis yang siap masuk daftar belanja pasar besok subuh.
                     </p>
                 </div>
             </div>
 
             <a :href="buildWaUrl()"
+               @click="if (!@js(($waCard['phone'] ?? \App\Models\Setting::ownerWhatsapp()) !== '')) { $event.preventDefault(); showToast('Nomor WhatsApp Owner belum diatur', 'Isi dan simpan Nomor WhatsApp Owner di halaman Laporan terlebih dahulu.'); }"
                target="_blank"
                rel="noopener"
                class="py-3 px-5 rounded-xl bg-[#25D366] hover:bg-[#1DA851] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors active:scale-95 shrink-0">
@@ -521,13 +522,13 @@
              @click.self="showPurchase = false"
              style="display: none;"
              class="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
-            <div class="bg-white dark:bg-[#121617] rounded-2xl max-w-md w-full p-6 shadow-2xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.75)] border border-[#E2E8F0] dark:border-[#262D30]">
-                <div class="flex items-center justify-between pb-3 border-b border-[#E2E8F0] dark:border-[#262D30]">
+            <div class="bg-white dark:bg-[#101d1a] rounded-2xl max-w-md w-full p-6 shadow-2xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.75)] border border-[#d7e0df] dark:border-[#27403a]">
+                <div class="flex items-center justify-between pb-3 border-b border-[#d7e0df] dark:border-[#27403a]">
                     <div>
-                        <span class="text-[11px] font-semibold text-[#0F766E] dark:text-teal-400">Tambah Stok Masuk</span>
-                        <h3 class="text-base font-semibold text-slate-900 dark:text-[#ECEEEF]" x-text="selectedItemName"></h3>
+                        <span class="text-[11px] font-semibold text-[#0b7a5c] dark:text-[#3fd0a6]">Tambah Stok Masuk</span>
+                        <h3 class="text-base font-semibold text-slate-900 dark:text-[#e9f3f0]" x-text="selectedItemName"></h3>
                     </div>
-                    <button type="button" @click="showPurchase = false" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#1A1F21] border border-transparent dark:border-[#262D30] flex items-center justify-center text-slate-500 dark:text-[#8E989E] hover:text-slate-800 dark:hover:text-[#ECEEEF] cursor-pointer transition-colors">
+                    <button type="button" @click="showPurchase = false" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#16251f] border border-transparent dark:border-[#27403a] flex items-center justify-center text-slate-500 dark:text-[#9fb3ad] hover:text-slate-800 dark:hover:text-[#e9f3f0] cursor-pointer transition-colors">
                         <span class="material-symbols-outlined text-[18px]">close</span>
                     </button>
                 </div>
@@ -537,31 +538,31 @@
                     <input type="hidden" name="ingredient_id" :value="selectedItemId">
 
                     <div>
-                        <label class="block text-xs font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">
+                        <label class="block text-xs font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">
                             Jumlah Belanja Masuk (<span x-text="selectedItemUnit"></span>)
                         </label>
                         <input type="number" step="0.01" min="0.1" name="quantity"
                                x-model="purchaseQty"
                                @input="purchaseTotal = Math.round((parseFloat(purchaseQty) || 0) * selectedItemCost)"
                                required
-                               class="w-full rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35 focus:border-[#0D9488]" />
+                               class="w-full rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]" />
                     </div>
 
                     <div>
-                        <label class="block text-xs font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">
+                        <label class="block text-xs font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">
                             Total Nota Belanja (Rp)
                         </label>
                         <input type="number" step="100" min="0" name="total_price"
                                x-model="purchaseTotal"
                                required
-                               class="w-full rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35 focus:border-[#0D9488]" />
+                               class="w-full rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]" />
                     </div>
 
                     <div class="flex items-center justify-end gap-2 pt-2">
-                        <button type="button" @click="showPurchase = false" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] text-xs font-medium text-slate-600 dark:text-[#8E989E] hover:text-slate-900 dark:hover:text-[#ECEEEF] cursor-pointer transition-colors">
+                        <button type="button" @click="showPurchase = false" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] text-xs font-medium text-slate-600 dark:text-[#9fb3ad] hover:text-slate-900 dark:hover:text-[#e9f3f0] cursor-pointer transition-colors">
                             Batal
                         </button>
-                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D9488] dark:bg-[#0D463F] dark:hover:bg-[#11584F] border border-[#0F766E] dark:border-[#165E54] text-white text-xs font-semibold cursor-pointer transition-colors">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0f8a6c] hover:bg-[#0c725a] dark:bg-[#0b5946] dark:hover:bg-[#0b5946] border border-[#0f8a6c] dark:border-[#27403a] text-white text-xs font-semibold cursor-pointer transition-colors">
                             Simpan Stok Masuk
                         </button>
                     </div>
@@ -576,13 +577,13 @@
              @click.self="showOpname = false"
              style="display: none;"
              class="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
-            <div class="bg-white dark:bg-[#121617] rounded-2xl max-w-md w-full p-6 shadow-2xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.75)] border border-[#E2E8F0] dark:border-[#262D30]">
-                <div class="flex items-center justify-between pb-3 border-b border-[#E2E8F0] dark:border-[#262D30]">
+            <div class="bg-white dark:bg-[#101d1a] rounded-2xl max-w-md w-full p-6 shadow-2xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.75)] border border-[#d7e0df] dark:border-[#27403a]">
+                <div class="flex items-center justify-between pb-3 border-b border-[#d7e0df] dark:border-[#27403a]">
                     <div>
                         <span class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">Koreksi Stok Fisik / Susut</span>
-                        <h3 class="text-base font-semibold text-slate-900 dark:text-[#ECEEEF]" x-text="selectedItemName"></h3>
+                        <h3 class="text-base font-semibold text-slate-900 dark:text-[#e9f3f0]" x-text="selectedItemName"></h3>
                     </div>
-                    <button type="button" @click="showOpname = false" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#1A1F21] border border-transparent dark:border-[#262D30] flex items-center justify-center text-slate-500 dark:text-[#8E989E] hover:text-slate-800 dark:hover:text-[#ECEEEF] cursor-pointer transition-colors">
+                    <button type="button" @click="showOpname = false" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#16251f] border border-transparent dark:border-[#27403a] flex items-center justify-center text-slate-500 dark:text-[#9fb3ad] hover:text-slate-800 dark:hover:text-[#e9f3f0] cursor-pointer transition-colors">
                         <span class="material-symbols-outlined text-[18px]">close</span>
                     </button>
                 </div>
@@ -591,42 +592,42 @@
                     @csrf
                     <input type="hidden" name="ingredient_id" :value="selectedItemId">
 
-                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] text-xs flex justify-between items-center tabular-nums">
-                        <span class="text-slate-600 dark:text-[#8E989E]">Stok Tercatat / Batas Aman:</span>
-                        <strong class="font-semibold text-slate-900 dark:text-[#ECEEEF]">
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] text-xs flex justify-between items-center tabular-nums">
+                        <span class="text-slate-600 dark:text-[#9fb3ad]">Stok Tercatat / Batas Aman:</span>
+                        <strong class="font-semibold text-slate-900 dark:text-[#e9f3f0]">
                             <span x-text="currentStock"></span> <span x-text="selectedItemUnit"></span>
-                            <span class="text-slate-500 font-normal dark:text-[#8E989E]">(Batas: <span x-text="selectedItemMinStock"></span> <span x-text="selectedItemUnit"></span>)</span>
+                            <span class="text-slate-500 font-normal dark:text-[#9fb3ad]">(Batas: <span x-text="selectedItemMinStock"></span> <span x-text="selectedItemUnit"></span>)</span>
                         </strong>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">
+                        <label class="block text-xs font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">
                             Jumlah Fisik Sebenarnya di Rak (<span x-text="selectedItemUnit"></span>)
                         </label>
                         <input type="number" step="0.01" min="0" name="actual_stock"
                                x-model="opnameActual"
                                required
-                               class="w-full rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35 focus:border-[#0D9488]" />
-                        <p class="text-[11px] text-slate-500 dark:text-[#8E989E] mt-1 tabular-nums">
-                            Otomatis: 0 = <strong class="text-slate-700 dark:text-[#ECEEEF]">HABIS</strong> &bull; &le; <span x-text="selectedItemMinStock"></span> = <strong class="text-slate-700 dark:text-[#ECEEEF]">MENIPIS</strong> &bull; &gt; <span x-text="selectedItemMinStock"></span> = <strong class="text-slate-700 dark:text-[#ECEEEF]">AMAN</strong>
+                               class="w-full rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]" />
+                        <p class="text-[11px] text-slate-500 dark:text-[#9fb3ad] mt-1 tabular-nums">
+                            Otomatis: 0 = <strong class="text-slate-700 dark:text-[#e9f3f0]">HABIS</strong> &bull; &le; <span x-text="selectedItemMinStock"></span> = <strong class="text-slate-700 dark:text-[#e9f3f0]">MENIPIS</strong> &bull; &gt; <span x-text="selectedItemMinStock"></span> = <strong class="text-slate-700 dark:text-[#e9f3f0]">AMAN</strong>
                         </p>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">
+                        <label class="block text-xs font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">
                             Keterangan Koreksi / Alasan Susut
                         </label>
                         <input type="text" name="reason"
                                x-model="opnameReason"
                                required
-                               class="w-full rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3.5 py-2.5 text-xs font-medium text-slate-900 dark:text-[#ECEEEF] focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35 focus:border-[#0D9488]" />
+                               class="w-full rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3.5 py-2.5 text-xs font-medium text-slate-900 dark:text-[#e9f3f0] focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]" />
                     </div>
 
                     <div class="flex items-center justify-end gap-2 pt-2">
-                        <button type="button" @click="showOpname = false" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] text-xs font-medium text-slate-600 dark:text-[#8E989E] hover:text-slate-900 dark:hover:text-[#ECEEEF] cursor-pointer transition-colors">
+                        <button type="button" @click="showOpname = false" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] text-xs font-medium text-slate-600 dark:text-[#9fb3ad] hover:text-slate-900 dark:hover:text-[#e9f3f0] cursor-pointer transition-colors">
                             Batal
                         </button>
-                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D9488] dark:bg-[#0D463F] dark:hover:bg-[#11584F] border border-[#0F766E] dark:border-[#165E54] text-white text-xs font-semibold cursor-pointer transition-colors">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0f8a6c] hover:bg-[#0c725a] dark:bg-[#0b5946] dark:hover:bg-[#0b5946] border border-[#0f8a6c] dark:border-[#27403a] text-white text-xs font-semibold cursor-pointer transition-colors">
                             Simpan Koreksi
                         </button>
                     </div>
@@ -641,13 +642,13 @@
              @click.self="showAddModal = false"
              style="display: none;"
              class="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-            <div class="bg-white dark:bg-[#121617] rounded-2xl max-w-md w-full p-6 shadow-2xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.75)] border border-[#E2E8F0] dark:border-[#262D30] my-auto">
-                <div class="flex items-center justify-between pb-3 border-b border-[#E2E8F0] dark:border-[#262D30]">
+            <div class="bg-white dark:bg-[#101d1a] rounded-2xl max-w-md w-full p-6 shadow-2xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.75)] border border-[#d7e0df] dark:border-[#27403a] my-auto">
+                <div class="flex items-center justify-between pb-3 border-b border-[#d7e0df] dark:border-[#27403a]">
                     <div>
-                        <span class="text-[11px] font-semibold text-[#0F766E] dark:text-teal-400">Komoditas Baru Warung</span>
-                        <h3 class="text-base font-semibold text-slate-900 dark:text-[#ECEEEF]">Tambah Barang Dagangan</h3>
+                        <span class="text-[11px] font-semibold text-[#0b7a5c] dark:text-[#3fd0a6]">Komoditas Baru Warung</span>
+                        <h3 class="text-base font-semibold text-slate-900 dark:text-[#e9f3f0]">Tambah Barang Dagangan</h3>
                     </div>
-                    <button type="button" @click="showAddModal = false" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#1A1F21] border border-transparent dark:border-[#262D30] flex items-center justify-center text-slate-500 dark:text-[#8E989E] hover:text-slate-800 dark:hover:text-[#ECEEEF] cursor-pointer transition-colors">
+                    <button type="button" @click="showAddModal = false" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#16251f] border border-transparent dark:border-[#27403a] flex items-center justify-center text-slate-500 dark:text-[#9fb3ad] hover:text-slate-800 dark:hover:text-[#e9f3f0] cursor-pointer transition-colors">
                         <span class="material-symbols-outlined text-[18px]">close</span>
                     </button>
                 </div>
@@ -655,32 +656,32 @@
                 <form action="{{ route('inventory.materials.store') }}" method="POST" enctype="multipart/form-data" class="space-y-3 mt-4">
                     @csrf
                     <!-- Upload Foto Komoditas + Preview -->
-                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] flex items-center gap-3">
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] flex items-center gap-3">
                         <img :src="addImagePreview || @js($defaultFallbackImg)"
                              alt="Preview Foto Barang"
-                             class="w-16 h-16 rounded-xl object-cover border border-[#E2E8F0] dark:border-[#262D30] bg-white dark:bg-[#121617] shrink-0" />
+                             class="w-16 h-16 rounded-xl object-cover border border-[#d7e0df] dark:border-[#27403a] bg-white dark:bg-[#101d1a] shrink-0" />
                         <div class="flex-1 min-w-0">
-                            <label class="block text-xs font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">
+                            <label class="block text-xs font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">
                                 Foto Riil Komoditas (JPG, PNG, WEBP maks 2MB)
                             </label>
                             <input type="file"
                                    name="image"
                                    accept="image/*"
                                    @change="handleAddImagePreview($event)"
-                                   class="block w-full text-[11px] text-slate-600 dark:text-[#8E989E] file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-[#0F766E] dark:file:bg-[#0D463F] file:text-white hover:file:bg-[#0D9488] cursor-pointer" />
+                                   class="block w-full text-[11px] text-slate-600 dark:text-[#9fb3ad] file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-[#0f8a6c] dark:file:bg-[#0b5946] file:text-white hover:file:bg-[#0c725a] cursor-pointer" />
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">Nama Barang</label>
+                        <label class="block text-xs font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">Nama Barang</label>
                         <input type="text" name="name" required placeholder="Contoh: Cabai Rawit Merah"
-                               class="w-full rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3.5 py-2 text-xs font-medium text-slate-900 dark:text-[#ECEEEF] placeholder:text-slate-400 dark:placeholder:text-[#8E989E] focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35 focus:border-[#0D9488]" />
+                               class="w-full rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3.5 py-2 text-xs font-medium text-slate-900 dark:text-[#e9f3f0] placeholder:text-slate-400 dark:placeholder:text-[#9fb3ad] focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]" />
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">Kategori Rak</label>
-                            <select name="kategori" class="w-full rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3 py-2 text-xs font-medium text-slate-900 dark:text-[#ECEEEF] focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35 focus:border-[#0D9488]">
+                            <label class="block text-xs font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">Kategori Rak</label>
+                            <select name="kategori" class="w-full rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3 py-2 text-xs font-medium text-slate-900 dark:text-[#e9f3f0] focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]">
                                 <option value="Sayur & Buah Segar">Sayur &amp; Buah Segar</option>
                                 <option value="Bumbu Dapur & Rempah">Bumbu Dapur &amp; Rempah</option>
                                 <option value="Minyak, Saus & Kecap">Minyak, Saus &amp; Kecap</option>
@@ -689,49 +690,49 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">Satuan</label>
+                            <label class="block text-xs font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">Satuan</label>
                             <input type="text" name="unit" value="kg" required
-                                   class="w-full rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3.5 py-2 text-xs font-medium text-slate-900 dark:text-[#ECEEEF] focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35 focus:border-[#0D9488]" />
+                                   class="w-full rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3.5 py-2 text-xs font-medium text-slate-900 dark:text-[#e9f3f0] focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]" />
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">Ketahanan Barang</label>
+                        <label class="block text-xs font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">Ketahanan Barang</label>
                         <select name="shelf_life_days" required
-                                class="w-full rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3 py-2 text-xs font-medium text-slate-900 dark:text-[#ECEEEF] focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35 focus:border-[#0D9488]">
+                                class="w-full rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3 py-2 text-xs font-medium text-slate-900 dark:text-[#e9f3f0] focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]">
                             <option value="2">Cepat Layu / Basi (1–3 hari)</option>
                             <option value="7">Tahan Seminggu (4–14 hari)</option>
                             <option value="90">Tahan Lama / Kemasan (&gt;30 hari)</option>
                         </select>
-                        <p class="text-[11px] text-slate-500 dark:text-[#8E989E] mt-1">
+                        <p class="text-[11px] text-slate-500 dark:text-[#9fb3ad] mt-1">
                             Barang cepat layu/basi dengan stok awal &gt; 0 otomatis masuk pantauan Sisa Kemarin (Jual Duluan).
                         </p>
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-[11px] font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">Stok Awal</label>
+                            <label class="block text-[11px] font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">Stok Awal</label>
                             <input type="number" step="0.1" name="current_stock" value="10" required
-                                   class="w-full rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3 py-2 text-xs font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35 focus:border-[#0D9488]" />
+                                   class="w-full rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3 py-2 text-xs font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]" />
                         </div>
                         <div>
-                            <label class="block text-[11px] font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">Batas Aman (Menipis)</label>
+                            <label class="block text-[11px] font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">Batas Aman (Menipis)</label>
                             <input type="number" step="0.1" name="min_stock" value="3" required
-                                   class="w-full rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3 py-2 text-xs font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35 focus:border-[#0D9488]" />
+                                   class="w-full rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3 py-2 text-xs font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]" />
                         </div>
                     </div>
 
                     @if($isOwner)
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-[11px] font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">Harga Modal / Satuan (Rp)</label>
+                                <label class="block text-[11px] font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">Harga Modal / Satuan (Rp)</label>
                                 <input type="number" step="100" name="cost_per_unit" value="15000"
-                                       class="w-full rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3 py-2 text-xs font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35 focus:border-[#0D9488]" />
+                                       class="w-full rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3 py-2 text-xs font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]" />
                             </div>
                             <div>
-                                <label class="block text-[11px] font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">Harga Jual Eceran (Rp)</label>
+                                <label class="block text-[11px] font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">Harga Jual Eceran (Rp)</label>
                                 <input type="number" step="100" name="price_eceran" value="5000"
-                                       class="w-full rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3 py-2 text-xs font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35 focus:border-[#0D9488]" />
+                                       class="w-full rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3 py-2 text-xs font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]" />
                             </div>
                         </div>
                     @else
@@ -740,10 +741,10 @@
                     @endif
 
                     <div class="flex items-center justify-end gap-2 pt-2">
-                        <button type="button" @click="showAddModal = false" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] text-xs font-medium text-slate-600 dark:text-[#8E989E] hover:text-slate-900 dark:hover:text-[#ECEEEF] cursor-pointer transition-colors">
+                        <button type="button" @click="showAddModal = false" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] text-xs font-medium text-slate-600 dark:text-[#9fb3ad] hover:text-slate-900 dark:hover:text-[#e9f3f0] cursor-pointer transition-colors">
                             Batal
                         </button>
-                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D9488] dark:bg-[#0D463F] dark:hover:bg-[#11584F] border border-[#0F766E] dark:border-[#165E54] text-white text-xs font-semibold cursor-pointer transition-colors">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0f8a6c] hover:bg-[#0c725a] dark:bg-[#0b5946] dark:hover:bg-[#0b5946] border border-[#0f8a6c] dark:border-[#27403a] text-white text-xs font-semibold cursor-pointer transition-colors">
                             Tambah Barang
                         </button>
                     </div>
@@ -758,13 +759,13 @@
              @click.self="showEditModal = false"
              style="display: none;"
              class="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-            <div class="bg-white dark:bg-[#121617] rounded-2xl max-w-md w-full p-6 shadow-2xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.75)] border border-[#E2E8F0] dark:border-[#262D30] my-auto">
-                <div class="flex items-center justify-between pb-3 border-b border-[#E2E8F0] dark:border-[#262D30]">
+            <div class="bg-white dark:bg-[#101d1a] rounded-2xl max-w-md w-full p-6 shadow-2xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.75)] border border-[#d7e0df] dark:border-[#27403a] my-auto">
+                <div class="flex items-center justify-between pb-3 border-b border-[#d7e0df] dark:border-[#27403a]">
                     <div>
-                        <span class="text-[11px] font-semibold text-[#0F766E] dark:text-teal-400">Edit Komoditas &amp; Foto</span>
-                        <h3 class="text-base font-semibold text-slate-900 dark:text-[#ECEEEF]" x-text="editForm.name"></h3>
+                        <span class="text-[11px] font-semibold text-[#0b7a5c] dark:text-[#3fd0a6]">Edit Komoditas &amp; Foto</span>
+                        <h3 class="text-base font-semibold text-slate-900 dark:text-[#e9f3f0]" x-text="editForm.name"></h3>
                     </div>
-                    <button type="button" @click="showEditModal = false" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#1A1F21] border border-transparent dark:border-[#262D30] flex items-center justify-center text-slate-500 dark:text-[#8E989E] hover:text-slate-800 dark:hover:text-[#ECEEEF] cursor-pointer transition-colors">
+                    <button type="button" @click="showEditModal = false" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#16251f] border border-transparent dark:border-[#27403a] flex items-center justify-center text-slate-500 dark:text-[#9fb3ad] hover:text-slate-800 dark:hover:text-[#e9f3f0] cursor-pointer transition-colors">
                         <span class="material-symbols-outlined text-[18px]">close</span>
                     </button>
                 </div>
@@ -776,33 +777,33 @@
                       class="space-y-3 mt-4">
                     @csrf
                     <!-- Upload Foto Komoditas + Preview -->
-                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] flex items-center gap-3">
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] flex items-center gap-3">
                         <img :src="editImagePreview || editForm.image_url || @js($defaultFallbackImg)"
                              alt="Preview Foto Barang"
                              onerror="this.onerror=null;this.src='{{ $defaultFallbackImg }}';"
-                             class="w-16 h-16 rounded-xl object-cover border border-[#E2E8F0] dark:border-[#262D30] bg-white dark:bg-[#121617] shrink-0" />
+                             class="w-16 h-16 rounded-xl object-cover border border-[#d7e0df] dark:border-[#27403a] bg-white dark:bg-[#101d1a] shrink-0" />
                         <div class="flex-1 min-w-0">
-                            <label class="block text-xs font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">
+                            <label class="block text-xs font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">
                                 Ganti Foto Komoditas (JPG, PNG, WEBP maks 2MB)
                             </label>
                             <input type="file"
                                    name="image"
                                    accept="image/*"
                                    @change="handleEditImagePreview($event)"
-                                   class="block w-full text-[11px] text-slate-600 dark:text-[#8E989E] file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-[#0F766E] dark:file:bg-[#0D463F] file:text-white hover:file:bg-[#0D9488] cursor-pointer" />
+                                   class="block w-full text-[11px] text-slate-600 dark:text-[#9fb3ad] file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-[#0f8a6c] dark:file:bg-[#0b5946] file:text-white hover:file:bg-[#0c725a] cursor-pointer" />
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">Nama Barang</label>
+                        <label class="block text-xs font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">Nama Barang</label>
                         <input type="text" name="name" x-model="editForm.name" required
-                               class="w-full rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3.5 py-2 text-xs font-medium text-slate-900 dark:text-[#ECEEEF] focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35 focus:border-[#0D9488]" />
+                               class="w-full rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3.5 py-2 text-xs font-medium text-slate-900 dark:text-[#e9f3f0] focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]" />
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">Kategori Rak</label>
-                            <select name="kategori" x-model="editForm.kategori" class="w-full rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3 py-2 text-xs font-medium text-slate-900 dark:text-[#ECEEEF] focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35 focus:border-[#0D9488]">
+                            <label class="block text-xs font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">Kategori Rak</label>
+                            <select name="kategori" x-model="editForm.kategori" class="w-full rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3 py-2 text-xs font-medium text-slate-900 dark:text-[#e9f3f0] focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]">
                                 <option value="Sayur & Buah Segar">Sayur &amp; Buah Segar</option>
                                 <option value="Bumbu Dapur & Rempah">Bumbu Dapur &amp; Rempah</option>
                                 <option value="Minyak, Saus & Kecap">Minyak, Saus &amp; Kecap</option>
@@ -811,16 +812,16 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">Satuan</label>
+                            <label class="block text-xs font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">Satuan</label>
                             <input type="text" name="unit" x-model="editForm.unit" required
-                                   class="w-full rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3.5 py-2 text-xs font-medium text-slate-900 dark:text-[#ECEEEF] focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35 focus:border-[#0D9488]" />
+                                   class="w-full rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3.5 py-2 text-xs font-medium text-slate-900 dark:text-[#e9f3f0] focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]" />
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">Ketahanan Barang</label>
+                        <label class="block text-xs font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">Ketahanan Barang</label>
                         <select name="shelf_life_days" x-model="editForm.shelf_life_days" required
-                                class="w-full rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3 py-2 text-xs font-medium text-slate-900 dark:text-[#ECEEEF] focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35 focus:border-[#0D9488]">
+                                class="w-full rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3 py-2 text-xs font-medium text-slate-900 dark:text-[#e9f3f0] focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]">
                             <option value="2">Cepat Layu / Basi (1–3 hari)</option>
                             <option value="7">Tahan Seminggu (4–14 hari)</option>
                             <option value="90">Tahan Lama / Kemasan (&gt;30 hari)</option>
@@ -829,37 +830,37 @@
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-[11px] font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">Stok Saat Ini</label>
+                            <label class="block text-[11px] font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">Stok Saat Ini</label>
                             <input type="number" step="0.01" min="0" name="current_stock" x-model="editForm.current_stock" required
-                                   class="w-full rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3 py-2 text-xs font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35 focus:border-[#0D9488]" />
+                                   class="w-full rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3 py-2 text-xs font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]" />
                         </div>
                         <div>
-                            <label class="block text-[11px] font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">Batas Aman (Menipis)</label>
+                            <label class="block text-[11px] font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">Batas Aman (Menipis)</label>
                             <input type="number" step="0.01" min="0" name="min_stock" x-model="editForm.min_stock" required
-                                   class="w-full rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3 py-2 text-xs font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35 focus:border-[#0D9488]" />
+                                   class="w-full rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3 py-2 text-xs font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]" />
                         </div>
                     </div>
 
                     @if($isOwner)
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-[11px] font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">Harga Modal / Satuan (Rp)</label>
+                                <label class="block text-[11px] font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">Harga Modal / Satuan (Rp)</label>
                                 <input type="number" step="100" min="0" name="cost_per_unit" x-model="editForm.cost_per_unit"
-                                       class="w-full rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3 py-2 text-xs font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35 focus:border-[#0D9488]" />
+                                       class="w-full rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3 py-2 text-xs font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]" />
                             </div>
                             <div>
-                                <label class="block text-[11px] font-medium text-slate-700 dark:text-[#ECEEEF] mb-1">Harga Jual Eceran (Rp)</label>
+                                <label class="block text-[11px] font-medium text-slate-700 dark:text-[#e9f3f0] mb-1">Harga Jual Eceran (Rp)</label>
                                 <input type="number" step="100" min="0" name="price_eceran" x-model="editForm.price_eceran"
-                                       class="w-full rounded-xl bg-slate-50 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] px-3 py-2 text-xs font-semibold text-slate-900 dark:text-[#ECEEEF] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0D9488]/35 focus:border-[#0D9488]" />
+                                       class="w-full rounded-xl bg-slate-50 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] px-3 py-2 text-xs font-semibold text-slate-900 dark:text-[#e9f3f0] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0f8a6c]/25 focus:border-[#0f8a6c]" />
                             </div>
                         </div>
                     @endif
 
                     <div class="flex items-center justify-end gap-2 pt-2">
-                        <button type="button" @click="showEditModal = false" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] text-xs font-medium text-slate-600 dark:text-[#8E989E] hover:text-slate-900 dark:hover:text-[#ECEEEF] cursor-pointer transition-colors">
+                        <button type="button" @click="showEditModal = false" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] text-xs font-medium text-slate-600 dark:text-[#9fb3ad] hover:text-slate-900 dark:hover:text-[#e9f3f0] cursor-pointer transition-colors">
                             Batal
                         </button>
-                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D9488] dark:bg-[#0D463F] dark:hover:bg-[#11584F] border border-[#0F766E] dark:border-[#165E54] text-white text-xs font-semibold cursor-pointer transition-colors">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0f8a6c] hover:bg-[#0c725a] dark:bg-[#0b5946] dark:hover:bg-[#0b5946] border border-[#0f8a6c] dark:border-[#27403a] text-white text-xs font-semibold cursor-pointer transition-colors">
                             Simpan Perubahan
                         </button>
                     </div>
@@ -873,29 +874,29 @@
         <div x-cloak style="display:none" x-show="showDeleteModal"
              @click.self="showDeleteModal = false"
              class="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
-            <div class="bg-white dark:bg-[#121617] rounded-2xl max-w-md w-full p-6 shadow-2xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.75)] border border-[#E2E8F0] dark:border-[#262D30]">
-                <div class="flex items-start gap-3 pb-3 border-b border-[#E2E8F0] dark:border-[#262D30]">
+            <div class="bg-white dark:bg-[#101d1a] rounded-2xl max-w-md w-full p-6 shadow-2xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.75)] border border-[#d7e0df] dark:border-[#27403a]">
+                <div class="flex items-start gap-3 pb-3 border-b border-[#d7e0df] dark:border-[#27403a]">
                     <div class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-500/35 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
                         <span class="material-symbols-outlined text-[21px]">delete_forever</span>
                     </div>
                     <div class="flex-1 min-w-0">
                         <span class="text-[11px] font-semibold text-rose-600 dark:text-rose-400">Konfirmasi Hapus Barang</span>
-                        <h3 class="text-base font-semibold text-slate-900 dark:text-[#ECEEEF] truncate" x-text="deleteTarget.name"></h3>
+                        <h3 class="text-base font-semibold text-slate-900 dark:text-[#e9f3f0] truncate" x-text="deleteTarget.name"></h3>
                     </div>
-                    <button type="button" @click="showDeleteModal = false" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#1A1F21] border border-transparent dark:border-[#262D30] flex items-center justify-center text-slate-500 dark:text-[#8E989E] hover:text-slate-800 dark:hover:text-[#ECEEEF] cursor-pointer transition-colors">
+                    <button type="button" @click="showDeleteModal = false" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#16251f] border border-transparent dark:border-[#27403a] flex items-center justify-center text-slate-500 dark:text-[#9fb3ad] hover:text-slate-800 dark:hover:text-[#e9f3f0] cursor-pointer transition-colors">
                         <span class="material-symbols-outlined text-[18px]">close</span>
                     </button>
                 </div>
 
-                <p class="mt-4 text-xs sm:text-sm text-slate-600 dark:text-[#8E989E] leading-relaxed">
-                    Yakin ingin berhenti menjual dan menghapus <strong class="font-semibold text-slate-900 dark:text-[#ECEEEF]" x-text="deleteTarget.name"></strong>? Data histori transaksi tetap aman.
+                <p class="mt-4 text-xs sm:text-sm text-slate-600 dark:text-[#9fb3ad] leading-relaxed">
+                    Yakin ingin berhenti menjual dan menghapus <strong class="font-semibold text-slate-900 dark:text-[#e9f3f0]" x-text="deleteTarget.name"></strong>? Data histori transaksi tetap aman.
                 </p>
 
                 <div class="flex items-center justify-end gap-2 pt-5">
                     <button type="button"
                             :disabled="deletingId !== null"
                             @click="showDeleteModal = false"
-                            class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#1A1F21] border border-[#E2E8F0] dark:border-[#262D30] text-xs font-medium text-slate-600 dark:text-[#8E989E] hover:text-slate-900 dark:hover:text-[#ECEEEF] cursor-pointer transition-colors">
+                            class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#16251f] border border-[#d7e0df] dark:border-[#27403a] text-xs font-medium text-slate-600 dark:text-[#9fb3ad] hover:text-slate-900 dark:hover:text-[#e9f3f0] cursor-pointer transition-colors">
                         Batal
                     </button>
                     <button type="button"
@@ -993,7 +994,7 @@
                     if (st === 'menipis') {
                         return 'bg-amber-50 dark:bg-amber-950/70 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-500/40';
                     }
-                    return 'bg-emerald-50 dark:bg-[#0B3B35] text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-[#165E54]';
+                    return 'bg-emerald-50 dark:bg-[#0a4c3d] text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-[#27403a]';
                 },
 
                 isPriorityItem(item) {
@@ -1151,7 +1152,7 @@
                 },
 
                 buildWaUrl() {
-                    const phone = @js($waCard['phone'] ?? '6281234567890');
+                    const phone = @js($waCard['phone'] ?? \App\Models\Setting::ownerWhatsapp());
                     const critical = Object.values(this.items).filter(i => i.status === 'habis' || i.status === 'menipis');
                     const lines = [
                         '*LAPORAN CEK STOK MALAM & DAFTAR BELANJA BESOK*',
