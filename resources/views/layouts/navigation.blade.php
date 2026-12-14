@@ -10,9 +10,9 @@
     }
 @endphp
 
-@if(!request()->routeIs('dashboard'))
+@if(request()->routeIs('dashboard'))
 <!-- =======================================================================
-     MOBILE TOP BAR (< md) — HALAMAN NON-DASHBOARD
+     MOBILE TOP BAR (< md) — HANYA HALAMAN DASHBOARD
      Menyatu 100% dengan status bar (#theme-color-meta: #0f6e57 light / #0c4034 dark)
      ======================================================================= -->
 <header x-data="{ isDark: document.documentElement.classList.contains('dark') }"
