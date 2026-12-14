@@ -29,31 +29,17 @@
                 }
             } catch (e) {}
 
-            var IS_DASHBOARD = @json(request()->routeIs('dashboard'));
-
             window.updateStokkuThemeColor = function () {
                 var isDark = document.documentElement.classList.contains('dark');
-                var targetColor = IS_DASHBOARD
-                    ? (isDark ? DARK_HEADER_COLOR : LIGHT_HEADER_COLOR)
-                    : (isDark ? DARK_BG_COLOR : LIGHT_BG_COLOR);
+                var targetColor = isDark ? DARK_HEADER_COLOR : LIGHT_HEADER_COLOR;
 
                 var meta = document.getElementById('theme-color-meta');
                 if (meta) {
                     meta.setAttribute('content', targetColor);
                 }
 
-                var statusMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
-                if (statusMeta) {
-                    statusMeta.setAttribute('content', isDark ? 'black-translucent' : 'default');
-                }
-
                 document.documentElement.style.backgroundColor = isDark ? DARK_BG_COLOR : LIGHT_BG_COLOR;
             };
-
-            new MutationObserver(window.updateStokkuThemeColor).observe(document.documentElement, {
-                attributes: true,
-                attributeFilter: ['class']
-            });
 
             window.setStokkuTheme = function (theme) {
                 var isDark = theme === 'dark';
@@ -98,7 +84,7 @@
 
     <!-- Main Content Shell -->
     <div class="md:pl-64 lg:pl-72 min-h-screen flex flex-col bg-[#f4f8f8] dark:bg-[#0b0d0e] transition-colors duration-200">
-        <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-5 md:px-6 lg:px-8 {{ request()->routeIs('dashboard') ? 'pt-3' : 'pt-[calc(1rem+env(safe-area-inset-top,0px))]' }} md:pt-20 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] md:pb-32">
+        <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-5 md:px-6 lg:px-8 {{ request()->routeIs('dashboard') ? 'pt-3' : 'pt-4' }} md:pt-20 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] md:pb-32">
             @isset($header)
                 <div class="mb-4">
                     {{ $header }}

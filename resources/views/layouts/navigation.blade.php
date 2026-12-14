@@ -10,9 +10,9 @@
     }
 @endphp
 
-@if(request()->routeIs('dashboard'))
+@if(!request()->routeIs('dashboard'))
 <!-- =======================================================================
-     MOBILE TOP BAR (< md) — HANYA HALAMAN DASHBOARD
+     MOBILE TOP BAR (< md) — HALAMAN NON-DASHBOARD
      Menyatu 100% dengan status bar (#theme-color-meta: #0f6e57 light / #0c4034 dark)
      ======================================================================= -->
 <header x-data="{ isDark: document.documentElement.classList.contains('dark') }"
@@ -254,7 +254,7 @@
             onclick="window.dispatchEvent(new CustomEvent('toggle-falah-ai'))"
             title="Buka AI Falah"
             aria-label="Buka AI Falah"
-            class="pointer-events-auto w-[58px] h-[58px] rounded-full bg-gradient-to-tr from-[#0f8a6c] to-[#10b981] dark:bg-none dark:bg-[#141719] dark:border dark:border-emerald-500/40 hover:opacity-95 shadow-[0_8px_22px_rgba(15,23,42,0.16)] dark:shadow-black/50 ring-2 ring-white/95 dark:ring-0 flex items-center justify-center shrink-0 active:scale-95 transition-transform cursor-pointer p-2">
+            class="pointer-events-auto w-[58px] h-[58px] rounded-full bg-gradient-to-tr from-[#0f8a6c] to-[#10b981] dark:from-[#0f8a6c] dark:to-[#10b981] hover:opacity-95 shadow-[0_8px_22px_rgba(15,23,42,0.16)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.65)] ring-2 ring-white/95 dark:ring-[#23272a] flex items-center justify-center shrink-0 active:scale-95 transition-transform cursor-pointer p-2">
         <img src="{{ asset('images/falah-mascot.png') }}"
              alt="Maskot AI Falah"
              class="w-full h-full object-contain select-none drop-shadow-xs" />
@@ -266,7 +266,7 @@
         onclick="window.dispatchEvent(new CustomEvent('toggle-falah-ai'))"
         title="Buka AI Falah — Asisten Cerdas Warung Adhi Jaya"
         aria-label="Buka AI Falah"
-        class="hidden md:flex fixed bottom-6 right-6 lg:bottom-6 lg:right-6 z-40 w-14 h-14 rounded-full bg-gradient-to-tr from-[#0f8a6c] to-[#10b981] dark:bg-none dark:bg-[#141719] dark:border dark:border-emerald-500/40 hover:opacity-95 shadow-[0_10px_24px_rgba(15,23,42,0.16)] dark:shadow-black/50 ring-2 ring-white dark:ring-0 items-center justify-center active:scale-95 transition-transform cursor-pointer p-2">
+        class="hidden md:flex fixed bottom-6 right-6 lg:bottom-6 lg:right-6 z-40 w-14 h-14 rounded-full bg-gradient-to-tr from-[#0f8a6c] to-[#10b981] dark:from-[#0f8a6c] dark:to-[#10b981] hover:opacity-95 shadow-[0_10px_24px_rgba(15,23,42,0.16)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.65)] ring-2 ring-white dark:ring-[#23272a] items-center justify-center active:scale-95 transition-transform cursor-pointer p-2">
     <img src="{{ asset('images/falah-mascot.png') }}"
          alt="Maskot AI Falah"
          class="w-full h-full object-contain select-none drop-shadow-xs" />
