@@ -33,10 +33,16 @@
                 var isDark = document.documentElement.classList.contains('dark');
                 var targetColor = isDark ? DARK_HEADER_COLOR : LIGHT_HEADER_COLOR;
 
-                var meta = document.getElementById('theme-color-meta');
-                if (meta) {
-                    meta.setAttribute('content', targetColor);
+                var oldMeta = document.getElementById('theme-color-meta');
+                if (oldMeta && oldMeta.parentNode) {
+                    oldMeta.parentNode.removeChild(oldMeta);
                 }
+
+                var newMeta = document.createElement('meta');
+                newMeta.setAttribute('name', 'theme-color');
+                newMeta.setAttribute('id', 'theme-color-meta');
+                newMeta.setAttribute('content', targetColor);
+                document.head.appendChild(newMeta);
 
                 document.documentElement.style.backgroundColor = isDark ? DARK_BG_COLOR : LIGHT_BG_COLOR;
             };
