@@ -33,9 +33,7 @@ class PosController extends Controller
                 if ($ingredient->stock_status === Ingredient::STATUS_HABIS || (float) $ingredient->current_stock <= 0) {
                     $effectiveStock = 0;
                 } elseif ((int) $menu->current_stock <= 0 && (float) $ingredient->current_stock > 0) {
-                    $effectiveStock = max(1, $menu->production_capacity);
-                    $menu->current_stock = $effectiveStock;
-                    $menu->saveQuietly();
+                    $effectiveStock = (int) $menu->production_capacity;
                 } else {
                     $effectiveStock = (int) $menu->current_stock;
                 }
@@ -122,8 +120,8 @@ class PosController extends Controller
         // Default internal untuk kolom payment_method pada tabel daily_sales
         $dbPaymentMethod = 'Tunai';
 
-        // Validasi kecukupan stok fisik terlebih dahulu
-        $validatedItems = [];
+        // Kumpulkan item keranjang yang valid secara struktural (merge qty jika menu_id duplikat)
+        $requestedQtyByMenu = [];
         foreach ($cart as $item) {
             $menuId = (int) ($item['id'] ?? 0);
             $qty    = (int) ($item['qty'] ?? 0);
@@ -132,38 +130,88 @@ class PosController extends Controller
                 continue;
             }
 
-            $menu = MenuItem::with('recipe.items.ingredient')->find($menuId);
-            if (! $menu) {
-                continue;
-            }
-
-            $ingredient = $menu->primary_ingredient;
-            $availableStock = (int) $menu->current_stock;
-
-            if ($availableStock <= 0 && $ingredient && (float) $ingredient->current_stock > 0 && $ingredient->stock_status !== Ingredient::STATUS_HABIS) {
-                $availableStock = max(1, $menu->production_capacity);
-                $menu->current_stock = $availableStock;
-                $menu->saveQuietly();
-            }
-
-            if ($qty > $availableStock) {
-                return redirect()->back()->with(
-                    'error',
-                    "Stok fisik untuk komoditas {$menu->name} tidak mencukupi! (Tersedia: {$availableStock} " . ($menu->sale_unit ?: 'pcs') . ')'
-                );
-            }
-
-            $validatedItems[] = [
-                'menu' => $menu,
-                'qty'  => $qty,
-            ];
+            $requestedQtyByMenu[$menuId] = ($requestedQtyByMenu[$menuId] ?? 0) + $qty;
         }
 
-        if (empty($validatedItems)) {
+        if (empty($requestedQtyByMenu)) {
             return redirect()->back()->with('error', 'Tidak ada item barang keluar yang valid.');
         }
 
-        $receiptSummary = DB::transaction(function () use ($validatedItems, $buyerType, $dbPaymentMethod) {
+        $txResult = DB::transaction(function () use ($requestedQtyByMenu, $buyerType, $dbPaymentMethod) {
+            $validatedItems = [];
+
+            foreach ($requestedQtyByMenu as $menuId => $qty) {
+                $menu = MenuItem::where('id', $menuId)
+                    ->lockForUpdate()
+                    ->with('recipe.items')
+                    ->first();
+
+                if (! $menu) {
+                    continue;
+                }
+
+                // Kunci seluruh baris Ingredient terkait di dalam transaksi untuk mencegah race condition
+                $lockedIngredients = [];
+                if ($menu->recipe) {
+                    foreach ($menu->recipe->items as $recipeItem) {
+                        $ing = Ingredient::where('id', $recipeItem->ingredient_id)
+                            ->lockForUpdate()
+                            ->first();
+                        if ($ing) {
+                            $lockedIngredients[$recipeItem->ingredient_id] = $ing;
+                        }
+                    }
+                }
+
+                // Hitung kapasitas produksi aktual dari ingredient yang sudah terkunci (tanpa phantom stock max(1, ...))
+                $primaryIngredient = null;
+                $actualCapacity = null;
+                if ($menu->recipe && $menu->recipe->items->isNotEmpty()) {
+                    $firstRecipeItem = $menu->recipe->items->first();
+                    $primaryIngredient = $lockedIngredients[$firstRecipeItem->ingredient_id] ?? null;
+
+                    $minCap = PHP_INT_MAX;
+                    foreach ($menu->recipe->items as $recipeItem) {
+                        $ing = $lockedIngredients[$recipeItem->ingredient_id] ?? null;
+                        $ratio = (float) $recipeItem->quantity;
+                        if (! $ing || $ratio <= 0 || $ing->stock_status === Ingredient::STATUS_HABIS || (float) $ing->current_stock <= 0) {
+                            $minCap = 0;
+                            break;
+                        }
+                        $minCap = min($minCap, (int) floor((float) $ing->current_stock / $ratio));
+                    }
+                    $actualCapacity = $minCap === PHP_INT_MAX ? 0 : $minCap;
+                }
+
+                $availableStock = (int) $menu->current_stock;
+                if ($primaryIngredient) {
+                    if ($primaryIngredient->stock_status === Ingredient::STATUS_HABIS || (float) $primaryIngredient->current_stock <= 0) {
+                        $availableStock = 0;
+                    } elseif ($availableStock <= 0) {
+                        $availableStock = (int) ($actualCapacity ?? 0);
+                    } elseif ($actualCapacity !== null) {
+                        $availableStock = min($availableStock, $actualCapacity);
+                    }
+                }
+
+                if ($qty > $availableStock) {
+                    return [
+                        'error' => "Stok fisik untuk komoditas {$menu->name} tidak mencukupi! (Tersedia: {$availableStock} " . ($menu->sale_unit ?: 'pcs') . ')',
+                    ];
+                }
+
+                $validatedItems[] = [
+                    'menu'              => $menu,
+                    'qty'               => $qty,
+                    'available_stock'   => $availableStock,
+                    'lockedIngredients' => $lockedIngredients,
+                ];
+            }
+
+            if (empty($validatedItems)) {
+                return ['error' => 'Tidak ada item barang keluar yang valid.'];
+            }
+
             $sale = DailySale::create([
                 'user_id'        => Auth::id(),
                 'sale_date'      => Carbon::now()->format('Y-m-d'),
@@ -181,19 +229,21 @@ class PosController extends Controller
                 /** @var MenuItem $menu */
                 $menu = $row['menu'];
                 $qty  = (int) $row['qty'];
+                $lockedIngredients = $row['lockedIngredients'];
                 $totalQty += $qty;
 
                 $saleItem = DailySaleItem::makeFromQty($sale, $menu, $qty, $buyerType);
                 $saleItem->save();
 
                 // 1. Kurangi stok siap jual di etalase (menu_items)
-                $menu->current_stock = max(0, (int) $menu->current_stock - $qty);
+                $baseMenuStock = (int) $menu->current_stock > 0 ? (int) $menu->current_stock : (int) $row['available_stock'];
+                $menu->current_stock = max(0, $baseMenuStock - $qty);
                 $menu->save();
 
                 // 2. Kurangi stok gudang utama (ingredients) sesuai rasio resep & perbarui stock_status otomatis
                 if ($menu->recipe) {
                     foreach ($menu->recipe->items as $recipeItem) {
-                        $ingredient = $recipeItem->ingredient;
+                        $ingredient = $lockedIngredients[$recipeItem->ingredient_id] ?? null;
                         if ($ingredient) {
                             $ratio     = max(0.0001, (float) $recipeItem->quantity);
                             $deductQty = round($qty * $ratio, 2);
@@ -219,16 +269,25 @@ class PosController extends Controller
             $sale->recalculateTotals();
 
             return [
-                'sale_id'       => $sale->id,
-                'buyer_type'    => $buyerType,
-                'total_qty'     => $totalQty,
-                'total_revenue' => (float) $sale->total_revenue,
-                'items_summary' => implode(', ', $soldNames),
-                'time'          => now()->format('H:i'),
+                'summary' => [
+                    'sale_id'       => $sale->id,
+                    'buyer_type'    => $buyerType,
+                    'total_qty'     => $totalQty,
+                    'total_revenue' => (float) $sale->total_revenue,
+                    'items_summary' => implode(', ', $soldNames),
+                    'time'          => now()->format('H:i'),
+                ],
             ];
         });
 
-        $isOwner = (Auth::user()?->role ?? 'admin') === 'admin';
+        if (isset($txResult['error'])) {
+            return redirect()->back()->with('error', $txResult['error']);
+        }
+
+        $receiptSummary = $txResult['summary'];
+
+        $user = Auth::user();
+        $isOwner = $user?->isOwner() ?? false;
         $successMessage = $isOwner
             ? 'Rekap Barang Keluar (' . $receiptSummary['buyer_type'] . ' • ' . $receiptSummary['total_qty'] . ' satuan fisik) berhasil disimpan! Stok warung & data SPK telah diperbarui.'
             : 'Catatan Barang Keluar (' . $receiptSummary['buyer_type'] . ' • ' . $receiptSummary['total_qty'] . ' satuan fisik) berhasil disimpan! Stok fisik gudang telah diperbarui.';

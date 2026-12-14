@@ -12,16 +12,20 @@ use Illuminate\Support\Facades\DB;
 
 class AnalysisController extends Controller
 {
-    public function klasifikasi()
+    public function klasifikasi(Request $request)
     {
+        abort_unless($request->user()?->isOwner(), 403, 'Hanya Owner yang dapat mengakses analisis Matriks BCG.');
+
         $dataScore = $this->calculateDataConfidence();
         $classificationResult = $this->runClassification();
 
         return view('analysis.klasifikasi', compact('dataScore', 'classificationResult'));
     }
 
-    public function prediksi()
+    public function prediksi(Request $request)
     {
+        abort_unless($request->user()?->isOwner(), 403, 'Hanya Owner yang dapat mengakses prediksi tren permintaan.');
+
         $dataScore = $this->calculateDataConfidence();
         $regressionResult = $this->runRegression();
 
@@ -33,6 +37,8 @@ class AnalysisController extends Controller
      */
     public function aiBcgInsight(Request $request, GeminiService $geminiService)
     {
+        abort_unless($request->user()?->isOwner(), 403, 'Hanya Owner yang dapat mengakses AI Business Insight BCG.');
+
         $classification = $this->runClassification();
         $items = $classification['items'] ?? [];
 
@@ -75,6 +81,8 @@ class AnalysisController extends Controller
      */
     public function aiPrediksiInsight(Request $request, GeminiService $geminiService)
     {
+        abort_unless($request->user()?->isOwner(), 403, 'Hanya Owner yang dapat mengakses AI Predictive Analytics.');
+
         $regressionResult = $this->runRegression();
         $predictions = $regressionResult['predictions'] ?? [];
 
@@ -92,7 +100,7 @@ class AnalysisController extends Controller
     private function calculateDataConfidence(): array
     {
         $totalTransactions = DailySale::count();
-        $distinctDays = DailySale::select(DB::raw('DATE(created_at) as sale_date'))
+        $distinctDays = DailySale::select(DB::raw('DATE(sale_date) as sale_day'))
             ->distinct()
             ->count();
 
@@ -159,16 +167,17 @@ class AnalysisController extends Controller
             ];
         }
 
-        // Ambil agregasi penjualan per MenuItem (bisa 0 untuk barang baru)
-        $salesByMenu = DailySaleItem::select(
-            'menu_item_id',
-            DB::raw('SUM(qty_sold) as total_qty'),
-            DB::raw('SUM(subtotal_revenue) as total_revenue'),
-            DB::raw('SUM(subtotal_hpp) as total_hpp'),
-            DB::raw('COUNT(DISTINCT daily_sale_id) as tx_count'),
-            DB::raw('COUNT(DISTINCT DATE(created_at)) as active_days')
-        )
-            ->groupBy('menu_item_id')
+        // Ambil agregasi penjualan per MenuItem berdasarkan daily_sales.sale_date (bisa 0 untuk barang baru)
+        $salesByMenu = DailySaleItem::join('daily_sales', 'daily_sales.id', '=', 'daily_sale_items.daily_sale_id')
+            ->select(
+                'daily_sale_items.menu_item_id',
+                DB::raw('SUM(daily_sale_items.qty_sold) as total_qty'),
+                DB::raw('SUM(daily_sale_items.subtotal_revenue) as total_revenue'),
+                DB::raw('SUM(daily_sale_items.subtotal_hpp) as total_hpp'),
+                DB::raw('COUNT(DISTINCT daily_sale_items.daily_sale_id) as tx_count'),
+                DB::raw('COUNT(DISTINCT DATE(daily_sales.sale_date)) as active_days')
+            )
+            ->groupBy('daily_sale_items.menu_item_id')
             ->get()
             ->keyBy('menu_item_id');
 

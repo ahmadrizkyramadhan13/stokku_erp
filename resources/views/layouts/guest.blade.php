@@ -2,9 +2,9 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" id="theme-color-meta" content="#14977a">
+    <meta name="theme-color" id="theme-color-meta" content="#0f6e57">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -17,10 +17,11 @@
         (function () {
             var updateGuestThemeColor = function () {
                 var isDark = document.documentElement.classList.contains('dark');
-                var color = isDark ? '#0b5946' : '#14977a';
+                var headerColor = isDark ? '#0c4034' : '#0f6e57';
+                var bgColor = isDark ? '#0b0d0e' : '#f4f8f8';
                 var meta = document.getElementById('theme-color-meta');
-                if (meta) meta.setAttribute('content', color);
-                document.documentElement.style.backgroundColor = color;
+                if (meta) meta.setAttribute('content', headerColor);
+                document.documentElement.style.backgroundColor = bgColor;
             };
 
             try {
@@ -66,7 +67,7 @@
       }
     </script>
 </head>
-<body class="bg-[#f4f8f8] dark:bg-[#0a1412] font-sans text-slate-900 dark:text-slate-100 antialiased selection:bg-[#0f8a6c] selection:text-white min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 transition-colors duration-200">
+<body class="bg-[#f4f8f8] dark:bg-[#0b0d0e] font-sans text-slate-900 dark:text-[#f1f5f4] antialiased selection:bg-[#0f8a6c] selection:text-white min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 transition-colors duration-200">
     {{ $slot }}
 </body>
 </html>

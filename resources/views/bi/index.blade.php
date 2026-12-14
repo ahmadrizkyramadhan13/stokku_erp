@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="font-semibold text-xl text-gray-800 dark:text-slate-100 leading-tight">
             {{ __('BI Hub - Pusat Analisis') }}
         </h2>
     </x-slot>
@@ -9,11 +9,11 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
             
             <!-- Filter Tanggal Custom -->
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4">
+            <div class="bg-white dark:bg-[#141719] border border-transparent dark:border-[#242a2e] overflow-hidden shadow-sm dark:shadow-none sm:rounded-lg p-4">
                 <form method="GET" action="{{ route('bi-hub.index') }}" class="flex gap-4 items-end">
                     <div class="w-full">
-                        <label class="block text-sm font-medium text-gray-700">Periode Analisis</label>
-                        <select name="period" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" onchange="this.form.submit()">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-slate-200">Periode Analisis</label>
+                        <select name="period" class="mt-1 block w-full rounded-md border-gray-300 dark:border-[#242a2e] dark:bg-[#1c2023] dark:text-slate-100 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm" onchange="this.form.submit()">
                             <option value="last_30_days" {{ $period == 'last_30_days' ? 'selected' : '' }}>30 Hari Terakhir (Swipeable)</option>
                             <option value="this_month" {{ $period == 'this_month' ? 'selected' : '' }}>Bulan Ini</option>
                             <option value="last_month" {{ $period == 'last_month' ? 'selected' : '' }}>Bulan Lalu</option>
@@ -23,43 +23,43 @@
             </div>
 
             <!-- A. Line Chart: Tren Penjualan -->
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4">
-                <h3 class="text-lg font-bold mb-2">Tren Penjualan (Revenue)</h3>
-                <p class="text-sm text-gray-500 mb-4">Grafik ini bisa digeser (swipe/pan) ke kiri/kanan jika data terlalu panjang.</p>
+            <div class="bg-white dark:bg-[#141719] border border-transparent dark:border-[#242a2e] overflow-hidden shadow-sm dark:shadow-none sm:rounded-lg p-4">
+                <h3 class="text-lg font-bold text-gray-900 dark:text-slate-100 mb-2">Tren Penjualan (Revenue)</h3>
+                <p class="text-sm text-gray-500 dark:text-slate-400 mb-4">Grafik ini bisa digeser (swipe/pan) ke kiri/kanan jika data terlalu panjang.</p>
                 <div id="revenueChart" class="w-full"></div>
             </div>
 
             <!-- B. Ranking Menu -->
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4">
-                <h3 class="text-lg font-bold mb-4">Top 10 Menu Terlaris</h3>
-                <ul class="divide-y divide-gray-200">
+            <div class="bg-white dark:bg-[#141719] border border-transparent dark:border-[#242a2e] overflow-hidden shadow-sm dark:shadow-none sm:rounded-lg p-4">
+                <h3 class="text-lg font-bold text-gray-900 dark:text-slate-100 mb-4">Top 10 Menu Terlaris</h3>
+                <ul class="divide-y divide-gray-200 dark:divide-[#242a2e]">
                     @forelse($topMenus as $index => $menu)
                         <li class="py-3 flex justify-between items-center">
                             <div class="flex items-center">
-                                <span class="text-xl font-bold {{ $index == 0 ? 'text-yellow-500' : ($index == 1 ? 'text-gray-400' : ($index == 2 ? 'text-amber-600' : 'text-gray-500')) }} w-8">
+                                <span class="text-xl font-bold {{ $index == 0 ? 'text-yellow-500' : ($index == 1 ? 'text-gray-400' : ($index == 2 ? 'text-amber-600' : 'text-gray-500 dark:text-slate-400')) }} w-8">
                                     #{{ $index + 1 }}
                                 </span>
                                 <div>
-                                    <p class="font-medium text-gray-900">{{ $menu->menuItem->name ?? 'Komoditas Dihapus' }}</p>
-                                    <p class="text-xs text-gray-500">Terjual: {{ $menu->total_qty }} {{ $menu->menuItem->sale_unit ?? 'satuan' }}</p>
+                                    <p class="font-medium text-gray-900 dark:text-slate-100">{{ $menu->menuItem->name ?? 'Komoditas Dihapus' }}</p>
+                                    <p class="text-xs text-gray-500 dark:text-slate-400">Terjual: {{ $menu->total_qty }} {{ $menu->menuItem->sale_unit ?? 'satuan' }}</p>
                                 </div>
                             </div>
                             <div class="text-right">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-emerald-950/60 text-green-800 dark:text-emerald-300">
                                     Margin: Rp {{ number_format($menu->total_cm, 0, ',', '.') }}
                                 </span>
                             </div>
                         </li>
                     @empty
-                        <li class="py-3 text-gray-500 text-center">Belum ada data penjualan pada periode ini.</li>
+                        <li class="py-3 text-gray-500 dark:text-slate-400 text-center">Belum ada data penjualan pada periode ini.</li>
                     @endforelse
                 </ul>
             </div>
 
             <!-- C. Stacked Chart: Kemas Ulang vs Terjual -->
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4">
-                <h3 class="text-lg font-bold mb-2">Efisiensi Stok Etalase (Waste Analysis)</h3>
-                <p class="text-sm text-gray-500 mb-4">Bagian merah menandakan barang sisa di etalase yang belum terjual.</p>
+            <div class="bg-white dark:bg-[#141719] border border-transparent dark:border-[#242a2e] overflow-hidden shadow-sm dark:shadow-none sm:rounded-lg p-4">
+                <h3 class="text-lg font-bold text-gray-900 dark:text-slate-100 mb-2">Efisiensi Stok Etalase (Waste Analysis)</h3>
+                <p class="text-sm text-gray-500 dark:text-slate-400 mb-4">Bagian merah menandakan barang sisa di etalase yang belum terjual.</p>
                 <div id="wasteChart" class="w-full"></div>
             </div>
 

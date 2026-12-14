@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="theme-color-meta" content="#0f6e57">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<script>try{document.documentElement.classList.toggle('dark',localStorage.getItem('stokku_theme')==='dark');}catch(e){}</script>
+<script>(function(){try{var d=localStorage.getItem('stokku_theme')==='dark';document.documentElement.classList.toggle('dark',d);var m=document.getElementById('theme-color-meta');if(m)m.setAttribute('content',d?'#0c4034':'#0f6e57');document.documentElement.style.backgroundColor=d?'#0b0d0e':'#f4f8f8';}catch(e){}})();</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
 :root{
@@ -46,7 +46,7 @@
   --err:#ff8a80;
   color-scheme:dark;
 }
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hero1);z-index:10}
@@ -750,7 +750,11 @@ label{display:block;margin:0 0 7px;font-size:14px;font-weight:600}
   var $ = function(s){ return document.querySelector(s); };
 
   function setTheme(t, save){
-    root.classList.toggle('dark', t === 'dark');
+    var isDark = t === 'dark';
+    root.classList.toggle('dark', isDark);
+    var meta = document.getElementById('theme-color-meta');
+    if(meta) meta.setAttribute('content', isDark ? '#0c4034' : '#0f6e57');
+    root.style.backgroundColor = isDark ? '#0b0d0e' : '#f4f8f8';
     document.querySelectorAll('[data-set-theme]').forEach(function(b){
       b.setAttribute('aria-pressed', String(b.dataset.setTheme === t));
     });
@@ -794,7 +798,7 @@ label{display:block;margin:0 0 7px;font-size:14px;font-weight:600}
     if(!pw.value){
       err.textContent = 'Kata sandi belum diisi.';
       pw.focus();
-      ;
+      e.preventDefault();
       return;
     }
     btn.classList.add('loading');

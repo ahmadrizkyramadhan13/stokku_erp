@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DailySale;
 use App\Models\DailySaleItem;
 use App\Models\Ingredient;
 use App\Models\MenuItem;
@@ -79,6 +80,8 @@ class SpkController extends Controller
      */
     public function aiRecommendRestock(Request $request, GeminiService $geminiService)
     {
+        abort_unless($request->user()?->isOwner(), 403, 'Hanya Owner yang dapat mengakses rekomendasi alokasi modal belanja AI.');
+
         $budget = max(50000, (float) $request->input('budget_modal', 750000));
         $days = (int) $request->input('days', 30);
         if (!in_array($days, [7, 14, 30, 90])) {
@@ -134,25 +137,26 @@ class SpkController extends Controller
     {
         $startDate = Carbon::now()->subDays($days)->startOfDay();
 
-        // 1. Ambil agregasi penjualan per MenuItem pada periode terpilih
-        $salesData = DailySaleItem::select(
-            'menu_item_id',
-            DB::raw('SUM(qty_sold) as total_qty'),
-            DB::raw('SUM(subtotal_revenue) as total_revenue'),
-            DB::raw('SUM(subtotal_hpp) as total_hpp'),
-            DB::raw('COUNT(DISTINCT daily_sale_id) as tx_count'),
-            DB::raw('COUNT(DISTINCT DATE(created_at)) as active_days')
-        )
-            ->whereHas('dailySale', function ($query) use ($startDate) {
-                $query->where('created_at', '>=', $startDate);
-            })
-            ->groupBy('menu_item_id')
+        $startDateStr = $startDate->toDateString();
+
+        // 1. Ambil agregasi penjualan per MenuItem pada periode terpilih berdasarkan sale_date
+        $salesData = DailySaleItem::join('daily_sales', 'daily_sales.id', '=', 'daily_sale_items.daily_sale_id')
+            ->select(
+                'daily_sale_items.menu_item_id',
+                DB::raw('SUM(daily_sale_items.qty_sold) as total_qty'),
+                DB::raw('SUM(daily_sale_items.subtotal_revenue) as total_revenue'),
+                DB::raw('SUM(daily_sale_items.subtotal_hpp) as total_hpp'),
+                DB::raw('COUNT(DISTINCT daily_sale_items.daily_sale_id) as tx_count'),
+                DB::raw('COUNT(DISTINCT DATE(daily_sales.sale_date)) as active_days')
+            )
+            ->whereDate('daily_sales.sale_date', '>=', $startDateStr)
+            ->groupBy('daily_sale_items.menu_item_id')
             ->get()
             ->keyBy('menu_item_id');
 
-        $totalActiveDaysAll = (int) DailySaleItem::whereHas('dailySale', function ($q) use ($startDate) {
-            $q->where('created_at', '>=', $startDate);
-        })->selectRaw('COUNT(DISTINCT DATE(created_at)) as cnt')->value('cnt');
+        $totalActiveDaysAll = (int) DailySale::whereDate('sale_date', '>=', $startDateStr)
+            ->selectRaw('COUNT(DISTINCT DATE(sale_date)) as cnt')
+            ->value('cnt');
 
         $datasetConfidence = min(98, max(35, (int) round(($totalActiveDaysAll / max($days, 1)) * 100)));
 

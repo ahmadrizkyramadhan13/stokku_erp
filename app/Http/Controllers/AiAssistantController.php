@@ -65,7 +65,9 @@ class AiAssistantController extends Controller
 
         if ($isOwner) {
             $todayRevenue   = (float) DailySale::whereDate('sale_date', $today)->sum('total_revenue');
-            $todayPurchases = (float) Purchase::whereDate('purchase_date', $today)->sum('total_amount');
+            $todayPurchases = (float) Purchase::whereDate('purchase_date', $today)
+                ->selectRaw('COALESCE(SUM(total_amount + COALESCE(operational_cost, 0)), 0) as total')
+                ->value('total');
             $todayExpenses  = (float) Expense::whereDate('expense_date', $today)->sum('amount');
             $todayTxCount   = (int) DailySale::whereDate('sale_date', $today)->count();
             $todayNetProfit = $todayRevenue - ($todayPurchases + $todayExpenses);

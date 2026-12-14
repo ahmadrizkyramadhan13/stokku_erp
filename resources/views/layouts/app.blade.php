@@ -2,9 +2,9 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" id="theme-color-meta" content="#14977a">
+    <meta name="theme-color" id="theme-color-meta" content="#0f6e57">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,8 +15,10 @@
     <!-- Instant Dark/Light Theme & Dynamic Status Bar (theme-color) Synchronization -->
     <script>
         (function () {
-            var LIGHT_HEADER_COLOR = '#14977a';
-            var DARK_HEADER_COLOR = '#0b5946';
+            var LIGHT_HEADER_COLOR = '#0f6e57';
+            var DARK_HEADER_COLOR = '#0c4034';
+            var LIGHT_BG_COLOR = '#f4f8f8';
+            var DARK_BG_COLOR = '#0b0d0e';
 
             try {
                 var savedTheme = localStorage.getItem('stokku_theme');
@@ -31,22 +33,28 @@
                 var isDark = document.documentElement.classList.contains('dark');
                 var targetColor = isDark ? DARK_HEADER_COLOR : LIGHT_HEADER_COLOR;
 
-                var metas = document.querySelectorAll('meta[name="theme-color"]');
-                for (var i = 0; i < metas.length; i++) {
-                    metas[i].setAttribute('content', targetColor);
+                var meta = document.getElementById('theme-color-meta');
+                if (meta) {
+                    meta.setAttribute('content', targetColor);
                 }
 
-                document.documentElement.style.backgroundColor = targetColor;
+                document.documentElement.style.backgroundColor = isDark ? DARK_BG_COLOR : LIGHT_BG_COLOR;
             };
 
-            window.toggleStokkuTheme = function () {
-                var isDark = document.documentElement.classList.toggle('dark');
+            window.setStokkuTheme = function (theme) {
+                var isDark = theme === 'dark';
+                document.documentElement.classList.toggle('dark', isDark);
                 try {
                     localStorage.setItem('stokku_theme', isDark ? 'dark' : 'light');
                 } catch (e) {}
                 window.updateStokkuThemeColor();
                 window.dispatchEvent(new CustomEvent('stokku-theme-changed', { detail: { dark: isDark } }));
                 return isDark;
+            };
+
+            window.toggleStokkuTheme = function () {
+                var isDark = !document.documentElement.classList.contains('dark');
+                return window.setStokkuTheme(isDark ? 'dark' : 'light');
             };
 
             window.updateStokkuThemeColor();
@@ -69,14 +77,14 @@
     <link rel="manifest" href="{{ asset('manifest.json') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/logo-stokku-icon.png') }}?v=2">
 </head>
-<body class="bg-[#f4f8f8] dark:bg-[#0a1412] font-sans text-slate-900 dark:text-[#e9f3f0] antialiased selection:bg-[#0f8a6c] selection:text-white transition-colors duration-200">
+<body class="bg-[#f4f8f8] dark:bg-[#0b0d0e] font-sans text-slate-900 dark:text-[#f1f5f4] antialiased selection:bg-[#0f8a6c] selection:text-white transition-colors duration-200">
 
-    <!-- Dual-Mode Navigation (Desktop Sidebar + Header | Mobile Floating Pill Bar + AI Falah Button) -->
+    <!-- Dual-Mode Navigation (Desktop Sidebar + Header | Mobile Topbar + Floating Pill Bar + AI Falah Button) -->
     @include('layouts.navigation')
 
     <!-- Main Content Shell -->
-    <div class="md:pl-64 lg:pl-72 min-h-screen flex flex-col bg-[#f4f8f8] dark:bg-[#0a1412] transition-colors duration-200">
-        <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-5 md:px-6 lg:px-8 {{ request()->routeIs('dashboard') ? 'pt-3' : 'pt-[max(0.75rem,calc(env(safe-area-inset-top,0px)+0.5rem))]' }} md:pt-20 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] md:pb-32">
+    <div class="md:pl-64 lg:pl-72 min-h-screen flex flex-col bg-[#f4f8f8] dark:bg-[#0b0d0e] transition-colors duration-200">
+        <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-5 md:px-6 lg:px-8 {{ request()->routeIs('dashboard') ? 'pt-3' : 'pt-4' }} md:pt-20 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] md:pb-32">
             @isset($header)
                 <div class="mb-4">
                     {{ $header }}

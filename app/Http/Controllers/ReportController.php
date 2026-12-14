@@ -29,7 +29,9 @@ class ReportController extends Controller
         // 1. Ringkasan Hari Ini (Omset Kotor & Omset Bersih Real-Time)
         $todayRevenue   = (float) DailySale::whereDate('sale_date', $today)->sum('total_revenue');
         $todayHpp       = (float) DailySale::whereDate('sale_date', $today)->sum('total_hpp');
-        $todayPurchases = (float) Purchase::whereDate('purchase_date', $today)->sum('total_amount');
+        $todayPurchases = (float) Purchase::whereDate('purchase_date', $today)
+            ->selectRaw('COALESCE(SUM(total_amount + COALESCE(operational_cost, 0)), 0) as total')
+            ->value('total');
         $todayExpenses  = (float) Expense::whereDate('expense_date', $today)->sum('amount');
         $todaySpoilage  = (float) Expense::whereDate('expense_date', $today)
             ->where('category', 'like', '%Busuk%')
@@ -43,7 +45,9 @@ class ReportController extends Controller
         $monthRevenue   = (float) DailySale::whereBetween('sale_date', [$startOfMonth, $endOfMonth])->sum('total_revenue');
         $monthHpp       = (float) DailySale::whereBetween('sale_date', [$startOfMonth, $endOfMonth])->sum('total_hpp');
         $monthGross     = (float) DailySale::whereBetween('sale_date', [$startOfMonth, $endOfMonth])->sum('gross_profit');
-        $monthPurchases = (float) Purchase::whereBetween('purchase_date', [$startOfMonth, $endOfMonth])->sum('total_amount');
+        $monthPurchases = (float) Purchase::whereBetween('purchase_date', [$startOfMonth, $endOfMonth])
+            ->selectRaw('COALESCE(SUM(total_amount + COALESCE(operational_cost, 0)), 0) as total')
+            ->value('total');
         $monthExpenses  = (float) Expense::whereBetween('expense_date', [$startOfMonth, $endOfMonth])->sum('amount');
         $monthSpoilage  = (float) Expense::whereBetween('expense_date', [$startOfMonth, $endOfMonth])
             ->where('category', 'like', '%Busuk%')
@@ -61,11 +65,11 @@ class ReportController extends Controller
 
         $avgMarginPct = $monthRevenue > 0
             ? round((($monthRevenue - $monthHpp) / $monthRevenue) * 100, 1)
-            : 28.4;
+            : 0;
 
         $itrScore = $totalAssetValue > 0
             ? round(max(1.2, ($monthHpp / max($totalAssetValue, 1)) / 2), 1)
-            : 4.2;
+            : 0;
 
         // 4. Data Analisis SPK SAW & Matriks BCG untuk Kartu 1
         $spkController = app(SpkController::class);
@@ -73,10 +77,10 @@ class ReportController extends Controller
         $topSawItems = ($spkData['sawItems'] ?? collect())->take(3);
         $menusBcg = $spkData['menus'] ?? collect();
         $bcgSummary = [
-            'Star'      => $menusBcg->where('bcg_category', 'Star')->count(),
-            'Plowhorse' => $menusBcg->where('bcg_category', 'Plowhorse')->count(),
-            'Puzzle'    => $menusBcg->where('bcg_category', 'Puzzle')->count(),
-            'Dog'       => $menusBcg->where('bcg_category', 'Dog')->count(),
+            'Star'      => $menusBcg->where('category', 'Star')->count(),
+            'Plowhorse' => $menusBcg->where('category', 'Plowhorse')->count(),
+            'Puzzle'    => $menusBcg->where('category', 'Puzzle')->count(),
+            'Dog'       => $menusBcg->where('category', 'Dog')->count(),
         ];
 
         // 5. Daftar Pengeluaran Operasional Terbaru
@@ -167,7 +171,7 @@ class ReportController extends Controller
         $totalRevenue   = $sales->sum('total_revenue');
         $totalHpp       = $sales->sum('total_hpp');
         $grossProfit    = $sales->sum('gross_profit');
-        $totalPurchases = $purchases->sum('total_amount');
+        $totalPurchases = (float) $purchases->sum('total_amount') + (float) $purchases->sum('operational_cost');
         $totalExpenses  = $expenses->sum('amount');
         $netProfit      = $totalRevenue - ($totalPurchases + $totalExpenses);
 

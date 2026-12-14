@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 
 class PurchaseController extends Controller
 {
@@ -55,6 +55,12 @@ class PurchaseController extends Controller
         // Default contoh hasil ekstraksi awal (dari item kritis/habis agar UI langsung informatif seperti Stitch)
         $sampleText = 'Beli cabai keriting 8kg 360000, daun jeruk 10 ikat 100000, jagung manis 12kg 144000';
         $initialExtracted = $this->parseTextWithLocalEngine($sampleText, $ingredients);
+        if (! $request->user()?->isOwner()) {
+            $initialExtracted = array_map(function (array $item) {
+                unset($item['cost_per_unit'], $item['old_hpp'], $item['new_hpp'], $item['hpp_diff_pct']);
+                return $item;
+            }, $initialExtracted);
+        }
 
         return view('purchases.index', compact(
             'todayRevenue',
@@ -122,6 +128,22 @@ class PurchaseController extends Controller
             $source = 'Regex NLP Lokal (Fallback Cerdas)';
             $textToParse = $rawText ?: 'Beli cabai keriting 8kg 360000, daun jeruk 10 ikat 100000, jagung manis 12kg 144000';
             $items = $this->parseTextWithLocalEngine($textToParse, $ingredients);
+        }
+
+        $isOwner = (bool) $request->user()?->isOwner();
+        if (! $isOwner) {
+            $items = array_map(function (array $item) {
+                unset(
+                    $item['cost_per_unit'],
+                    $item['old_cost'],
+                    $item['new_cost'],
+                    $item['cost_diff'],
+                    $item['old_hpp'],
+                    $item['new_hpp'],
+                    $item['hpp_diff_pct']
+                );
+                return $item;
+            }, $items);
         }
 
         $totalSubtotal = (float) collect($items)->sum('subtotal');
@@ -206,8 +228,10 @@ class PurchaseController extends Controller
      * Endpoint JSON (GET): Ambil rincian lengkap 1 nota/batch belanja pasar
      * beserta proyeksi keuangan per item & ringkasan 1 nota (Omzet, Laba Kotor, Laba Bersih).
      */
-    public function showDetail(Purchase $purchase)
+    public function showDetail(Request $request, Purchase $purchase)
     {
+        abort_unless($request->user()?->isOwner(), 403, 'Hanya Owner yang dapat melihat rincian nota dan proyeksi laba.');
+
         $payload = $this->buildPurchaseDetailPayload($purchase);
 
         return response()->json([
@@ -222,6 +246,8 @@ class PurchaseController extends Controller
      */
     public function updateCosts(Request $request, Purchase $purchase)
     {
+        abort_unless($request->user()?->isOwner(), 403, 'Hanya Owner yang dapat mengubah biaya operasional dan estimasi susut nota.');
+
         $validated = $request->validate([
             'operational_cost'  => 'required|numeric|min:0|max:999999999',
             'shrinkage_percent' => 'required|numeric|min:0|max:100',
@@ -247,6 +273,7 @@ class PurchaseController extends Controller
      */
     public function exportPdf(Request $request, Purchase $purchase)
     {
+        abort_unless($request->user()?->isOwner(), 403, 'Hanya Owner yang dapat mencetak PDF proyeksi keuangan nota.');
         $overrideOps = $request->has('operational_cost') && is_numeric($request->query('operational_cost'))
             ? max(0.0, (float) $request->query('operational_cost'))
             : null;
@@ -422,6 +449,8 @@ class PurchaseController extends Controller
      */
     public function updateRetailPrice(Request $request)
     {
+        abort_unless($request->user()?->isOwner(), 403, 'Hanya Owner yang dapat mengubah harga jual eceran.');
+
         $request->validate([
             'ingredient_id' => 'required|exists:ingredients,id',
             'new_price'     => 'required|numeric|min:0',
@@ -528,7 +557,22 @@ class PurchaseController extends Controller
         $request->validate([
             'receipt'       => 'nullable|file|mimes:jpg,jpeg,png,webp|max:5120',
             'receipt_image' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:5120',
-            'receipt_path'  => 'nullable|string|max:255',
+            'receipt_path'  => [
+                'bail',
+                'nullable',
+                'string',
+                'max:255',
+                'regex:/^receipts\/[A-Za-z0-9._-]+$/',
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    if (
+                        is_string($value)
+                        && $value !== ''
+                        && (str_contains($value, '..') || ! preg_match('/^receipts\/[A-Za-z0-9._-]+$/', $value) || ! Storage::disk('public')->exists($value))
+                    ) {
+                        $fail('File bukti struk tidak valid atau tidak ditemukan di penyimpanan.');
+                    }
+                },
+            ],
         ]);
 
         $receiptPath = $request->input('receipt_path');
@@ -650,6 +694,10 @@ class PurchaseController extends Controller
 
             return $purchase;
         });
+
+        if (! $request->user()?->isOwner()) {
+            $priceRecommendations = [];
+        }
 
         $summaryNames = collect($validItems)
             ->map(fn ($i) => $i['ingredient']->name . ' (+' . rtrim(rtrim(number_format($i['quantity'], 2, ',', '.'), '0'), ',') . ' ' . $i['ingredient']->unit . ')')
@@ -805,64 +853,6 @@ class PurchaseController extends Controller
         }
 
         return $bestScore >= 4 ? $bestMatch : null;
-    }
-
-    /**
-     * Opsional: Integrasi Gemini API apabila GEMINI_API_KEY tersedia di .env.
-     * Jika tidak tersedia atau gagal jaringan, otomatis kembali ke parser Regex lokal.
-     */
-    private function tryGeminiExtraction(Request $request, Collection $ingredients, string $rawText = ''): array
-    {
-        $apiKey = (string) env('GEMINI_API_KEY', '');
-        if ($apiKey === '') {
-            return [];
-        }
-
-        try {
-            $catalogNames = $ingredients->map(fn ($i) => "{$i->name} (satuan: {$i->unit})")->implode(', ');
-            $prompt = "Ekstrak daftar belanja pasar berikut ke JSON array murni dengan key: name, qty (angka), total_price (angka Rupiah). "
-                . "Cocokkan nama barang dengan katalog warung ini: [{$catalogNames}]. "
-                . "Catatan nota: " . ($rawText ?: 'Baca dari gambar struk pasar terlampir.');
-
-            $parts = [['text' => $prompt]];
-
-            $uploadedFile = $request->file('receipt') ?? $request->file('receipt_image');
-            if ($uploadedFile) {
-                $parts[] = [
-                    'inline_data' => [
-                        'mime_type' => $uploadedFile->getMimeType() ?: 'image/jpeg',
-                        'data'      => base64_encode((string) file_get_contents($uploadedFile->getRealPath())),
-                    ],
-                ];
-            }
-
-            $response = Http::timeout(8)->post(
-                "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={$apiKey}",
-                [
-                    'contents' => [['parts' => $parts]],
-                ]
-            );
-
-            if (! $response->successful()) {
-                return [];
-            }
-
-            $textResponse = (string) data_get($response->json(), 'candidates.0.content.parts.0.text', '');
-            if (preg_match('/\[.*\]/s', $textResponse, $mJson)) {
-                $decoded = json_decode($mJson[0], true);
-                if (is_array($decoded) && count($decoded) > 0) {
-                    $reconstructed = collect($decoded)
-                        ->map(fn ($r) => ($r['name'] ?? '') . ' ' . ($r['qty'] ?? 1) . 'kg ' . ($r['total_price'] ?? 0))
-                        ->implode(', ');
-
-                    return $this->parseTextWithLocalEngine($reconstructed, $ingredients);
-                }
-            }
-        } catch (\Throwable $e) {
-            return [];
-        }
-
-        return [];
     }
 }
 

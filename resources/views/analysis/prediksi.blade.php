@@ -2,18 +2,18 @@
     <div x-data="regressionAnalysisManager()"
         class="space-y-6 pb-24">
         {{-- Clean White Header --}}
-        <div class="bg-white rounded-3xl p-4 sm:p-6 text-[#0F172A] shadow-xs border border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 dark:text-slate-100">
+        <div class="bg-white dark:bg-[#141719] rounded-3xl p-4 sm:p-6 text-[#0F172A] shadow-xs dark:shadow-none border border-slate-200/80 dark:border-[#242a2e] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 dark:text-slate-100">
             <div class="flex items-start gap-3">
                 <a href="{{ route('spk.index') }}"
-                    class="w-10 h-10 rounded-full bg-[#F1F5F9] hover:bg-slate-200 flex items-center justify-center text-[#0F172A] shrink-0 transition dark:text-slate-100">
+                    class="w-10 h-10 rounded-full bg-[#F1F5F9] dark:bg-[#1c2023] hover:bg-slate-200 dark:hover:bg-[#242a2e] flex items-center justify-center text-[#0F172A] shrink-0 transition dark:text-slate-100">
                     <span class="material-symbols-outlined">arrow_back</span>
                 </a>
                 <div>
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#eaf7f3] text-[#0b7a5c] border border-slate-200 text-[11px] font-bold mb-1">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#eaf7f3] dark:bg-[#1c2023] text-[#0b7a5c] dark:text-[#22c593] border border-slate-200 dark:border-[#242a2e] text-[11px] font-bold mb-1">
                         Regresi Linier Permintaan • Confidence Score {{ $dataScore['score_percent'] ?? 80 }}%
                     </div>
                     <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-[#0F172A] dark:text-slate-100">Prediksi Permintaan Komoditas Warung</h1>
-                    <p class="text-xs text-[#64748B] mt-0.5">
+                    <p class="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
                         Estimasi kebutuhan stok 3 hari ke depan agar kulakan sayur &amp; sembako tepat sasaran dan tidak membusuk.
                     </p>
                 </div>
@@ -28,8 +28,8 @@
         </div>
 
         {{-- Status Confidence Score --}}
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex items-start gap-3">
-            <div class="w-10 h-10 rounded-2xl bg-[#eaf7f3] text-[#0b7a5c] flex items-center justify-center shrink-0">
+        <div class="bg-white dark:bg-[#141719] rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-[#242a2e] shadow-sm dark:shadow-none flex items-start gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-[#eaf7f3] dark:bg-[#1c2023] text-[#0b7a5c] dark:text-[#22c593] flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined">insights</span>
             </div>
             <div>
@@ -44,11 +44,11 @@
         <section class="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-xs border border-slate-200 dark:border-slate-700 flex flex-col gap-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
                 <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/70 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-[#22c593]/15 border border-emerald-200/70 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
                         <span class="material-symbols-outlined text-[22px]">trending_up</span>
                     </div>
                     <div>
-                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-[#22c593]/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                             AI Falah &bull; Predictive Analytics
                         </div>
@@ -81,7 +81,7 @@
             </div>
 
             <!-- Kontainer Hasil Interpretasi AI Regresi -->
-            <div x-show="prediksiInsight" x-cloak class="p-5 rounded-2xl bg-white dark:bg-slate-950 border border-[#bfe6da] dark:border-[#0a4c3d]/60 shadow-inner">
+            <div x-show="prediksiInsight" x-cloak class="p-5 rounded-2xl bg-white dark:bg-slate-950 border border-[#bfe6da] dark:border-[#22c593]/25 shadow-inner">
                 <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
                     <div class="flex items-center gap-2">
                         <span class="material-symbols-outlined text-[18px] text-[#0b7a5c]">verified</span>
@@ -89,7 +89,7 @@
                     </div>
                     <button type="button"
                             @click="navigator.clipboard.writeText(prediksiInsight); alert('Interpretasi tren AI berhasil disalin!')"
-                            class="text-[11px] font-bold text-[#0b7a5c] dark:text-[#3fd0a6] hover:underline flex items-center gap-1 cursor-pointer">
+                            class="text-[11px] font-bold text-[#0b7a5c] dark:text-[#22c593] hover:underline flex items-center gap-1 cursor-pointer">
                         <span class="material-symbols-outlined text-[15px]">content_copy</span>
                         <span>Salin Teks</span>
                     </button>
@@ -100,13 +100,13 @@
 
         {{-- Daftar Hasil Prediksi --}}
         @if(empty($regressionResult['predictions']))
-            <div class="text-center py-12 bg-white rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-center py-12 bg-white dark:bg-[#141719] rounded-2xl border border-slate-200 dark:border-[#242a2e] shadow-sm dark:shadow-none">
                 <p class="text-sm font-bold text-slate-600 dark:text-slate-400">Belum ada komoditas terdaftar</p>
             </div>
         @else
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 @foreach($regressionResult['predictions'] as $pred)
-                    <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-6 flex flex-col justify-between gap-4">
+                    <div class="bg-white dark:bg-[#141719] border border-slate-200 dark:border-[#242a2e] shadow-sm dark:shadow-none rounded-2xl p-6 flex flex-col justify-between gap-4">
                         <div>
                             <div class="flex justify-between items-start gap-2 mb-3">
                                 <div>
@@ -116,15 +116,15 @@
                                     </p>
                                 </div>
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-extrabold
-                                    {{ $pred['trend'] === 'naik' ? 'bg-emerald-100 text-emerald-700' : ($pred['trend'] === 'turun' ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-700') }}">
+                                    {{ $pred['trend'] === 'naik' ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300' : ($pred['trend'] === 'turun' ? 'bg-red-100 dark:bg-rose-950/60 text-red-700 dark:text-rose-300' : 'bg-slate-100 dark:bg-[#1c2023] text-slate-700 dark:text-slate-300') }}">
                                     {{ $pred['trend'] === 'naik' ? '📈 Tren Naik' : ($pred['trend'] === 'turun' ? '📉 Tren Turun' : '➡️ Permintaan Stabil') }}
                                 </span>
                             </div>
 
                             <div class="grid grid-cols-3 gap-3 mt-3">
                                 @foreach($pred['predictions'] as $p)
-                                    <div class="bg-slate-50 rounded-xl p-3 text-center border border-slate-200">
-                                        <p class="text-[11px] text-[#0b7a5c] font-bold mb-1">{{ $p['day_label'] }}</p>
+                                    <div class="bg-slate-50 dark:bg-[#1c2023] rounded-xl p-3 text-center border border-slate-200 dark:border-[#242a2e]">
+                                        <p class="text-[11px] text-[#0b7a5c] dark:text-[#22c593] font-bold mb-1">{{ $p['day_label'] }}</p>
                                         <div class="text-lg font-extrabold text-slate-900 dark:text-slate-100">{{ $p['predicted_qty'] }}</div>
                                         <p class="text-[10px] text-slate-500 font-semibold mt-0.5 dark:text-slate-400">{{ $pred['unit'] ?? 'unit' }}</p>
                                     </div>
@@ -132,9 +132,9 @@
                             </div>
                         </div>
 
-                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <div class="pt-3 border-t border-slate-100 dark:border-[#242a2e] flex items-center justify-between text-xs">
                             <span class="text-slate-500 dark:text-slate-400">Confidence Score Prediksi:</span>
-                            <span class="font-extrabold text-[#0b7a5c]">{{ $pred['confidence'] }}</span>
+                            <span class="font-extrabold text-[#0b7a5c] dark:text-[#22c593]">{{ $pred['confidence'] }}</span>
                         </div>
                     </div>
                 @endforeach
@@ -153,8 +153,8 @@
                         .replace(/&/g, '&amp;')
                         .replace(/</g, '&lt;')
                         .replace(/>/g, '&gt;');
-                    escaped = escaped.replace(/^#### (.*$)/gim, '<h5 class="text-xs font-black text-[#0b7a5c] dark:text-[#3fd0a6] mt-2 mb-1">$1</h5>');
-                    escaped = escaped.replace(/^### (.*$)/gim, '<h4 class="text-sm font-black text-[#0b7a5c] dark:text-[#3fd0a6] mt-2.5 mb-1">$1</h4>');
+                    escaped = escaped.replace(/^#### (.*$)/gim, '<h5 class="text-xs font-black text-[#0b7a5c] dark:text-[#22c593] mt-2 mb-1">$1</h5>');
+                    escaped = escaped.replace(/^### (.*$)/gim, '<h4 class="text-sm font-black text-[#0b7a5c] dark:text-[#22c593] mt-2.5 mb-1">$1</h4>');
                     escaped = escaped.replace(/^## (.*$)/gim, '<h3 class="text-base font-black text-slate-900 dark:text-slate-100 mt-3 mb-1.5">$1</h3>');
                     escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900 dark:text-slate-100">$1</strong>');
                     escaped = escaped.replace(/\*(.*?)\*/g, '<em class="italic text-slate-600 dark:text-slate-400">$1</em>');

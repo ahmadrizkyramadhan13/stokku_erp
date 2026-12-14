@@ -291,4 +291,210 @@ class StokkuBlackBoxTest extends TestCase
             ->assertOk()
             ->assertJsonPath('success', true);
     }
+
+    public function test_wave1_security_rbac_and_secret_hardening(): void
+    {
+        $owner = User::factory()->create(['role' => 'admin', 'name' => 'Owner Utama']);
+        $staf  = User::factory()->create(['role' => 'gudang', 'name' => 'Karyawan Gudang']);
+
+        [$cabai, $menuCabai, $supplier] = $this->seedSampleCommodity();
+        $recipe = $menuCabai->recipe;
+
+        // Buat 1 nota kulakan oleh Owner
+        $this->actingAs($owner)
+            ->postJson('/purchases', [
+                'supplier_id' => $supplier->id,
+                'items'       => [[
+                    'ingredient_id' => $cabai->id,
+                    'quantity'      => 5,
+                    'subtotal'      => 200000,
+                ]],
+            ])
+            ->assertOk();
+        $purchaseId = \App\Models\Purchase::latest('id')->value('id');
+
+        // 1. RBAC PurchaseController: Staf ditolak 403 pada rincian, edit biaya, PDF, dan ubah harga jual
+        $this->actingAs($staf)->getJson("/purchases/{$purchaseId}/detail")->assertForbidden();
+        $this->actingAs($staf)->patchJson("/purchases/{$purchaseId}/costs", [
+            'operational_cost'  => 15000,
+            'shrinkage_percent' => 5,
+        ])->assertForbidden();
+        $this->actingAs($staf)->get("/purchases/{$purchaseId}/pdf")->assertForbidden();
+        $this->actingAs($staf)->postJson('/purchases/update-price', [
+            'ingredient_id' => $cabai->id,
+            'new_price'     => 1000,
+        ])->assertForbidden();
+
+        // Owner diizinkan
+        $this->actingAs($owner)->getJson("/purchases/{$purchaseId}/detail")->assertOk();
+
+        // 2. RBAC InventoryController, RecipeController, AnalysisController, SpkController::aiRecommendRestock
+        $this->actingAs($staf)->postJson('/inventory/materials/reset-aman')->assertForbidden();
+        $this->actingAs($staf)->post('/inventory/materials', [
+            'name'          => 'Barang Ilegal',
+            'kategori'      => 'Sembako & Bahan Pokok',
+            'unit'          => 'kg',
+            'current_stock' => 10,
+        ])->assertForbidden();
+        $this->actingAs($staf)->postJson("/inventory/materials/{$cabai->id}/update", [
+            'name'          => 'Ubah Ilegal',
+            'kategori'      => 'Bumbu Dapur & Rempah',
+            'unit'          => 'kg',
+            'current_stock' => 5,
+            'min_stock'     => 2,
+        ])->assertForbidden();
+        $this->actingAs($staf)->deleteJson("/inventory/materials/{$cabai->id}")->assertForbidden();
+
+        $this->actingAs($staf)->get('/recipe')->assertForbidden();
+        $this->actingAs($staf)->post('/recipe', [])->assertForbidden();
+        $this->actingAs($staf)->get("/recipe/{$recipe->id}/edit")->assertForbidden();
+        $this->actingAs($staf)->put("/recipe/{$recipe->id}", [])->assertForbidden();
+        $this->actingAs($staf)->delete("/recipe/{$recipe->id}")->assertForbidden();
+
+        $this->actingAs($staf)->get('/analysis/klasifikasi')->assertForbidden();
+        $this->actingAs($staf)->postJson('/analysis/ai-bcg')->assertForbidden();
+        $this->actingAs($staf)->get('/analysis/prediksi')->assertForbidden();
+        $this->actingAs($staf)->postJson('/analysis/ai-prediksi')->assertForbidden();
+        $this->actingAs($staf)->postJson('/spk/ai-recommendation', ['budget_modal' => 500000])->assertForbidden();
+
+        // 3. Respons JSON Staf tidak membocorkan cost_per_unit / old_hpp
+        $parseRes = $this->actingAs($staf)
+            ->postJson('/purchases/parse', ['note_text' => 'Beli cabai keriting 4kg 160000'])
+            ->assertOk()
+            ->json();
+        $this->assertArrayNotHasKey('old_hpp', $parseRes['items'][0] ?? []);
+        $this->assertArrayNotHasKey('new_hpp', $parseRes['items'][0] ?? []);
+        $this->assertArrayNotHasKey('cost_per_unit', $parseRes['items'][0] ?? []);
+
+        $quickPurRes = $this->actingAs($staf)
+            ->postJson('/inventory/purchase', [
+                'ingredient_id' => $cabai->id,
+                'quantity'      => 2,
+                'total_price'   => 80000,
+            ])
+            ->assertOk()
+            ->json();
+        $this->assertArrayNotHasKey('cost_per_unit', $quickPurRes);
+
+        // 4. Validasi receipt_path menolak path traversal / file tidak valid
+        $this->actingAs($owner)
+            ->postJson('/purchases', [
+                'supplier_id'  => $supplier->id,
+                'receipt_path' => '../.env',
+                'items'        => [[
+                    'ingredient_id' => $cabai->id,
+                    'quantity'      => 2,
+                    'subtotal'      => 80000,
+                ]],
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['receipt_path']);
+
+        // 5. GeminiService mengirim header x-goog-api-key tanpa ?key= di URL & menyamarkan exception
+        config(['services.gemini.key' => 'AIzaSySecretUnitTestKey123456789']);
+        Http::fake(function (\Illuminate\Http\Client\Request $req) {
+            $this->assertStringNotContainsString('key=', $req->url());
+            $this->assertSame('AIzaSySecretUnitTestKey123456789', $req->header('x-goog-api-key')[0] ?? null);
+            throw new \RuntimeException('cURL timeout to ' . $req->url() . '?key=AIzaSySecretUnitTestKey123456789');
+        });
+
+        $gemini = new \App\Services\GeminiService();
+        $reply = $gemini->chatAssistant('Halo Falah', ['is_owner' => false]);
+        $this->assertStringNotContainsString('AIzaSySecretUnitTestKey123456789', $reply);
+        $this->assertStringNotContainsString('GEMINI_API_KEY', $reply);
+
+        // 6. Role User dengan nilai 'owner' dikenali di POS dan 'role' tidak mass-assignable
+        $this->actingAs($owner)->get('/pos')->assertOk();
+        $massUser = new User();
+        $massUser->fill([
+            'name'     => 'Staf Baru',
+            'email'    => 'stafbaru@adhijaya.com',
+            'password' => 'Secret123!',
+            'role'     => 'admin',
+        ]);
+        $this->assertNull($massUser->role);
+    }
+
+    public function test_wave2_calculations_pos_stock_and_reset_aman(): void
+    {
+        $owner = User::factory()->create(['role' => 'admin', 'name' => 'Owner Wave2']);
+        $staf  = User::factory()->create(['role' => 'gudang', 'name' => 'Staf Wave2']);
+
+        // 1. POS menolak stok tidak cukup & tidak menciptakan phantom stock saat bahan < 1 porsi
+        [$jagung, $menuJagung, $supplier] = $this->seedSampleCommodity([
+            'name'          => 'Jagung Manis Uji',
+            'current_stock' => 0.05, // rasio 0.25 kg -> production_capacity = 0
+            'min_stock'     => 2,
+            'stock_status'  => 'menipis',
+            'ratio'         => 0.25,
+            'sale_unit'     => 'kantong',
+            'price_eceran'  => 5000,
+        ]);
+        $menuJagung->update(['current_stock' => 0]);
+
+        // GET /pos tidak boleh memutasi current_stock menjadi 1 (phantom stock)
+        $this->actingAs($staf)->get('/pos')->assertOk();
+        $this->assertSame(0, (int) $menuJagung->fresh()->current_stock);
+
+        // POST /pos dengan qty = 1 harus ditolak dan tidak membuat DailySale
+        $salesBefore = DailySale::count();
+        $this->actingAs($staf)
+            ->post('/pos', [
+                'buyer_type' => 'Eceran',
+                'cart'       => json_encode([['id' => $menuJagung->id, 'qty' => 1]]),
+            ])
+            ->assertSessionHas('error');
+        $this->assertSame($salesBefore, DailySale::count());
+        $this->assertSame(0, (int) $menuJagung->fresh()->current_stock);
+
+        // 2. resetAllAman() menaikkan current_stock & tetap AMAN setelah GET /inventory/materials
+        $jagung->update(['current_stock' => 0, 'min_stock' => 3, 'stock_status' => 'habis']);
+        $this->actingAs($owner)
+            ->postJson('/inventory/materials/reset-aman')
+            ->assertOk()
+            ->assertJsonPath('success', true);
+        $this->actingAs($owner)->get('/inventory/materials')->assertOk();
+        $jagungAfter = $jagung->fresh();
+        $this->assertSame('aman', $jagungAfter->stock_status);
+        $this->assertGreaterThan((float) $jagungAfter->min_stock, (float) $jagungAfter->current_stock);
+
+        // 3. purchases.operational_cost ikut mengurangi Laba Bersih Global di Dashboard & Laporan
+        DailySale::create([
+            'user_id'        => $owner->id,
+            'sale_date'      => now()->toDateString(),
+            'payment_method' => 'Tunai',
+            'total_revenue'  => 500000,
+            'total_hpp'      => 300000,
+            'gross_profit'   => 200000,
+        ]);
+        \App\Models\Purchase::create([
+            'user_id'          => $owner->id,
+            'supplier_id'      => $supplier->id,
+            'purchase_date'    => now()->toDateString(),
+            'total_amount'     => 200000,
+            'operational_cost' => 25000,
+            'payment_method'   => 'Tunai',
+        ]);
+
+        // Laba Bersih = 500.000 - (200.000 + 25.000) = 275.000
+        $dashRes = $this->actingAs($owner)->get('/dashboard')->assertOk();
+        $this->assertEquals(275000.0, (float) $dashRes->viewData('kpi')['profit']);
+
+        $repRes = $this->actingAs($owner)->get('/reports')->assertOk();
+        $this->assertEquals(275000.0, (float) $repRes->viewData('todayNetProfit'));
+
+        // 4. Validasi JSON negatif pada RecipeController ditolak 422
+        $this->actingAs($owner)
+            ->postJson('/recipe', [
+                'name'           => 'Test Invalid Resep',
+                'category'       => 'Hasil Bumi & Bumbu',
+                'price_eceran'   => 5000,
+                'price_reseller' => 4500,
+                'price_agen'     => 4000,
+                'packaging_cost' => 0,
+                'overhead_cost'  => 0,
+                'ingredients'    => json_encode([['ingredient_id' => $jagung->id, 'quantity' => -2]]),
+            ])
+            ->assertStatus(422);
+    }
 }

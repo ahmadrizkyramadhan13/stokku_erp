@@ -49,6 +49,16 @@ class AuthenticationTest extends TestCase
         $response = $this->actingAs($user)->post('/logout');
 
         $this->assertGuest();
-        $response->assertRedirect('/');
+        $response->assertRedirect('/login');
+    }
+
+    public function test_get_logout_is_rejected_to_prevent_logout_csrf(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get('/logout');
+
+        $response->assertStatus(405);
+        $this->assertAuthenticatedAs($user);
     }
 }

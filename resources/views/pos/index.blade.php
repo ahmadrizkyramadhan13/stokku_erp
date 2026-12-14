@@ -1,7 +1,7 @@
 <x-app-layout>
     @php
         $user = Auth::user();
-        $isOwner = ($user->role ?? 'admin') === 'admin';
+        $isOwner = $user?->isOwner() ?? false;
         $staffName = $user->name ?? 'Karyawan Gudang';
         $posItemsJson = $menus->map(function ($m) use ($isOwner) {
             return [
@@ -56,34 +56,34 @@
         <!-- ===================================================================
              CLEAN WHITE HEADER STRIP: PENCATATAN BARANG KELUAR & KONTROL FIFO
              =================================================================== -->
-        <section class="relative overflow-hidden rounded-2xl bg-white p-4 sm:p-5 text-[#0F172A] shadow-xs border border-slate-200/80 dark:text-slate-100">
+        <section class="relative overflow-hidden rounded-2xl bg-white dark:bg-[#141719] p-4 sm:p-5 text-[#0F172A] shadow-xs dark:shadow-none border border-slate-200/80 dark:border-[#242a2e] dark:text-slate-100">
             <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div class="flex items-start gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-[#0f8a6c]/10 text-[#0b7a5c] flex items-center justify-center shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-[#0f8a6c]/10 dark:bg-[#0f8a6c]/20 text-[#0b7a5c] dark:text-[#22c593] flex items-center justify-center shrink-0">
                         <span class="material-symbols-outlined text-[22px]">outbox</span>
                     </div>
                     <div>
                         <div class="flex flex-wrap items-center gap-2 mb-1">
                             <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#0F172A] dark:text-slate-100">Pencatatan Barang Keluar &amp; Sisa Kemarin</h1>
-                            <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider">
+                            <span class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold uppercase tracking-wider">
                                 Rekap Pasca Jam Sibuk &amp; Jual Duluan
                             </span>
                         </div>
-                        <p class="text-xs text-[#64748B] max-w-2xl">
-                            Catat jumlah fisik komoditas yang keluar/laku pasca jam sibuk warung (<strong>07:00–11:00</strong> &amp; <strong>14:00–17:30 WIB</strong>) tanpa repot hitung uang. Utamakan komoditas bertanda <strong class="text-amber-700">JUAL DULUAN</strong>.
+                        <p class="text-xs text-[#64748B] dark:text-slate-400 max-w-2xl">
+                            Catat jumlah fisik komoditas yang keluar/laku pasca jam sibuk warung (<strong>07:00–11:00</strong> &amp; <strong>14:00–17:30 WIB</strong>) tanpa repot hitung uang. Utamakan komoditas bertanda <strong class="text-amber-700 dark:text-amber-300">JUAL DULUAN</strong>.
                         </p>
                     </div>
                 </div>
 
                 <!-- Today Physical Outflow Counter Pills -->
                 <div class="grid grid-cols-2 sm:flex items-center gap-3 shrink-0">
-                    <div class="bg-[#F8FAFC] border border-slate-200/80 rounded-xl px-3.5 py-2">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#64748B] block">Rekap Hari Ini</span>
+                    <div class="bg-[#F8FAFC] dark:bg-[#1c2023] border border-slate-200/80 dark:border-[#242a2e] rounded-xl px-3.5 py-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#64748B] dark:text-slate-400 block">Rekap Hari Ini</span>
                         <span class="text-sm sm:text-base font-extrabold text-[#0F172A] tabular-nums dark:text-slate-100">{{ $todaySalesCount }} Catatan</span>
                     </div>
-                    <div class="bg-[#eaf7f3] border border-slate-200 rounded-xl px-3.5 py-2">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#0b7a5c] block">Total Fisik Keluar</span>
-                        <span class="text-sm sm:text-base font-extrabold tabular-nums text-[#0b7a5c]">{{ $todayOutQty ?? 0 }} Satuan</span>
+                    <div class="bg-[#eaf7f3] dark:bg-[#1c2023] border border-slate-200 dark:border-[#242a2e] rounded-xl px-3.5 py-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#0b7a5c] dark:text-[#22c593] block">Total Fisik Keluar</span>
+                        <span class="text-sm sm:text-base font-extrabold tabular-nums text-[#0b7a5c] dark:text-[#22c593]">{{ $todayOutQty ?? 0 }} Satuan</span>
                     </div>
                 </div>
             </div>
@@ -93,17 +93,17 @@
              FIFO PRIORITY REMINDER BANNER FOR STAFF
              =================================================================== -->
         @if($fifoMenus->isNotEmpty())
-            <section class="rounded-2xl bg-[#FFFBEB] border-2 border-[#F59E0B]/50 p-4 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+            <section class="rounded-2xl bg-[#FFFBEB] dark:bg-amber-950/30 border-2 border-[#F59E0B]/50 p-4 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs dark:shadow-none">
                 <div class="flex items-start gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-[#FEF3C7] text-[#B45309] flex items-center justify-center shrink-0 font-bold">
+                    <div class="w-10 h-10 rounded-xl bg-[#FEF3C7] dark:bg-amber-900/40 text-[#B45309] dark:text-amber-300 flex items-center justify-center shrink-0 font-bold">
                         <span class="material-symbols-outlined text-[22px]">priority_high</span>
                     </div>
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-xs font-extrabold text-[#92400E] uppercase tracking-wider">Instruksi Operasional • Prioritas Jual Duluan</span>
+                            <span class="text-xs font-extrabold text-[#92400E] dark:text-amber-300 uppercase tracking-wider">Instruksi Operasional • Prioritas Jual Duluan</span>
                             <span class="px-2 py-0.5 rounded-full bg-[#F59E0B] text-white text-[10px] font-extrabold">{{ $fifoMenus->count() }} Komoditas Sisa Kemarin</span>
                         </div>
-                        <p class="text-xs text-[#78350F] mt-0.5 font-medium">
+                        <p class="text-xs text-[#78350F] dark:text-amber-200/90 mt-0.5 font-medium">
                             Wajib dikupas/dikemas dan dikeluarkan lebih dulu sebelum stok baru:
                             @foreach($fifoMenus as $fm)
                                 <strong class="underline decoration-amber-500">{{ $fm->name }}</strong> (Sisa: {{ $fm->effective_stock }} {{ $fm->sale_unit }})@if(!$loop->last), @endif
@@ -129,13 +129,13 @@
             <div class="lg:col-span-8 flex flex-col gap-4">
 
                 <!-- KATEGORI SALURAN BARANG KELUAR (TANPA PEMBAYARAN TUNAI/QRIS) -->
-                <section class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
+                <section class="bg-white dark:bg-[#141719] rounded-2xl p-4 shadow-xs dark:shadow-none border border-slate-200/80 dark:border-[#242a2e]">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2.5">
                         <div>
-                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#64748B]">Kategori Saluran Barang Keluar</span>
-                            <p class="text-[11px] text-[#64748B]">Pilih jenis pengeluaran barang untuk sinkronisasi otomatis volume kelarisan harian &amp; laporan warung</p>
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#64748B] dark:text-slate-400">Kategori Saluran Barang Keluar</span>
+                            <p class="text-[11px] text-[#64748B] dark:text-slate-400">Pilih jenis pengeluaran barang untuk sinkronisasi otomatis volume kelarisan harian &amp; laporan warung</p>
                         </div>
-                        <span class="text-xs font-extrabold text-[#0b7a5c]" x-text="buyerLabel()"></span>
+                        <span class="text-xs font-extrabold text-[#0b7a5c] dark:text-[#22c593]" x-text="buyerLabel()"></span>
                     </div>
 
                     <div class="grid grid-cols-3 gap-3">
@@ -143,8 +143,8 @@
                         <button type="button"
                                 @click="setBuyerType('Eceran')"
                                 :class="buyerType === 'Eceran'
-                                    ? 'border-2 border-[#0f8a6c] bg-[#0f8a6c]/10 text-[#0b7a5c] shadow-xs'
-                                    : 'border border-slate-200 bg-[#F8FAFC] text-[#475569] hover:border-slate-300'"
+                                    ? 'border-2 border-[#0f8a6c] bg-[#0f8a6c]/10 dark:bg-[#0f8a6c]/20 text-[#0b7a5c] dark:text-[#22c593] shadow-xs'
+                                    : 'border border-slate-200 dark:border-[#242a2e] bg-[#F8FAFC] dark:bg-[#1c2023] text-[#475569] dark:text-slate-300 hover:border-slate-300'"
                                 class="flex flex-col items-center justify-center py-2.5 px-2 rounded-xl transition active:scale-95 cursor-pointer">
                             <span class="material-symbols-outlined text-[20px]">shopping_bag</span>
                             <span class="text-xs font-extrabold mt-0.5">Eceran Harian</span>
@@ -155,8 +155,8 @@
                         <button type="button"
                                 @click="setBuyerType('Reseller')"
                                 :class="buyerType === 'Reseller'
-                                    ? 'border-2 border-[#0f8a6c] bg-[#0f8a6c]/10 text-[#0b7a5c] shadow-xs'
-                                    : 'border border-slate-200 bg-[#F8FAFC] text-[#475569] hover:border-slate-300'"
+                                    ? 'border-2 border-[#0f8a6c] bg-[#0f8a6c]/10 dark:bg-[#0f8a6c]/20 text-[#0b7a5c] dark:text-[#22c593] shadow-xs'
+                                    : 'border border-slate-200 dark:border-[#242a2e] bg-[#F8FAFC] dark:bg-[#1c2023] text-[#475569] dark:text-slate-300 hover:border-slate-300'"
                                 class="flex flex-col items-center justify-center py-2.5 px-2 rounded-xl transition active:scale-95 cursor-pointer">
                             <span class="material-symbols-outlined text-[20px]">store</span>
                             <span class="text-xs font-extrabold mt-0.5">Langganan / Reseller</span>
@@ -167,8 +167,8 @@
                         <button type="button"
                                 @click="setBuyerType('Agen')"
                                 :class="buyerType === 'Agen'
-                                    ? 'border-2 border-[#0f8a6c] bg-[#0f8a6c]/10 text-[#0b7a5c] shadow-xs'
-                                    : 'border border-slate-200 bg-[#F8FAFC] text-[#475569] hover:border-slate-300'"
+                                    ? 'border-2 border-[#0f8a6c] bg-[#0f8a6c]/10 dark:bg-[#0f8a6c]/20 text-[#0b7a5c] dark:text-[#22c593] shadow-xs'
+                                    : 'border border-slate-200 dark:border-[#242a2e] bg-[#F8FAFC] dark:bg-[#1c2023] text-[#475569] dark:text-slate-300 hover:border-slate-300'"
                                 class="flex flex-col items-center justify-center py-2.5 px-2 rounded-xl transition active:scale-95 cursor-pointer">
                             <span class="material-symbols-outlined text-[20px]">local_shipping</span>
                             <span class="text-xs font-extrabold mt-0.5">Partai Grosir</span>
@@ -178,13 +178,13 @@
                 </section>
 
                 <!-- SEARCH BAR & CATEGORY PILLS -->
-                <section class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 flex flex-col gap-3">
+                <section class="bg-white dark:bg-[#141719] rounded-2xl p-4 shadow-xs dark:shadow-none border border-slate-200/80 dark:border-[#242a2e] flex flex-col gap-3">
                     <div class="relative">
                         <span class="material-symbols-outlined text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px]">search</span>
                         <input type="text"
                                x-model="searchQuery"
                                placeholder="Cari komoditas warung (Cabai, Jagung Manis, Daun Jeruk, Bawang, Beras, Minyak)..."
-                               class="w-full bg-[#F8FAFC] border border-slate-200/90 rounded-xl pl-10 pr-9 py-2.5 text-xs font-medium text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0f8a6c] focus:bg-white transition dark:text-slate-100">
+                               class="w-full bg-[#F8FAFC] dark:bg-[#1c2023] border border-slate-200/90 dark:border-[#242a2e] rounded-xl pl-10 pr-9 py-2.5 text-xs font-medium text-[#0F172A] dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0f8a6c] focus:bg-white dark:focus:bg-[#1c2023] transition">
                         <button type="button"
                                 x-show="searchQuery.length > 0"
                                 @click="searchQuery = ''"
@@ -253,11 +253,11 @@
                         <template x-for="item in filteredItems()" :key="item.id">
                             <article
                                 :class="[
-                                    item.stock <= 0 ? 'opacity-65 bg-slate-50 border-slate-200' : 'bg-white hover:border-[#0f8a6c]/50',
-                                    item.is_fifo && item.stock > 0 ? 'border-2 border-[#F59E0B] ring-2 ring-[#FEF3C7]' : 'border border-slate-200/80',
+                                    item.stock <= 0 ? 'opacity-65 bg-slate-50 dark:bg-[#141719] border-slate-200 dark:border-[#242a2e]' : 'bg-white dark:bg-[#141719] hover:border-[#0f8a6c]/50',
+                                    item.is_fifo && item.stock > 0 ? 'border-2 border-[#F59E0B] ring-2 ring-[#FEF3C7] dark:ring-amber-500/20' : 'border border-slate-200/80 dark:border-[#242a2e]',
                                     getQty(item.id) > 0 ? 'ring-2 ring-[#0f8a6c] border-[#0f8a6c]' : ''
                                 ]"
-                                class="rounded-2xl p-4 shadow-xs transition-all flex flex-col justify-between gap-3">
+                                class="rounded-2xl p-4 shadow-xs dark:shadow-none transition-all flex flex-col justify-between gap-3">
 
                                 <!-- Top Info -->
                                 <div>
@@ -306,15 +306,15 @@
                                 </div>
 
                                 <!-- Bottom Unit Info & Stepper Controls -->
-                                <div class="pt-2.5 border-t border-slate-100 flex items-end justify-between gap-2">
+                                <div class="pt-2.5 border-t border-slate-100 dark:border-[#242a2e] flex items-end justify-between gap-2">
                                     <div>
-                                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#64748B] block" x-text="'Satuan Keluar (' + buyerType + ')'"></span>
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#64748B] dark:text-slate-400 block" x-text="'Satuan Keluar (' + buyerType + ')'"></span>
                                         <div class="flex items-baseline gap-1 mt-0.5">
                                             <template x-if="isOwner">
-                                                <span class="text-sm font-extrabold text-[#0b7a5c] tabular-nums" x-text="'Per ' + item.sale_unit + ' • ' + formatRupiah(getPrice(item))"></span>
+                                                <span class="text-sm font-extrabold text-[#0b7a5c] dark:text-[#22c593] tabular-nums" x-text="'Per ' + item.sale_unit + ' • ' + formatRupiah(getPrice(item))"></span>
                                             </template>
                                             <template x-if="!isOwner">
-                                                <span class="text-sm font-extrabold text-[#0b7a5c]" x-text="'Per ' + item.sale_unit + ' (Gudang: ' + item.ingredient_stock + ' ' + item.ingredient_unit + ')'"></span>
+                                                <span class="text-sm font-extrabold text-[#0b7a5c] dark:text-[#22c593]" x-text="'Per ' + item.sale_unit + ' (Gudang: ' + item.ingredient_stock + ' ' + item.ingredient_unit + ')'"></span>
                                             </template>
                                         </div>
                                     </div>
@@ -323,7 +323,7 @@
                                     <div class="flex items-center gap-1.5">
                                         <template x-if="item.stock <= 0">
                                             <a href="{{ route('inventory.materials') }}"
-                                               class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#FEE2E2] text-[#991B1B] text-[11px] font-extrabold hover:bg-red-200 transition">
+                                               class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#FEE2E2] dark:bg-rose-950/60 text-[#991B1B] dark:text-rose-300 text-[11px] font-extrabold hover:bg-red-200 transition">
                                                 <span class="material-symbols-outlined text-[15px]">inventory_2</span>
                                                 <span>Stok Kosong</span>
                                             </a>
@@ -332,16 +332,16 @@
                                         <template x-if="item.stock > 0">
                                             <div class="flex items-center gap-1.5">
                                                 <!-- Stepper [- qty +] -->
-                                                <div class="flex items-center bg-[#F8FAFC] border border-slate-200 rounded-xl p-1">
+                                                <div class="flex items-center bg-[#F8FAFC] dark:bg-[#1c2023] border border-slate-200 dark:border-[#242a2e] rounded-xl p-1">
                                                     <button type="button"
                                                             @click="decrementItem(item)"
-                                                            class="w-7 h-7 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:bg-slate-100 active:scale-90 transition cursor-pointer dark:text-slate-400">
+                                                            class="w-7 h-7 rounded-lg bg-white dark:bg-[#141719] border border-slate-200/80 dark:border-[#242a2e] flex items-center justify-center text-slate-600 hover:bg-slate-100 dark:hover:bg-[#242a2e] active:scale-90 transition cursor-pointer dark:text-slate-300">
                                                         <span class="material-symbols-outlined text-[16px]">remove</span>
                                                     </button>
                                                     <span class="w-8 text-center text-xs font-extrabold text-[#0F172A] tabular-nums dark:text-slate-100" x-text="getQty(item.id)"></span>
                                                     <button type="button"
                                                             @click="incrementItem(item)"
-                                                            class="w-7 h-7 rounded-lg bg-[#0f8a6c]/10 text-[#0b7a5c] flex items-center justify-center hover:bg-[#0c725a] hover:text-white active:scale-90 transition cursor-pointer">
+                                                            class="w-7 h-7 rounded-lg bg-[#0f8a6c]/10 dark:bg-[#0f8a6c]/20 text-[#0b7a5c] dark:text-[#22c593] flex items-center justify-center hover:bg-[#0c725a] hover:text-white active:scale-90 transition cursor-pointer">
                                                         <span class="material-symbols-outlined text-[16px]">add</span>
                                                     </button>
                                                 </div>
@@ -365,16 +365,16 @@
 
             <!-- RIGHT COLUMN: DAFTAR REKAP BARANG KELUAR (Sticky on Desktop) -->
             <div class="lg:col-span-4 lg:sticky lg:top-20">
-                <section class="bg-white rounded-3xl p-6 shadow-md border border-slate-200/90 flex flex-col gap-4">
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <section class="bg-white dark:bg-[#141719] rounded-3xl p-6 shadow-md dark:shadow-none border border-slate-200/90 dark:border-[#242a2e] flex flex-col gap-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#242a2e]">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-2xl bg-[#0f8a6c]/10 text-[#0b7a5c] flex items-center justify-center">
+                            <div class="w-10 h-10 rounded-2xl bg-[#0f8a6c]/10 dark:bg-[#0f8a6c]/20 text-[#0b7a5c] dark:text-[#22c593] flex items-center justify-center">
                                 <span class="material-symbols-outlined text-[22px]">fact_check</span>
                             </div>
                             <div>
                                 <h2 class="text-sm font-extrabold text-[#0F172A] dark:text-slate-100">Daftar Rekap Barang Keluar</h2>
-                                <p class="text-[11px] text-[#64748B]">
-                                    Saluran: <span class="font-bold text-[#0b7a5c]" x-text="buyerLabel()"></span>
+                                <p class="text-[11px] text-[#64748B] dark:text-slate-400">
+                                    Saluran: <span class="font-bold text-[#0b7a5c] dark:text-[#22c593]" x-text="buyerLabel()"></span>
                                 </p>
                             </div>
                         </div>
@@ -389,10 +389,10 @@
 
                     <!-- Empty State -->
                     <template x-if="cart.length === 0">
-                        <div class="py-10 px-4 text-center rounded-2xl bg-[#F8FAFC] border border-dashed border-slate-200">
-                            <span class="material-symbols-outlined text-[40px] text-slate-300">inventory</span>
-                            <p class="text-xs font-bold text-[#475569] mt-2">Belum Ada Barang Keluar Dipilih</p>
-                            <p class="text-[11px] text-[#64748B] mt-1">
+                        <div class="py-10 px-4 text-center rounded-2xl bg-[#F8FAFC] dark:bg-[#1c2023] border border-dashed border-slate-200 dark:border-[#242a2e]">
+                            <span class="material-symbols-outlined text-[40px] text-slate-300 dark:text-slate-600">inventory</span>
+                            <p class="text-xs font-bold text-[#475569] dark:text-slate-200 mt-2">Belum Ada Barang Keluar Dipilih</p>
+                            <p class="text-[11px] text-[#64748B] dark:text-slate-400 mt-1">
                                 Klik tombol <strong>+ Catat</strong> pada kartu komoditas di samping untuk mencatat jumlah fisik barang yang keluar/habis terjual.
                             </p>
                         </div>
@@ -401,7 +401,7 @@
                     <!-- Selected Outgoing Items List -->
                     <div x-show="cart.length > 0" class="flex flex-col gap-3 max-h-80 overflow-y-auto pr-1">
                         <template x-for="c in cart" :key="c.id">
-                            <div class="p-3 rounded-2xl bg-[#F8FAFC] border border-slate-200/70 flex items-center justify-between gap-2">
+                            <div class="p-3 rounded-2xl bg-[#F8FAFC] dark:bg-[#1c2023] border border-slate-200/70 dark:border-[#242a2e] flex items-center justify-between gap-2">
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-1.5">
                                         <span class="text-xs font-extrabold text-[#0F172A] truncate dark:text-slate-100" x-text="c.name"></span>
@@ -435,7 +435,7 @@
                         <div class="rounded-2xl bg-[#0F172A] text-white p-4 flex flex-col gap-2">
                             <div class="flex items-center justify-between text-xs text-slate-300">
                                 <span>Jenis Komoditas Tercatat</span>
-                                <span class="font-bold text-[#3fd0a6]" x-text="cart.length + ' Komoditas (' + buyerType + ')'"></span>
+                                <span class="font-bold text-[#22c593]" x-text="cart.length + ' Komoditas (' + buyerType + ')'"></span>
                             </div>
                             <div class="flex items-baseline justify-between pt-1.5 border-t border-white/10">
                                 <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Total Fisik Keluar</span>

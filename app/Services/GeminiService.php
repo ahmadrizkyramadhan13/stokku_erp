@@ -12,18 +12,23 @@ class GeminiService
     protected ?string $lastError = null;
 
     /**
-     * Daftar kandidat model Gemini yang aktif dan mendukung generateContent di tahun 2026.
-     * Model utama: gemini-3.5-flash-lite (sangat cepat ~2 detik, hemat kuota, cerdas).
+     * Daftar kandidat model Gemini aktif yang mendukung generateContent.
+     * Model utama: gemini-3.5-flash-lite (dapat dioverride melalui config services.gemini.models).
      */
     protected array $candidateModels = [
         'gemini-3.5-flash-lite',
         'gemini-3-flash-preview',
         'gemini-3.5-flash',
+        'gemini-3.8-flash',
     ];
 
     public function __construct()
     {
-        $this->apiKey = (string) (config('services.gemini.key') ?: env('GEMINI_API_KEY', ''));
+        $this->apiKey = (string) config('services.gemini.key', '');
+        $configuredModels = config('services.gemini.models', []);
+        if (is_array($configuredModels) && count($configuredModels) > 0) {
+            $this->candidateModels = array_values(array_filter(array_map('strval', $configuredModels)));
+        }
         $this->timeout = 30;
     }
 
@@ -36,7 +41,7 @@ class GeminiService
     }
 
     /**
-     * Dapatkan detail pesan error teknis terakhir dari server Google Gemini atau cURL.
+     * Dapatkan pesan kendala ramah pengguna terakhir dari layanan AI.
      */
     public function getLastError(): ?string
     {
@@ -44,7 +49,23 @@ class GeminiService
     }
 
     /**
-     * Kirim permintaan ke Gemini API secara terpusat, aman, tanpa SSL verification issue di Laragon.
+     * Masking API key dari pesan log agar kredensial tidak pernah bocor ke file log.
+     */
+    protected function maskSensitiveText(string $message): string
+    {
+        if ($this->apiKey !== '') {
+            $message = str_replace($this->apiKey, '[REDACTED_API_KEY]', $message);
+        }
+
+        $message = (string) preg_replace('/([?&]key=)[^&\s"\']+/i', '$1[REDACTED]', $message);
+        $message = (string) preg_replace('/AIza[0-9A-Za-z\-_]{15,}/', '[REDACTED_API_KEY]', $message);
+
+        return $message;
+    }
+
+    /**
+     * Kirim permintaan ke Gemini API secara terpusat dan aman.
+     * SSL verification aktif di production, dinonaktifkan di local/Laragon untuk mencegah cURL error 60.
      */
     public function callApi(
         array $contents,
@@ -53,8 +74,8 @@ class GeminiService
         int $maxTokens = 1500
     ): ?string {
         if (! $this->isAvailable()) {
-            $this->lastError = 'GEMINI_API_KEY belum dikonfigurasi di file .env';
-            Log::warning('GeminiService: ' . $this->lastError);
+            $this->lastError = 'Layanan AI belum diaktifkan pada pengaturan server.';
+            Log::warning('GeminiService: API key Gemini belum dikonfigurasi pada config(services.gemini.key).');
             return null;
         }
 
@@ -74,18 +95,22 @@ class GeminiService
             ];
         }
 
-        $lastErrorMsg = null;
+        $friendlyError = null;
 
         foreach ($this->candidateModels as $model) {
-            $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$this->apiKey}";
+            $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
             try {
-                $response = Http::withoutVerifying()
-                    ->timeout($this->timeout)
+                $http = Http::timeout($this->timeout)
                     ->withHeaders([
                         'x-goog-api-key' => $this->apiKey,
                         'Content-Type'   => 'application/json',
-                    ])
-                    ->post($url, $payload);
+                    ]);
+
+                if (! app()->isProduction()) {
+                    $http = $http->withoutVerifying();
+                }
+
+                $response = $http->post($url, $payload);
 
                 if ($response->successful()) {
                     $text = (string) data_get($response->json(), 'candidates.0.content.parts.0.text', '');
@@ -95,26 +120,37 @@ class GeminiService
                     }
                 }
 
-                $errBody = substr($response->body(), 0, 400);
-                $lastErrorMsg = "Google API Error [Model: {$model}, Status: {$response->status()}]: {$errBody}";
-                Log::warning("GeminiService [{$model}] failed: {$lastErrorMsg}");
+                $status = $response->status();
+                $maskedBody = $this->maskSensitiveText(substr($response->body(), 0, 400));
+                Log::warning("GeminiService [{$model}] HTTP {$status}: {$maskedBody}");
 
-                // Jika model 404 (misal deprecated), lanjutkan ke kandidat model berikutnya
-                if ($response->status() === 404) {
+                // Jika model 404, lanjutkan ke kandidat model berikutnya
+                if ($status === 404) {
+                    $friendlyError = 'Layanan model AI sedang tidak tersedia sementara.';
                     continue;
                 }
 
-                // Jika ada error otentikasi (400 / 401 / 403), simpan error dan hentikan perulangan
-                $this->lastError = $lastErrorMsg;
-                return null;
+                if ($status === 429) {
+                    $this->lastError = 'Kuota permintaan AI sedang penuh. Silakan coba lagi beberapa saat.';
+                    return null;
+                }
+
+                // Jika ada error otentikasi/konfigurasi (400 / 401 / 403), hentikan perulangan
+                if (in_array($status, [400, 401, 403], true)) {
+                    $this->lastError = 'Layanan AI belum dapat diakses saat ini. Hubungi Owner untuk memeriksa pengaturan layanan.';
+                    return null;
+                }
+
+                $friendlyError = 'Server AI sedang sibuk. Silakan coba beberapa saat lagi.';
             } catch (\Throwable $e) {
-                $lastErrorMsg = "cURL / Connection Error [Model: {$model}]: " . $e->getMessage();
-                Log::warning("GeminiService [{$model}] exception: {$lastErrorMsg}");
+                $maskedEx = $this->maskSensitiveText($e->getMessage());
+                Log::warning("GeminiService [{$model}] connection error: {$maskedEx}");
+                $friendlyError = 'Tidak dapat terhubung ke layanan AI. Pastikan koneksi internet aktif lalu coba lagi.';
                 continue;
             }
         }
 
-        $this->lastError = $lastErrorMsg ?: 'Koneksi ke semua endpoint model Gemini tidak menghasilkan teks jawaban.';
+        $this->lastError = $friendlyError ?: 'Layanan AI belum dapat memberikan jawaban saat ini. Silakan coba beberapa saat lagi.';
         return null;
     }
 
@@ -263,11 +299,10 @@ class GeminiService
             return $aiResult;
         }
 
-        // Tampilkan error teknis jujur dari Gemini API
-        $err = $this->getLastError() ?: 'Gagal menghubungi server Gemini API.';
-        return "⚠️ **Gagal Meracik Rekomendasi Belanja (Gemini AI Offline)**\n\n"
-            . "Detail Kendala Teknis: `{$err}`\n\n"
-            . "Silakan pastikan internet aktif dan GEMINI_API_KEY di .env valid.";
+        $err = $this->getLastError() ?: 'Layanan AI sedang tidak dapat dihubungi saat ini.';
+        return "⚠️ **Layanan Rekomendasi AI Sedang Tidak Tersedia**\n\n"
+            . "{$err}\n\n"
+            . "Silakan gunakan tabel peringkat prioritas SPK SAW di bawah sebagai acuan belanja.";
     }
 
     /**
@@ -304,11 +339,10 @@ class GeminiService
             return $aiResult;
         }
 
-        // Tampilkan error teknis jujur dari Gemini API
-        $err = $this->getLastError() ?: 'Gagal menghubungi server Gemini API.';
-        return "⚠️ **Gagal Menghasilkan Analisis BCG (Gemini AI Offline)**\n\n"
-            . "Detail Kendala Teknis: `{$err}`\n\n"
-            . "Silakan pastikan internet aktif dan GEMINI_API_KEY di .env valid.";
+        $err = $this->getLastError() ?: 'Layanan AI sedang tidak dapat dihubungi saat ini.';
+        return "⚠️ **Analisis Strategi AI Sedang Tidak Tersedia**\n\n"
+            . "{$err}\n\n"
+            . "Silakan tinjau ringkasan kuadran Matriks BCG pada tabel di halaman ini.";
     }
 
     /**
@@ -339,11 +373,10 @@ class GeminiService
             return $aiResult;
         }
 
-        // Tampilkan error teknis jujur dari Gemini API
-        $err = $this->getLastError() ?: 'Gagal menghubungi server Gemini API.';
-        return "⚠️ **Gagal Menginterpretasikan Tren Permintaan (Gemini AI Offline)**\n\n"
-            . "Detail Kendala Teknis: `{$err}`\n\n"
-            . "Silakan pastikan internet aktif dan GEMINI_API_KEY di .env valid.";
+        $err = $this->getLastError() ?: 'Layanan AI sedang tidak dapat dihubungi saat ini.';
+        return "⚠️ **Interpretasi Tren AI Sedang Tidak Tersedia**\n\n"
+            . "{$err}\n\n"
+            . "Silakan gunakan angka proyeksi Regresi Linier pada tabel di bawah sebagai panduan stok.";
     }
 
     /**
@@ -420,10 +453,8 @@ class GeminiService
             return $aiResult;
         }
 
-        // Tampilkan error teknis jujur dari Google Gemini / cURL
-        $err = $this->getLastError() ?: 'Koneksi ke endpoint Google Gemini tidak mengembalikan teks jawaban.';
-        return "⚠️ **Error Koneksi ke Gemini API**\n\n"
-            . "Pesan Error Asli: `{$err}`\n\n"
-            . "Mohon periksa sambungan internet atau periksa kembali konfigurasi GEMINI_API_KEY di file .env.";
+        $err = $this->getLastError() ?: 'Asisten AI sedang sibuk saat ini.';
+        return "⚠️ **Asisten AI Falah Sedang Tidak Dapat Terhubung**\n\n"
+            . "{$err}";
     }
 }

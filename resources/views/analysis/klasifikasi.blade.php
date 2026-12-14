@@ -2,18 +2,18 @@
     <div x-data="bcgAnalysisManager()"
         class="space-y-6 pb-24">
         {{-- Clean White Header --}}
-        <div class="bg-white rounded-3xl p-4 sm:p-6 text-[#0F172A] shadow-xs border border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 dark:text-slate-100">
+        <div class="bg-white dark:bg-[#141719] rounded-3xl p-4 sm:p-6 text-[#0F172A] shadow-xs dark:shadow-none border border-slate-200/80 dark:border-[#242a2e] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 dark:text-slate-100">
             <div class="flex items-start gap-3">
                 <a href="{{ route('spk.index') }}"
-                    class="w-10 h-10 rounded-full bg-[#F1F5F9] hover:bg-slate-200 flex items-center justify-center text-[#0F172A] shrink-0 transition dark:text-slate-100">
+                    class="w-10 h-10 rounded-full bg-[#F1F5F9] dark:bg-[#1c2023] hover:bg-slate-200 dark:hover:bg-[#242a2e] flex items-center justify-center text-[#0F172A] shrink-0 transition dark:text-slate-100">
                     <span class="material-symbols-outlined">arrow_back</span>
                 </a>
                 <div>
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#eaf7f3] text-[#0b7a5c] border border-slate-200 text-[11px] font-bold mb-1">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#eaf7f3] dark:bg-[#1c2023] text-[#0b7a5c] dark:text-[#22c593] border border-slate-200 dark:border-[#242a2e] text-[11px] font-bold mb-1">
                         Matriks BCG (Boston Consulting Group) • Confidence Score {{ $dataScore['score_percent'] ?? 80 }}%
                     </div>
                     <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-[#0F172A] dark:text-slate-100">Klasifikasi Portofolio Barang (Matriks BCG)</h1>
-                    <p class="text-xs text-[#64748B] mt-0.5">
+                    <p class="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
                         Pengelompokan 4 kuadran komoditas etalase warung (Star, Plowhorse, Puzzle, Dog) berdasarkan kelarisan &amp; margin keuntungan.
                     </p>
                 </div>
@@ -66,45 +66,45 @@
         {{-- Ringkasan 4 Kuadran BCG --}}
         @php $qc = $classificationResult['quadrant_counts'] ?? ['Star'=>0,'Plowhorse'=>0,'Puzzle'=>0,'Dog'=>0]; @endphp
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 border-t-4 border-t-emerald-500 shadow-sm">
+            <div class="bg-white dark:bg-[#141719] rounded-2xl p-4 border border-slate-200 dark:border-[#242a2e] border-t-4 border-t-emerald-500 shadow-sm dark:shadow-none">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold text-emerald-700">⭐ STAR (Unggulan)</span>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-800">{{ $qc['Star'] ?? 0 }}</span>
+                    <span class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">⭐ STAR (Unggulan)</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">{{ $qc['Star'] ?? 0 }}</span>
                 </div>
                 <p class="text-[11px] text-slate-500 mt-1 dark:text-slate-400">Volume penjualan tinggi & margin keuntungan tebal.</p>
             </div>
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 border-t-4 border-t-blue-500 shadow-sm">
+            <div class="bg-white dark:bg-[#141719] rounded-2xl p-4 border border-slate-200 dark:border-[#242a2e] border-t-4 border-t-blue-500 shadow-sm dark:shadow-none">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold text-blue-700">🐴 PLOWHORSE (Laris)</span>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-blue-100 text-blue-800">{{ $qc['Plowhorse'] ?? 0 }}</span>
+                    <span class="text-xs font-extrabold text-blue-700 dark:text-blue-400">🐴 PLOWHORSE (Laris)</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300">{{ $qc['Plowhorse'] ?? 0 }}</span>
                 </div>
                 <p class="text-[11px] text-slate-500 mt-1 dark:text-slate-400">Penarik trafik pelanggan, laris namun margin tipis.</p>
             </div>
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 border-t-4 border-t-amber-500 shadow-sm">
+            <div class="bg-white dark:bg-[#141719] rounded-2xl p-4 border border-slate-200 dark:border-[#242a2e] border-t-4 border-t-amber-500 shadow-sm dark:shadow-none">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold text-amber-700">🧩 PUZZLE (Potensial)</span>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-100 text-amber-800">{{ $qc['Puzzle'] ?? 0 }}</span>
+                    <span class="text-xs font-extrabold text-amber-700 dark:text-amber-400">🧩 PUZZLE (Potensial)</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">{{ $qc['Puzzle'] ?? 0 }}</span>
                 </div>
                 <p class="text-[11px] text-slate-500 mt-1 dark:text-slate-400">Margin keuntungan tinggi namun volume masih rendah.</p>
             </div>
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 border-t-4 border-t-red-500 shadow-sm">
+            <div class="bg-white dark:bg-[#141719] rounded-2xl p-4 border border-slate-200 dark:border-[#242a2e] border-t-4 border-t-red-500 shadow-sm dark:shadow-none">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold text-red-700">🐶 DOG (Evaluasi)</span>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-red-100 text-red-800">{{ $qc['Dog'] ?? 0 }}</span>
+                    <span class="text-xs font-extrabold text-red-700 dark:text-rose-400">🐶 DOG (Evaluasi)</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-red-100 dark:bg-rose-950/60 text-red-800 dark:text-rose-300">{{ $qc['Dog'] ?? 0 }}</span>
                 </div>
                 <p class="text-[11px] text-slate-500 mt-1 dark:text-slate-400">Perputaran lambat & margin tipis, kurangi kulakan.</p>
             </div>
         </div>
 
         {{-- Panel AI Strategic Insight (BCG) --}}
-        <section class="bg-gradient-to-br from-white via-[#eaf7f3]/20 to-white dark:from-slate-900 dark:via-[#07382d]/20 dark:to-slate-900 rounded-3xl p-6 shadow-md dark:shadow-lg dark:shadow-[#07382d]/40 border border-[#bfe6da]/80 dark:border-[#14977a]/30 flex flex-col gap-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#d5efe7] dark:border-[#0a4c3d]/50">
+        <section class="bg-gradient-to-br from-white via-[#eaf7f3]/20 to-white dark:from-slate-900 dark:via-[#07382d]/20 dark:to-slate-900 rounded-3xl p-6 shadow-md dark:shadow-lg dark:shadow-[#07382d]/40 border border-[#bfe6da]/80 dark:border-[#22c593]/30 flex flex-col gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#d5efe7] dark:border-[#22c593]/25">
                 <div class="flex items-center gap-3">
                     <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#14977a] to-emerald-500 text-white shadow-md shadow-[#14977a]/20 flex items-center justify-center shrink-0">
                         <span class="material-symbols-outlined text-[22px]">psychology</span>
                     </div>
                     <div>
-                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-[#22c593]/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                             AI Falah &bull; Strategic Insight (BCG)
                         </div>
@@ -137,7 +137,7 @@
             </div>
 
             <!-- Kontainer Hasil Analisis AI BCG -->
-            <div x-show="bcgInsight" x-cloak class="p-5 rounded-2xl bg-white dark:bg-slate-950 border border-[#bfe6da] dark:border-[#0a4c3d]/60 shadow-inner">
+            <div x-show="bcgInsight" x-cloak class="p-5 rounded-2xl bg-white dark:bg-slate-950 border border-[#bfe6da] dark:border-[#22c593]/25 shadow-inner">
                 <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
                     <div class="flex items-center gap-2">
                         <span class="material-symbols-outlined text-[18px] text-[#0b7a5c]">verified</span>
@@ -145,7 +145,7 @@
                     </div>
                     <button type="button"
                             @click="navigator.clipboard.writeText(bcgInsight); alert('Analisis BCG berhasil disalin!')"
-                            class="text-[11px] font-bold text-[#0b7a5c] dark:text-[#3fd0a6] hover:underline flex items-center gap-1 cursor-pointer">
+                            class="text-[11px] font-bold text-[#0b7a5c] dark:text-[#22c593] hover:underline flex items-center gap-1 cursor-pointer">
                         <span class="material-symbols-outlined text-[15px]">content_copy</span>
                         <span>Salin Teks</span>
                     </button>
@@ -156,7 +156,7 @@
 
         {{-- Daftar Kartu Komoditas Hasil Klasifikasi BCG --}}
         @if(empty($classificationResult['items']))
-            <div class="text-center py-12 bg-white rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-center py-12 bg-white dark:bg-[#141719] rounded-2xl border border-slate-200 dark:border-[#242a2e] shadow-sm dark:shadow-none">
                 <p class="text-sm font-bold text-slate-600 dark:text-slate-400">Belum ada komoditas terdaftar di etalase warung.</p>
             </div>
         @else
@@ -170,13 +170,13 @@
                             default => 'border-l-red-500',
                         };
                         $badgeClass = match($item['bcg_quadrant']) {
-                            'Star' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
-                            'Plowhorse' => 'bg-blue-100 text-blue-800 border-blue-200',
-                            'Puzzle' => 'bg-amber-100 text-amber-800 border-amber-200',
-                            default => 'bg-red-100 text-red-800 border-red-200',
+                            'Star' => 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-700/40',
+                            'Plowhorse' => 'bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-700/40',
+                            'Puzzle' => 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-700/40',
+                            default => 'bg-red-100 dark:bg-rose-950/60 text-red-800 dark:text-rose-300 border-red-200 dark:border-rose-700/40',
                         };
                     @endphp
-                    <div class="bg-white rounded-2xl p-6 border border-slate-200 border-l-4 {{ $borderClass }} shadow-sm flex flex-col justify-between gap-4">
+                    <div class="bg-white dark:bg-[#141719] rounded-2xl p-6 border border-slate-200 dark:border-[#242a2e] border-l-4 {{ $borderClass }} shadow-sm dark:shadow-none flex flex-col justify-between gap-4">
                         <div>
                             <div class="flex items-start justify-between gap-2">
                                 <div>
@@ -184,11 +184,11 @@
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border {{ $badgeClass }}">
                                             {{ $item['badge'] }}
                                         </span>
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 dark:text-slate-200">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-[#1c2023] text-slate-700 dark:text-slate-200">
                                             {{ $item['kategori'] }}
                                         </span>
                                         @if($item['is_new_item'])
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-100 text-purple-800">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300">
                                                 BARANG BARU (0 Transaksi)
                                             </span>
                                         @endif
@@ -196,20 +196,20 @@
                                     <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5 dark:text-slate-100">{{ $item['name'] }}</h3>
                                 </div>
 
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#eaf7f3] text-[#0b7a5c] border border-slate-200 shrink-0">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#eaf7f3] dark:bg-[#1c2023] text-[#0b7a5c] dark:text-[#22c593] border border-slate-200 dark:border-[#242a2e] shrink-0">
                                     Confidence: {{ $item['confidence_score'] }}%
                                 </span>
                             </div>
 
-                            <div class="mt-3 grid grid-cols-2 gap-3 bg-slate-50 rounded-xl p-3 border border-slate-100">
+                            <div class="mt-3 grid grid-cols-2 gap-3 bg-slate-50 dark:bg-[#1c2023] rounded-xl p-3 border border-slate-100 dark:border-[#242a2e]">
                                 <div>
                                     <p class="text-[11px] text-slate-400 font-semibold">Total Terjual (Menu Mix)</p>
                                     <p class="text-base font-extrabold text-slate-900 mt-0.5 dark:text-slate-100">
                                         {{ number_format($item['total_qty'], 0, ',', '.') }} {{ $item['unit'] }}
-                                        <span class="text-xs font-bold text-[#0b7a5c]">({{ number_format($item['mm_percent'], 1) }}%)</span>
+                                        <span class="text-xs font-bold text-[#0b7a5c] dark:text-[#22c593]">({{ number_format($item['mm_percent'], 1) }}%)</span>
                                     </p>
                                 </div>
-                                <div class="border-l border-slate-200 pl-3">
+                                <div class="border-l border-slate-200 dark:border-[#242a2e] pl-3">
                                     <p class="text-[11px] text-slate-400 font-semibold">Margin Untung / {{ ucfirst($item['unit']) }}</p>
                                     <p class="text-base font-extrabold text-slate-900 mt-0.5 dark:text-slate-100">
                                         Rp {{ number_format($item['profit_per_unit'], 0, ',', '.') }}
@@ -247,8 +247,8 @@
                         .replace(/&/g, '&amp;')
                         .replace(/</g, '&lt;')
                         .replace(/>/g, '&gt;');
-                    escaped = escaped.replace(/^#### (.*$)/gim, '<h5 class="text-xs font-black text-[#0b7a5c] dark:text-[#3fd0a6] mt-2 mb-1">$1</h5>');
-                    escaped = escaped.replace(/^### (.*$)/gim, '<h4 class="text-sm font-black text-[#0b7a5c] dark:text-[#3fd0a6] mt-2.5 mb-1">$1</h4>');
+                    escaped = escaped.replace(/^#### (.*$)/gim, '<h5 class="text-xs font-black text-[#0b7a5c] dark:text-[#22c593] mt-2 mb-1">$1</h5>');
+                    escaped = escaped.replace(/^### (.*$)/gim, '<h4 class="text-sm font-black text-[#0b7a5c] dark:text-[#22c593] mt-2.5 mb-1">$1</h4>');
                     escaped = escaped.replace(/^## (.*$)/gim, '<h3 class="text-base font-black text-slate-900 dark:text-slate-100 mt-3 mb-1.5">$1</h3>');
                     escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900 dark:text-slate-100">$1</strong>');
                     escaped = escaped.replace(/\*(.*?)\*/g, '<em class="italic text-slate-600 dark:text-slate-400">$1</em>');

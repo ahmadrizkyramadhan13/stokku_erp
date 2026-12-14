@@ -124,7 +124,8 @@ class DashboardController extends Controller
         $totalRev       = (float) $sales->sum('total_revenue');
         $totalHpp       = (float) $sales->sum('total_hpp');
         $grossProfit    = (float) $sales->sum('gross_profit');
-        $totalPurchases = (float) $queryPurchases->sum('total_amount');
+        $totalPurchases = (float) (clone $queryPurchases)->sum('total_amount')
+            + (float) (clone $queryPurchases)->sum('operational_cost');
         $totalExpenses  = (float) $queryExpenses->sum('amount');
 
         // Total Belanja Struk Pasar & Pengeluaran = Purchase + Expense pada periode terpilih
@@ -140,7 +141,9 @@ class DashboardController extends Controller
         $monthStart = Carbon::now()->startOfMonth();
         $monthEnd   = Carbon::now()->endOfMonth();
         $monthlyRev = (float) DailySale::whereBetween('sale_date', [$monthStart, $monthEnd])->sum('total_revenue');
-        $monthlyPur = (float) Purchase::whereBetween('purchase_date', [$monthStart, $monthEnd])->sum('total_amount');
+        $monthlyPur = (float) Purchase::whereBetween('purchase_date', [$monthStart, $monthEnd])
+            ->selectRaw('COALESCE(SUM(total_amount + COALESCE(operational_cost, 0)), 0) as total')
+            ->value('total');
         $monthlyExp = (float) Expense::whereBetween('expense_date', [$monthStart, $monthEnd])->sum('amount');
 
         $kpi = [

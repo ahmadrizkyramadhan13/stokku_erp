@@ -2,18 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+    --bg: #f4f8f8;
+    --surface: #ffffff;
+    --field: #ffffff;
+    --seg: #e6eded;
+    --border: #d7e0df;
+    --text: #0f172a;
+    --muted: #4b5a6a;
+    --link: #0b7a5c;
+    --hero1: #0f6e57;
+    --hero2: #0a4c3d;
+    color-scheme: light;
+}
+
+:root.dark {
+    --bg: #0b0d0e;
+    --surface: #141719;
+    --field: #101315;
+    --seg: #1c2023;
+    --border: #23272a;
+    --text: #f1f5f4;
+    --muted: #8e9996;
+    --link: #22c593;
+    --hero1: #0c4034;
+    --hero2: #082d25;
+    color-scheme: dark;
+}
+
 @layer base {
     html {
         margin: 0;
         padding: 0;
         min-height: 100%;
-        background-color: #14977a;
+        background-color: var(--bg);
         font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
 
     html.dark {
         color-scheme: dark;
-        background-color: #0b5946;
+        background-color: var(--bg);
     }
 
     body {
@@ -23,14 +51,26 @@
         min-height: 100dvh;
         font-family: 'Inter', system-ui, -apple-system, sans-serif;
         -webkit-tap-highlight-color: transparent;
-        background-color: #f4f8f8;
-        color: #0F172A;
+        background-color: var(--bg);
+        color: var(--text);
         transition: background-color 0.2s ease, color 0.2s ease;
     }
 
+    @media (max-width: 767px) {
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0 0 auto;
+            height: env(safe-area-inset-top, 0px);
+            background-color: var(--hero1);
+            z-index: 60;
+            pointer-events: none;
+        }
+    }
+
     html.dark body {
-        background-color: #0a1412;
-        color: #e9f3f0;
+        background-color: var(--bg);
+        color: var(--text);
     }
 
     .pb-safe {
@@ -46,7 +86,7 @@
     }
 }
 
-/* STOKKU ERP Neutral Surface & Matte Dark Harmonization */
+/* STOKKU ERP Neutral Surface & Charcoal Dark Harmonization */
 .glossy-card {
     background-color: #FFFFFF;
     border: 1px solid rgba(203, 213, 225, 0.8);
@@ -54,43 +94,47 @@
 }
 
 html.dark .glossy-card {
-    background-color: #101d1a;
-    border: 1px solid #27403a;
+    background-color: #141719;
+    border: 1px solid #23272a;
     box-shadow: none;
 }
 
-/* Harmonize legacy slate dark classes across secondary pages & modals to Matte Charcoal */
+/* Harmonize legacy slate dark classes across secondary pages & modals to Neutral Charcoal */
 html.dark .dark\:bg-slate-900 {
-    background-color: #101d1a;
+    background-color: #141719;
 }
 
 html.dark .dark\:bg-slate-900\/95 {
-    background-color: rgba(18, 22, 23, 0.95);
+    background-color: rgba(20, 23, 25, 0.95);
 }
 
 html.dark .dark\:bg-slate-800,
 html.dark .dark\:bg-slate-800\/70,
-html.dark .dark\:bg-slate-800\/90,
+html.dark .dark\:bg-slate-800\/90 {
+    background-color: #1c2023;
+}
+
 html.dark input.dark\:bg-slate-950,
 html.dark select.dark\:bg-slate-950,
-html.dark textarea.dark\:bg-slate-950 {
-    background-color: #16251f;
+html.dark textarea.dark\:bg-slate-950,
+html.dark .dark\:bg-slate-950 {
+    background-color: #101315;
 }
 
 html.dark .dark\:border-slate-800,
 html.dark .dark\:border-slate-700,
 html.dark .dark\:border-slate-700\/90,
 html.dark .dark\:border-slate-600 {
-    border-color: #27403a;
+    border-color: #23272a;
 }
 
 html.dark .dark\:text-slate-100,
 html.dark .dark\:text-slate-50 {
-    color: #e9f3f0;
+    color: #f1f5f4;
 }
 
 html.dark .dark\:text-slate-400 {
-    color: #9fb3ad;
+    color: #8e9996;
 }
 
 /* =========================================================================

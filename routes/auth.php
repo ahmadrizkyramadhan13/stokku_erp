@@ -12,10 +12,7 @@ use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
-    Route::get('register', [RegisteredUserController::class, 'create'])
-        ->name('register');
-
-    Route::post('register', [RegisteredUserController::class, 'store']);
+    // Registrasi publik (/register) sengaja dinonaktifkan untuk keamanan ERP internal warung.
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
@@ -54,8 +51,6 @@ Route::middleware('auth')->group(function () {
 
     Route::put('password', [PasswordController::class, 'update'])->name('password.update');
 
-    Route::match(['get', 'post'], 'logout', [AuthenticatedSessionController::class, 'destroy'])
+    Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
 });
-
-Route::get('logout', [AuthenticatedSessionController::class, 'destroy']);

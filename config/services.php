@@ -40,9 +40,13 @@ return [
         'owner_wa' => env('OWNER_WA_NUMBER', ''),
     ],
 
-    // Google Gemini 2.5 Flash AI Service
+    // Google Gemini AI Service
     'gemini' => [
-        'key' => env('GEMINI_API_KEY'),
+        'key'    => env('GEMINI_API_KEY'),
+        'models' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('GEMINI_MODELS', 'gemini-3.5-flash-lite,gemini-3-flash-preview,gemini-3.5-flash,gemini-3.8-flash'))
+        ))),
     ],
 
 ];

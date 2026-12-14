@@ -1,13 +1,13 @@
 <x-app-layout>
     <div class="flex flex-col gap-5 pb-8">
         <!-- Header Banner -->
-        <section class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section class="bg-white dark:bg-[#141719] p-6 rounded-2xl shadow-xs dark:shadow-none border border-slate-200/70 dark:border-[#242a2e] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <div class="flex items-center gap-2">
                     <h1 class="font-headline-md text-xl text-[#0F172A] font-bold tracking-tight dark:text-slate-100">Manajemen Stok &amp; Gudang Warung</h1>
-                    <span class="px-2.5 py-0.5 rounded-full bg-[#0f8a6c]/10 text-[#0b7a5c] text-[10px] font-bold uppercase tracking-wider">STOKKU ERP</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#0f8a6c]/10 dark:bg-[#0f8a6c]/20 text-[#0b7a5c] dark:text-[#22c593] text-[10px] font-bold uppercase tracking-wider">STOKKU ERP</span>
                 </div>
-                <p class="font-body-sm text-xs text-[#64748B] mt-1">
+                <p class="font-body-sm text-xs text-[#64748B] dark:text-slate-400 mt-1">
                     Kelola stok curah pasar (1-Tap Status &amp; Sisa Kemarin), kemas ulang plastik eceran, dan catat barang baru.
                 </p>
             </div>
@@ -57,7 +57,7 @@
                class="relative overflow-hidden rounded-3xl p-6 bg-[#0F172A] text-white shadow-md hover:shadow-lg active:scale-[0.99] transition-all flex flex-col justify-between min-h-[190px]">
                 <div class="relative z-10">
                     <div class="flex items-center justify-between gap-2 mb-3">
-                        <span class="px-3 py-1 rounded-full bg-[#0f8a6c]/30 text-[#3fd0a6] text-[11px] font-bold uppercase tracking-wider">
+                        <span class="px-3 py-1 rounded-full bg-[#0f8a6c]/30 text-[#22c593] text-[11px] font-bold uppercase tracking-wider">
                             AI OCR &amp; Moving Average
                         </span>
                         <span class="px-2.5 py-1 rounded-full bg-white/10 text-white text-[11px] font-bold">
@@ -75,7 +75,7 @@
                         <span>Scan / Ketik Struk</span>
                         <span class="material-symbols-outlined text-[16px]">document_scanner</span>
                     </span>
-                    <span class="text-xs text-[#3fd0a6] font-semibold">Auto Restock</span>
+                    <span class="text-xs text-[#22c593] font-semibold">Auto Restock</span>
                 </div>
 
                 <span aria-hidden="true" class="material-symbols-outlined absolute -bottom-5 -right-4 text-white/10 text-[128px] select-none pointer-events-none">

@@ -116,67 +116,74 @@ class InventoryController extends Controller
             'actual_stock' => 'nullable|numeric|min:0',
         ]);
 
-        $status   = $validated['stock_status'];
-        $oldStock = max(0.0, (float) $ingredient->current_stock);
-        $minStock = max(1.0, (float) $ingredient->min_stock);
+        $status = $validated['stock_status'];
 
-        if ($status === Ingredient::STATUS_HABIS) {
-            // Klik tombol "Habis" -> stok_saat_ini = 0 dan status = HABIS
-            $newStock = 0.0;
-            $ingredient->current_stock = 0.0;
-            $ingredient->setManualStockStatus(Ingredient::STATUS_HABIS, true);
-        } elseif ($status === Ingredient::STATUS_MENIPIS) {
-            // Klik tombol "Menipis" -> stok_saat_ini = batas_aman (min_stock) dan status = MENIPIS
-            if ($request->filled('actual_stock') && (float) $request->actual_stock > 0 && (float) $request->actual_stock <= $minStock) {
-                $newStock = (float) $request->actual_stock;
+        [$ingredient, $deltaSold] = DB::transaction(function () use ($request, $ingredient, $status) {
+            /** @var Ingredient $locked */
+            $locked   = Ingredient::where('id', $ingredient->id)->lockForUpdate()->firstOrFail();
+            $oldStock = max(0.0, (float) $locked->current_stock);
+            $minStock = max(1.0, (float) $locked->min_stock);
+
+            if ($status === Ingredient::STATUS_HABIS) {
+                $newStock = 0.0;
+                $locked->current_stock = 0.0;
+                $locked->setManualStockStatus(Ingredient::STATUS_HABIS, true);
+            } elseif ($status === Ingredient::STATUS_MENIPIS) {
+                if ($request->filled('actual_stock') && (float) $request->actual_stock > 0 && (float) $request->actual_stock <= $minStock) {
+                    $newStock = (float) $request->actual_stock;
+                } else {
+                    $newStock = $minStock;
+                }
+                $locked->current_stock = $newStock;
+                $locked->setManualStockStatus(Ingredient::STATUS_MENIPIS, false);
             } else {
-                $newStock = $minStock;
+                if ($request->filled('actual_stock') && (float) $request->actual_stock > $minStock) {
+                    $newStock = (float) $request->actual_stock;
+                } elseif ($oldStock > $minStock) {
+                    $newStock = $oldStock;
+                } else {
+                    $newStock = $minStock + max(2.0, round($minStock * 0.5, 0));
+                }
+                $locked->current_stock = $newStock;
+                $locked->setManualStockStatus(Ingredient::STATUS_AMAN, false);
             }
-            $ingredient->current_stock = $newStock;
-            $ingredient->setManualStockStatus(Ingredient::STATUS_MENIPIS, false);
-        } else {
-            // Klik tombol "Aman" -> pastikan stok_saat_ini > batas_aman (min_stock) dan status = AMAN
-            if ($request->filled('actual_stock') && (float) $request->actual_stock > $minStock) {
-                $newStock = (float) $request->actual_stock;
-            } elseif ($oldStock > $minStock) {
-                $newStock = $oldStock;
-            } else {
-                $newStock = $minStock + max(2.0, round($minStock * 0.5, 0));
+
+            // Otomatisasi Hitung Barang Terjual Hari Ini: Stok Pagi (Sebelumnya) - Sisa Stok Malam
+            $deltaSold = max(0.0, $oldStock - $newStock);
+            if ($deltaSold > 0) {
+                $firstRecipeItem = $locked->recipeItems()->with('recipe')->first();
+                $menuId = $firstRecipeItem?->recipe?->menuItem?->id;
+                if ($menuId) {
+                    $menuItem = MenuItem::where('id', $menuId)->lockForUpdate()->first();
+                    if ($menuItem) {
+                        $today = Carbon::today()->toDateString();
+                        $dailySale = DailySale::firstOrCreate(
+                            ['sale_date' => $today, 'notes' => 'Rekap Otomatis Update Stok Malam'],
+                            [
+                                'user_id'        => Auth::id() ?: 1,
+                                'payment_method' => 'Tunai',
+                                'total_revenue'  => 0,
+                                'total_hpp'      => 0,
+                                'gross_profit'   => 0,
+                            ]
+                        );
+
+                        $ratio = max(0.001, (float) ($firstRecipeItem->quantity ?? 1));
+                        $soldRetailQty = max(1, (int) round($deltaSold / $ratio));
+
+                        $saleItem = DailySaleItem::makeFromQty($dailySale, $menuItem, $soldRetailQty, 'Eceran');
+                        $saleItem->save();
+
+                        $dailySale->recalculateTotals();
+
+                        $menuItem->current_stock = max(0, (int) $menuItem->current_stock - $soldRetailQty);
+                        $menuItem->save();
+                    }
+                }
             }
-            $ingredient->current_stock = $newStock;
-            $ingredient->setManualStockStatus(Ingredient::STATUS_AMAN, false);
-        }
 
-        // Otomatisasi Hitung Barang Terjual Hari Ini: Stok Pagi (Sebelumnya) - Sisa Stok Malam
-        $deltaSold = max(0.0, $oldStock - $newStock);
-        if ($deltaSold > 0) {
-            $menuItem = $ingredient->recipeItems()->first()?->recipe?->menuItem;
-            if ($menuItem) {
-                $today = Carbon::today()->toDateString();
-                $dailySale = DailySale::firstOrCreate(
-                    ['sale_date' => $today, 'notes' => 'Rekap Otomatis Update Stok Malam'],
-                    [
-                        'user_id'        => Auth::id() ?: 1,
-                        'payment_method' => 'Tunai',
-                        'total_revenue'  => 0,
-                        'total_hpp'      => 0,
-                        'gross_profit'   => 0,
-                    ]
-                );
-
-                $ratio = max(0.001, (float) ($ingredient->recipeItems()->first()?->quantity ?? 1));
-                $soldRetailQty = max(1, (int) round($deltaSold / $ratio));
-
-                $saleItem = DailySaleItem::makeFromQty($dailySale, $menuItem, $soldRetailQty, 'Eceran');
-                $saleItem->save();
-
-                $dailySale->recalculateTotals();
-
-                // Sinkronkan sisa stok etalase
-                $menuItem->current_stock = max(0, (int) $menuItem->current_stock - $soldRetailQty);
-                $menuItem->save();
-            }
-        }
+            return [$locked, $deltaSold];
+        });
 
         $stockFormatted = number_format(
             (float) $ingredient->current_stock,
@@ -216,10 +223,21 @@ class InventoryController extends Controller
      */
     public function resetAllAman(Request $request)
     {
-        Ingredient::where('is_active', true)->update([
-            'stock_status'           => Ingredient::STATUS_AMAN,
-            'last_status_updated_at' => now(),
-        ]);
+        abort_unless($request->user()?->isOwner(), 403, 'Hanya Owner yang dapat mereset seluruh status stok.');
+
+        DB::transaction(function () {
+            $items = Ingredient::where('is_active', true)->lockForUpdate()->get();
+            foreach ($items as $ing) {
+                $curStock = (float) $ing->current_stock;
+                $minStock = (float) $ing->min_stock;
+                if ($curStock <= $minStock) {
+                    $ing->current_stock = max($curStock, $minStock > 0 ? $minStock * 2 : 1.0);
+                }
+                $ing->stock_status           = Ingredient::STATUS_AMAN;
+                $ing->last_status_updated_at = now();
+                $ing->save();
+            }
+        });
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
@@ -325,6 +343,8 @@ class InventoryController extends Controller
      */
     public function storeIngredient(Request $request)
     {
+        abort_unless($request->user()?->isOwner(), 403, 'Hanya Owner yang dapat menambahkan master barang baru.');
+
         $validated = $request->validate([
             'name'                    => 'required|string|max:255',
             'kategori'                => 'required|string|max:100',
@@ -467,6 +487,8 @@ class InventoryController extends Controller
      */
     public function updateIngredient(Request $request, Ingredient $ingredient)
     {
+        abort_unless($request->user()?->isOwner(), 403, 'Hanya Owner yang dapat mengubah master barang.');
+
         $validated = $request->validate([
             'name'                    => 'required|string|max:255',
             'kategori'                => 'required|string|max:100',
@@ -575,6 +597,8 @@ class InventoryController extends Controller
      */
     public function destroy(Request $request, Ingredient $ingredient)
     {
+        abort_unless($request->user()?->isOwner(), 403, 'Hanya Owner yang dapat menghapus master barang.');
+
         $name = $ingredient->name;
         $id   = $ingredient->id;
 
@@ -618,61 +642,83 @@ class InventoryController extends Controller
             'total_price'   => 'required|numeric|min:0',
         ]);
 
-        $ingredient = Ingredient::findOrFail($request->ingredient_id);
-        $pricePerUnit = $request->total_price / $request->quantity;
+        $ingredient = DB::transaction(function () use ($request) {
+            /** @var Ingredient $ingredient */
+            $ingredient   = Ingredient::with('recipeItems.recipe.menuItem')
+                ->where('id', $request->ingredient_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+            $qty          = (float) $request->quantity;
+            $totalPrice   = (float) $request->total_price;
+            $pricePerUnit = $totalPrice / $qty;
 
-        // 1. Simpan ke Pengeluaran/Pembelian
-        $purchase = Purchase::create([
-            'user_id'        => Auth::id(),
-            'supplier_id'    => $request->supplier_id ?: $ingredient->supplier_id,
-            'purchase_date'  => now()->format('Y-m-d'),
-            'total_amount'   => $request->total_price,
-            'payment_method' => 'Tunai',
-            'notes'          => 'Belanja kulakan via Halaman Stok Gudang',
-        ]);
+            // 1. Simpan ke Pengeluaran/Pembelian
+            $purchase = Purchase::create([
+                'user_id'        => Auth::id(),
+                'supplier_id'    => $request->supplier_id ?: $ingredient->supplier_id,
+                'purchase_date'  => now()->format('Y-m-d'),
+                'total_amount'   => $totalPrice,
+                'payment_method' => 'Tunai',
+                'notes'          => 'Belanja kulakan via Halaman Stok Gudang',
+            ]);
 
-        PurchaseItem::create([
-            'purchase_id'    => $purchase->id,
-            'ingredient_id'  => $ingredient->id,
-            'quantity'       => $request->quantity,
-            'price_per_unit' => $pricePerUnit,
-            'subtotal'       => $request->total_price,
-        ]);
+            PurchaseItem::create([
+                'purchase_id'    => $purchase->id,
+                'ingredient_id'  => $ingredient->id,
+                'quantity'       => $qty,
+                'price_per_unit' => $pricePerUnit,
+                'subtotal'       => $totalPrice,
+            ]);
 
-        IngredientPrice::create([
-            'ingredient_id'  => $ingredient->id,
-            'supplier_id'    => $purchase->supplier_id,
-            'price_per_unit' => $pricePerUnit,
-            'quantity'       => $request->quantity,
-            'purchased_at'   => now()->format('Y-m-d'),
-            'notes'          => 'Kulakan via Halaman Stok Gudang',
-        ]);
+            IngredientPrice::create([
+                'ingredient_id'  => $ingredient->id,
+                'supplier_id'    => $purchase->supplier_id,
+                'price_per_unit' => $pricePerUnit,
+                'quantity'       => $qty,
+                'purchased_at'   => now()->format('Y-m-d'),
+                'notes'          => 'Kulakan via Halaman Stok Gudang',
+            ]);
 
-        // 2. Hitung Harga Rata-Rata Baru (Weighted Moving Average)
-        $oldStock      = max(0.0, (float) $ingredient->current_stock);
-        $oldTotalValue = $oldStock * (float) $ingredient->cost_per_unit;
-        $newTotalValue = $oldTotalValue + (float) $request->total_price;
-        $newTotalStock = $oldStock + (float) $request->quantity;
+            // 2. Hitung Harga Rata-Rata Baru (Weighted Moving Average)
+            $oldStock      = max(0.0, (float) $ingredient->current_stock);
+            $oldTotalValue = $oldStock * (float) $ingredient->cost_per_unit;
+            $newTotalValue = $oldTotalValue + $totalPrice;
+            $newTotalStock = $oldStock + $qty;
 
-        $newAvgPrice = $newTotalStock > 0 ? ($newTotalValue / $newTotalStock) : $ingredient->cost_per_unit;
+            $newAvgPrice = $newTotalStock > 0 ? ($newTotalValue / $newTotalStock) : $ingredient->cost_per_unit;
 
-        // 3. Update Stok & Harga (stock_status otomatis tersinkronisasi oleh model Ingredient)
-        $ingredient->current_stock          = $newTotalStock;
-        $ingredient->cost_per_unit          = round($newAvgPrice, 2);
-        $ingredient->stock_status           = $ingredient->determineStockStatus();
-        $ingredient->last_status_updated_at = now();
+            // 3. Update Stok & Harga (stock_status otomatis tersinkronisasi oleh model Ingredient)
+            $ingredient->current_stock          = $newTotalStock;
+            $ingredient->cost_per_unit          = round($newAvgPrice, 2);
+            $ingredient->stock_status           = $ingredient->determineStockStatus();
+            $ingredient->last_status_updated_at = now();
 
-        if ($ingredient->isPerishable() && $oldStock > 0) {
-            $ingredient->is_fifo   = true;
-            $ingredient->fifo_note = Ingredient::AUTO_FIFO_NOTE;
-        }
+            if ($ingredient->isPerishable() && $oldStock > 0) {
+                $ingredient->is_fifo   = true;
+                $ingredient->fifo_note = Ingredient::AUTO_FIFO_NOTE;
+            }
 
-        $ingredient->save();
+            $ingredient->save();
 
-        // 4. Update HPP semua menu yang mengandung bahan ini
-        foreach ($ingredient->recipeItems as $recipeItem) {
-            $recipeItem->recipe->menuItem?->syncHpp();
-        }
+            // 4. Sinkronkan penambahan stok etalase & HPP semua MenuItem terkait
+            foreach ($ingredient->recipeItems as $recipeItem) {
+                $menuId = $recipeItem->recipe?->menuItem?->id;
+                if ($menuId) {
+                    $menu = MenuItem::where('id', $menuId)->lockForUpdate()->first();
+                    if ($menu) {
+                        $ratio = max(0.001, (float) $recipeItem->quantity);
+                        $addedRetailUnits = (int) floor($qty / $ratio);
+                        if ($addedRetailUnits > 0) {
+                            $menu->current_stock = (int) $menu->current_stock + $addedRetailUnits;
+                            $menu->save();
+                        }
+                        $menu->syncHpp();
+                    }
+                }
+            }
+
+            return $ingredient;
+        });
 
         if ($request->expectsJson() || $request->ajax()) {
             $stockFormatted = number_format(
@@ -687,18 +733,23 @@ class InventoryController extends Controller
                 default                    => "{$stockFormatted} {$ingredient->unit} (AMAN)",
             };
 
-            return response()->json([
+            $payload = [
                 'success'       => true,
                 'id'            => $ingredient->id,
                 'name'          => $ingredient->name,
                 'stock_status'  => $ingredient->stock_status,
                 'current_stock' => (float) $ingredient->current_stock,
-                'cost_per_unit' => (float) $ingredient->cost_per_unit,
                 'unit'          => $ingredient->unit,
                 'is_fifo'       => (bool) $ingredient->is_fifo,
                 'badge_text'    => $badgeText,
                 'message'       => "Kulakan {$ingredient->name} (+{$request->quantity} {$ingredient->unit}) berhasil dicatat!",
-            ]);
+            ];
+
+            if ($request->user()?->isOwner()) {
+                $payload['cost_per_unit'] = (float) $ingredient->cost_per_unit;
+            }
+
+            return response()->json($payload);
         }
 
         return redirect()->back()->with('success', "Kulakan {$ingredient->name} (+{$request->quantity} {$ingredient->unit}) berhasil! Stok dan HPP Moving Average telah diperbarui.");
@@ -711,33 +762,62 @@ class InventoryController extends Controller
             'quantity' => 'required|integer|min:1',
         ]);
 
-        $menu = MenuItem::with('recipe.items.ingredient')->findOrFail($request->menu_id);
-        $qty  = (int) $request->quantity;
+        $qty = (int) $request->quantity;
 
-        // 1. Validasi apakah bahan cukup
-        if ($menu->production_capacity < $qty) {
-            return redirect()->back()->with('error', 'Stok curah gudang tidak cukup untuk dikemas ulang sejumlah ini!');
-        }
+        $result = DB::transaction(function () use ($request, $qty) {
+            $menu = MenuItem::where('id', $request->menu_id)
+                ->lockForUpdate()
+                ->with('recipe.items')
+                ->firstOrFail();
 
-        // 2. Potong stok bahan baku (otomatis menyinkronkan stock_status)
-        foreach ($menu->recipe->items as $recipeItem) {
-            $ingredient = $recipeItem->ingredient;
-            if ($ingredient) {
-                $ingredient->current_stock = max(0, (float) $ingredient->current_stock - ($recipeItem->quantity * $qty));
-                $ingredient->save();
+            if (! $menu->recipe || $menu->recipe->items->isEmpty()) {
+                return ['error' => 'Komoditas ini belum memiliki konversi resep bahan baku.'];
             }
+
+            $lockedIngredients = [];
+            $minCap = PHP_INT_MAX;
+            foreach ($menu->recipe->items as $recipeItem) {
+                $ing = Ingredient::where('id', $recipeItem->ingredient_id)->lockForUpdate()->first();
+                $ratio = (float) $recipeItem->quantity;
+                if (! $ing || $ratio <= 0) {
+                    $minCap = 0;
+                    break;
+                }
+                $lockedIngredients[$recipeItem->ingredient_id] = $ing;
+                $minCap = min($minCap, (int) floor((float) $ing->current_stock / $ratio));
+            }
+            $capacity = $minCap === PHP_INT_MAX ? 0 : $minCap;
+
+            if ($capacity < $qty) {
+                return ['error' => 'Stok curah gudang tidak cukup untuk dikemas ulang sejumlah ini!'];
+            }
+
+            foreach ($menu->recipe->items as $recipeItem) {
+                $ingredient = $lockedIngredients[$recipeItem->ingredient_id] ?? null;
+                if ($ingredient) {
+                    $ingredient->current_stock = max(0, (float) $ingredient->current_stock - ($recipeItem->quantity * $qty));
+                    $ingredient->stock_status  = $ingredient->determineStockStatus();
+                    $ingredient->save();
+                }
+            }
+
+            $menu->current_stock += $qty;
+            $menu->save();
+
+            ProductionLog::create([
+                'menu_item_id'    => $menu->id,
+                'quantity'        => $qty,
+                'production_date' => now()->format('Y-m-d'),
+            ]);
+
+            return ['menu' => $menu];
+        });
+
+        if (isset($result['error'])) {
+            return redirect()->back()->with('error', $result['error']);
         }
 
-        // 3. Tambah stok siap jual
-        $menu->current_stock += $qty;
-        $menu->save();
-
-        // 4. Catat Log Produksi / Kemas Ulang untuk kebutuhan BI Dashboard
-        ProductionLog::create([
-            'menu_item_id'    => $menu->id,
-            'quantity'        => $qty,
-            'production_date' => now()->format('Y-m-d'),
-        ]);
+        $menu = $result['menu'];
 
         return redirect()->back()->with('success', "Berhasil mengemas ulang {$qty} {$menu->sale_unit} {$menu->name} ke etalase kasir.");
     }
@@ -755,65 +835,70 @@ class InventoryController extends Controller
             'reason'        => 'nullable|string|max:255',
         ]);
 
-        $ingredient  = Ingredient::findOrFail($request->ingredient_id);
         $actualStock = max(0.0, (float) $request->actual_stock);
-        $oldStock    = max(0.0, (float) $ingredient->current_stock);
         $reason      = trim((string) ($request->reason ?: 'Koreksi stok fisik di rak'));
+        $isSpoilage  = (bool) preg_match('/\b(busuk|susut|layu|rusak|tumpah|hilang)\b/i', $reason);
 
-        // Hitung selisih
-        $difference = $actualStock - $oldStock;
-        $lossValue  = 0;
-        $soldValue  = 0;
-        $isSpoilage = (bool) preg_match('/\b(busuk|susut|layu|rusak|tumpah|hilang)\b/i', $reason);
+        [$ingredient, $difference, $lossValue, $soldValue] = DB::transaction(function () use ($request, $actualStock, $reason, $isSpoilage) {
+            /** @var Ingredient $ingredient */
+            $ingredient = Ingredient::where('id', $request->ingredient_id)->lockForUpdate()->firstOrFail();
+            $oldStock   = max(0.0, (float) $ingredient->current_stock);
+            $difference = $actualStock - $oldStock;
+            $lossValue  = 0;
+            $soldValue  = 0;
 
-        // Jika minus: cek apakah karena Barang Busuk/Susut atau karena Terjual Harian
-        if ($difference < 0) {
-            $lostQty = abs($difference);
-            if ($isSpoilage) {
-                $lossValue = round($lostQty * (float) $ingredient->cost_per_unit, 2);
+            if ($difference < 0) {
+                $lostQty = abs($difference);
+                if ($isSpoilage) {
+                    $lossValue = round($lostQty * (float) $ingredient->cost_per_unit, 2);
 
-                Expense::create([
-                    'user_id'      => Auth::id() ?: 1,
-                    'expense_date' => now()->format('Y-m-d'),
-                    'category'     => 'Barang Busuk/Susut',
-                    'amount'       => $lossValue,
-                    'description'  => "Koreksi Fisik (Barang Busuk/Susut): {$ingredient->name} (-{$lostQty} {$ingredient->unit}). Alasan: {$reason}",
-                ]);
-            } else {
-                // Otomatis catat sebagai penjualan harian (Omset Kotor)
-                $menuItem = $ingredient->recipeItems()->first()?->recipe?->menuItem;
-                if ($menuItem) {
-                    $today = Carbon::today()->toDateString();
-                    $dailySale = DailySale::firstOrCreate(
-                        ['sale_date' => $today, 'notes' => 'Rekap Otomatis Update Stok Malam'],
-                        [
-                            'user_id'        => Auth::id() ?: 1,
-                            'payment_method' => 'Tunai',
-                            'total_revenue'  => 0,
-                            'total_hpp'      => 0,
-                            'gross_profit'   => 0,
-                        ]
-                    );
+                    Expense::create([
+                        'user_id'      => Auth::id() ?: 1,
+                        'expense_date' => now()->format('Y-m-d'),
+                        'category'     => 'Barang Busuk/Susut',
+                        'amount'       => $lossValue,
+                        'description'  => "Koreksi Fisik (Barang Busuk/Susut): {$ingredient->name} (-{$lostQty} {$ingredient->unit}). Alasan: {$reason}",
+                    ]);
+                } else {
+                    $firstRecipeItem = $ingredient->recipeItems()->with('recipe')->first();
+                    $menuId = $firstRecipeItem?->recipe?->menuItem?->id;
+                    if ($menuId) {
+                        $menuItem = MenuItem::where('id', $menuId)->lockForUpdate()->first();
+                        if ($menuItem) {
+                            $today = Carbon::today()->toDateString();
+                            $dailySale = DailySale::firstOrCreate(
+                                ['sale_date' => $today, 'notes' => 'Rekap Otomatis Update Stok Malam'],
+                                [
+                                    'user_id'        => Auth::id() ?: 1,
+                                    'payment_method' => 'Tunai',
+                                    'total_revenue'  => 0,
+                                    'total_hpp'      => 0,
+                                    'gross_profit'   => 0,
+                                ]
+                            );
 
-                    $ratio = max(0.001, (float) ($ingredient->recipeItems()->first()?->quantity ?? 1));
-                    $soldRetailQty = max(1, (int) round($lostQty / $ratio));
+                            $ratio = max(0.001, (float) ($firstRecipeItem->quantity ?? 1));
+                            $soldRetailQty = max(1, (int) round($lostQty / $ratio));
 
-                    $saleItem = DailySaleItem::makeFromQty($dailySale, $menuItem, $soldRetailQty, 'Eceran');
-                    $saleItem->save();
-                    $dailySale->recalculateTotals();
-                    $soldValue = (float) $saleItem->subtotal_revenue;
+                            $saleItem = DailySaleItem::makeFromQty($dailySale, $menuItem, $soldRetailQty, 'Eceran');
+                            $saleItem->save();
+                            $dailySale->recalculateTotals();
+                            $soldValue = (float) $saleItem->subtotal_revenue;
 
-                    $menuItem->current_stock = max(0, (int) $menuItem->current_stock - $soldRetailQty);
-                    $menuItem->save();
+                            $menuItem->current_stock = max(0, (int) $menuItem->current_stock - $soldRetailQty);
+                            $menuItem->save();
+                        }
+                    }
                 }
             }
-        }
 
-        // Update stok fisik dan sinkronkan status stok secara otomatis (Habis / Menipis / Aman)
-        $ingredient->current_stock          = $actualStock;
-        $ingredient->stock_status           = $ingredient->determineStockStatus();
-        $ingredient->last_status_updated_at = now();
-        $ingredient->save();
+            $ingredient->current_stock          = $actualStock;
+            $ingredient->stock_status           = $ingredient->determineStockStatus();
+            $ingredient->last_status_updated_at = now();
+            $ingredient->save();
+
+            return [$ingredient, $difference, $lossValue, $soldValue];
+        });
 
         if ($difference < 0 && $isSpoilage) {
             $msg = "Koreksi fisik {$ingredient->name} disimpan. Susut " . abs($difference) . " {$ingredient->unit} (Rp " . number_format($lossValue, 0, ',', '.') . ") tercatat pada pengeluaran Barang Busuk/Susut.";
@@ -860,22 +945,24 @@ class InventoryController extends Controller
             'reason'       => 'required|string|max:255',
         ]);
 
-        $menu       = MenuItem::findOrFail($request->menu_id);
-        $difference = (float) $request->actual_stock - (float) $menu->current_stock;
+        DB::transaction(function () use ($request) {
+            $menu       = MenuItem::where('id', $request->menu_id)->lockForUpdate()->firstOrFail();
+            $difference = (float) $request->actual_stock - (float) $menu->current_stock;
 
-        if ($difference < 0) {
-            $lossValue = round(abs($difference) * (float) $menu->hpp, 2);
-            Expense::create([
-                'user_id'      => Auth::id(),
-                'expense_date' => now()->format('Y-m-d'),
-                'category'     => 'Barang Busuk/Susut',
-                'amount'       => $lossValue,
-                'description'  => "Koreksi Stok Etalase: {$menu->name}. Alasan: {$request->reason}",
-            ]);
-        }
+            if ($difference < 0) {
+                $lossValue = round(abs($difference) * (float) $menu->hpp, 2);
+                Expense::create([
+                    'user_id'      => Auth::id(),
+                    'expense_date' => now()->format('Y-m-d'),
+                    'category'     => 'Barang Busuk/Susut',
+                    'amount'       => $lossValue,
+                    'description'  => "Koreksi Stok Etalase: {$menu->name}. Alasan: {$request->reason}",
+                ]);
+            }
 
-        $menu->current_stock = (int) $request->actual_stock;
-        $menu->save();
+            $menu->current_stock = (int) $request->actual_stock;
+            $menu->save();
+        });
 
         return redirect()->back()->with('success', 'Stok fisik barang etalase siap jual berhasil disesuaikan.');
     }
